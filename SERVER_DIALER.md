@@ -60,7 +60,10 @@ not prove real authorization or live browser availability.
 `ledger.py` saves each revision, append-only event and pending command in a
 single PostgreSQL transaction. Unique active actor and destination indexes plus
 compare-and-swap revisions prevent competing pool reducers from assigning or
-originating twice. It uses the existing account advisory-lock key. Its own
+originating twice. Actor, campaign and contact locks precede the existing
+account advisory lock, then the attempt lock; FK checks must not reverse the
+manual/incoming order. Hangup and reconciliation work precedes new originations
+so new-call rate admission cannot delay cleanup. Its own
 locking/indexes do **not** establish coexistence with legacy paths until those
 paths also include pool occupancy. Do not attach a real originating worker yet.
 

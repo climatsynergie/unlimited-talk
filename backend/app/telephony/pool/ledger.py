@@ -53,6 +53,15 @@ def save(db, effect: Effect, *, expected_revision: int | None):
     competing reducers across processes, not just threads in one interpreter.
     """
     row = effect.attempt
+    # Authenticate/legacy reserve and incoming routing lock actor before account.
+    # FK validation can otherwise acquire actor/contact locks *after* account
+    # and deadlock an existing manual caller. Use the same resource order even
+    # for a new actorless plan (campaign -> contact -> account -> attempt).
+    if row.actor_id is not None:
+        if query(db, 'SELECT id FROM staging.identity_users WHERE id=:id FOR UPDATE', id=row.actor_id).first() is None:
+            raise Conflict('Unknown assigned actor')
+    query(db, 'SELECT id FROM staging.campaigns WHERE id=:id FOR KEY SHARE', id=row.campaign_id)
+    query(db, 'SELECT id FROM staging.contacts WHERE id=:id FOR KEY SHARE', id=row.contact_id)
     lock_account(db, row.account_sid)
     old = read(db, row.id, lock=True)
     values = dict(id=row.id, account=row.account_sid, campaign=row.campaign_id,

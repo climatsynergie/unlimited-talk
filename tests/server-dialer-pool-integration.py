@@ -4,6 +4,7 @@ from dataclasses import replace
 from datetime import datetime, timezone, timedelta
 import json
 import os
+import queue
 import subprocess
 import tempfile
 import time
@@ -160,13 +161,13 @@ with engine.begin() as blocker:
         assert pool.submit(blocked_account).result(timeout=5)
 
 # An offered child without a delivered SID still prevents double agent assignment.
-def offer(value):
+def offer(value,actor_id=owner):
     now=datetime.now(timezone.utc)
     value=save(p.dispatch(value),value.revision)
     value=save(p.parent_status(value,account_sid=ACCOUNT,call_sid='CA'+uuid4().hex,
         status='in-progress',sequence=0,now=now),value.revision)
     value=save(p.classify(value,verdict='HUMAN',reason='HUMAN',stop_confirmed=True,now=now,policy=p.Policy()),value.revision)
-    a=p.Agent(owner,uuid4(),frozenset({campaign}),now+timedelta(seconds=30),now)
+    a=p.Agent(actor_id,uuid4(),frozenset({campaign}),now+timedelta(seconds=30),now)
     return p.assign(value,a,uuid4(),now)
 first=plan(10);second=plan(11)
 first_effect=offer(first)
@@ -181,6 +182,67 @@ except IntegrityError:pass
 else:raise AssertionError('Actor was assigned two active pool calls')
 with engine.connect() as db:
     assert ledger.decode(json.loads(ledger.encode(first_effect.attempt))) == first_effect.attempt
+
+# Reproduce the actual legacy lock order: authenticate locks actor first, then
+# manual/incoming admission locks the account. Pool FK checks must not invert it.
+lock_actor=uuid4()
+with engine.begin() as db:
+    query(db,"INSERT INTO staging.identity_users(id,email,display_name,role,password_hash) VALUES (:id,:email,'Lock synthetic','agent','unused')",
+          id=lock_actor,email=str(lock_actor)+'@example.invalid')
+lock_effect=offer(plan(12),lock_actor)
+pid_queue=queue.Queue()
+def assign_while_legacy_actor_locked():
+    with engine.begin() as db:
+        pid_queue.put(query(db,'SELECT pg_backend_pid()').scalar_one())
+        return ledger.save(db,lock_effect,expected_revision=lock_effect.attempt.revision-1)
+with ThreadPoolExecutor(max_workers=1) as pool:
+    blocked=None
+    try:
+        with engine.begin() as legacy:
+            query(legacy,'SELECT id FROM staging.identity_users WHERE id=:id FOR UPDATE',id=lock_actor)
+            future=pool.submit(assign_while_legacy_actor_locked)
+            pid=pid_queue.get(timeout=5)
+            for _ in range(100):
+                with engine.connect() as observer:
+                    waiting=query(observer,"SELECT wait_event_type='Lock' FROM pg_stat_activity WHERE pid=:pid",pid=pid).scalar_one()
+                if waiting:break
+                time.sleep(.02)
+            else:raise AssertionError('Pool actor-lock contention fixture did not reach its barrier')
+            query(legacy,"SET LOCAL lock_timeout='200ms'")
+            ledger.lock_account(legacy,ACCOUNT)
+    except OperationalError as error:
+        blocked=error.orig.sqlstate
+    finally:
+        future.result(timeout=10)
+    assert blocked is None, 'Pool/legacy lock-order inversion blocked the existing caller: '+str(blocked)
+
+# A CRM restriction/manual reservation can similarly hold the contact before
+# account admission. Plan insertion must acquire its FK lock in that order.
+contact_plan=new_attempt(13)
+def plan_while_contact_locked():
+    with engine.begin() as db:
+        pid_queue.put(query(db,'SELECT pg_backend_pid()').scalar_one())
+        return ledger.save(db,p.Effect(contact_plan),expected_revision=None)
+with ThreadPoolExecutor(max_workers=1) as pool:
+    blocked=None
+    try:
+        with engine.begin() as legacy:
+            query(legacy,'SELECT id FROM staging.contacts WHERE id=:id FOR UPDATE',id=contact_plan.contact_id)
+            future=pool.submit(plan_while_contact_locked)
+            pid=pid_queue.get(timeout=5)
+            for _ in range(100):
+                with engine.connect() as observer:
+                    waiting=query(observer,"SELECT wait_event_type='Lock' FROM pg_stat_activity WHERE pid=:pid",pid=pid).scalar_one()
+                if waiting:break
+                time.sleep(.02)
+            else:raise AssertionError('Pool contact-lock fixture did not reach its barrier')
+            query(legacy,"SET LOCAL lock_timeout='200ms'")
+            ledger.lock_account(legacy,ACCOUNT)
+    except OperationalError as error:
+        blocked=error.orig.sqlstate
+    finally:
+        future.result(timeout=10)
+    assert blocked is None, 'Pool/CRM contact lock-order inversion: '+str(blocked)
 
 # Runtime cannot tamper with the immutable journal, migration markers, or schema.
 for sql in ("UPDATE staging.pool_events SET state='finished'", 'DELETE FROM staging.pool_attempts',
@@ -224,6 +286,11 @@ with tempfile.TemporaryFile(mode='w+t') as api_log:
             try:urllib.request.urlopen('http://127.0.0.1:8110'+path,timeout=3)
             except urllib.error.HTTPError as error:assert error.code==expected
             else:raise AssertionError('Unexpected unauthenticated or pool route exposure')
+    except BaseException:
+        api_log.flush()
+        api_log.seek(0)
+        print('Isolated synthetic API diagnostic:\n'+api_log.read()[-6000:],flush=True)
+        raise
     finally:
         process.terminate()
         process.wait(timeout=10)
@@ -235,6 +302,8 @@ print(json.dumps(dict(status='PASS',database='disposable PostgreSQL 18',external
     hangup_priority_over_origination=True,
     duplicate_agent_denied=True,runtime_ddl_and_journal_writes_denied=True,
     assigned_actor_cannot_be_rebound=True,
+    legacy_actor_account_lock_order_preserved=True,
+    legacy_contact_account_lock_order_preserved=True,
     real_http_legacy_api_ready_with_pool_schema=True,unauthenticated_voice_denied=True,
     new_pool_routes_not_exposed=True,
     destructive_downgrade_refused=True,legacy_marker='0012_incoming_runtime')))
