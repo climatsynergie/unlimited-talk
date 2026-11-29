@@ -112,6 +112,10 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
   await expect(shared.getByRole("status")).toContainText(
     "Appels partagés arrêtés",
   );
+  await page.screenshot({
+    path: "../qa-reports/evidence/pool-adaptive-pending.png",
+    fullPage: true,
+  });
   // A failed control-plane request must be visible and leave the start action
   // usable. The next attempt uses the actual API and PostgreSQL again.
   await page.route(

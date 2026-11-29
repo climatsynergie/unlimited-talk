@@ -143,6 +143,25 @@ def run(f):
     # Unassigned observers cannot read another campaign's live counters.
     outsider=f['Browser']()
     with engine.connect() as db:assert pacing.activity(db,campaign,outsider.actor()) is None
+    # A readiness race can still leave an answered caller without an agent.
+    # Bound that path, retain its outcome and never insert a recorded hold ad.
+    with engine.begin() as db:
+        stamp=runtime.now(db);contact=uuid4()
+        query(db,"INSERT INTO staging.contacts(id,phone) VALUES (:id,'+14165550998')",id=contact)
+        orphan=core.Attempt(uuid4(),profile.account_sid,campaign,contact,'+14165550998',profile.caller_number,stamp-timedelta(seconds=5))
+        ledger.save(db,core.Effect(orphan),expected_revision=None)
+        orphan=runtime.save(db,core.dispatch(orphan),orphan)
+        orphan=runtime.save(db,core.parent_status(orphan,account_sid=profile.account_sid,call_sid='CA'+uuid4().hex,
+            status='in-progress',sequence=1,now=stamp-timedelta(seconds=3)),orphan)
+        runtime.save(db,core.classify(orphan,verdict='HUMAN',reason='HUMAN',stop_confirmed=True,
+            now=stamp-timedelta(seconds=2.8),policy=runtime.POLICY),orphan)
+    orphan_fields=dict(CallSid=orphan.call_sid,From=orphan.caller_number,To=orphan.destination,Direction='outbound-api',CallStatus='in-progress')
+    xml=f['signed']('pool-wait',orphan.id,orphan_fields)
+    assert xml.find('Hangup') is not None and xml.find('Say') is None and xml.find('Pause') is None
+    with engine.connect() as db:
+        assert ledger.read(db,orphan.id).state==core.State.ENDING
+        assert runtime.context(db,orphan.id)['outcome']=='abandoned_no_agent'
+    f['signed']('pool-status',orphan.id,orphan_fields|dict(CallStatus='completed',SequenceNumber='3'))
     for agent in agents[7:]:agent.request('POST','/api/telephony/pool/control',dict(action='pause'))
     with engine.begin() as db:
         runtime.trim(db,profile)
@@ -151,5 +170,6 @@ def run(f):
         duplicate_destinations=0,global_cap_preserved=True,manual_occupancy_reserved=True,dispatch_capacity_rechecked=True,
         adaptive_trim_preserved=True,pause_reclaims_unlaunched=True,poor_handoff_backoff=True,
         cooldown_recovers=True,simultaneous_humans=3,distinct_recipients=3,
-        callback_owner_preserved=True,answered_offers_survive_pause=True,
+        callback_owner_preserved=True,no_agent_deadline_enforced=True,no_agent_outcome_retained=True,
+        no_recorded_hold_message=True,answered_offers_survive_pause=True,
         authenticated_live_telemetry=True,unassigned_telemetry_denied=True)),flush=True)
