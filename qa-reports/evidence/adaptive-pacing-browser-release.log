@@ -1,0 +1,43 @@
+ Network ut-pool-proof-f866de77d4fb_isolated  Creating
+ Network ut-pool-proof-f866de77d4fb_isolated  Created
+ Network ut-pool-proof-f866de77d4fb_browser-ingress  Creating
+ Network ut-pool-proof-f866de77d4fb_browser-ingress  Created
+ Container ut-pool-proof-f866de77d4fb-db-1  Creating
+ Container ut-pool-proof-f866de77d4fb-db-1  Created
+ Container ut-pool-proof-f866de77d4fb-proof-1  Creating
+ Container ut-pool-proof-f866de77d4fb-proof-1  Created
+ Container ut-pool-proof-f866de77d4fb-gateway-1  Creating
+ Container ut-pool-proof-f866de77d4fb-gateway-1  Created
+ Container ut-pool-proof-f866de77d4fb-db-1  Starting
+ Container ut-pool-proof-f866de77d4fb-db-1  Started
+ Container ut-pool-proof-f866de77d4fb-db-1  Waiting
+ Container ut-pool-proof-f866de77d4fb-db-1  Healthy
+ Container ut-pool-proof-f866de77d4fb-proof-1  Starting
+ Container ut-pool-proof-f866de77d4fb-proof-1  Started
+ Container ut-pool-proof-f866de77d4fb-gateway-1  Starting
+ Container ut-pool-proof-f866de77d4fb-gateway-1  Started
+
+Running 1 test using 1 worker
+
+(node:2685768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/1] tests/pool-workflow.spec.ts:3:1 › API réelle : composeur partagé, réponse automatique, qualification et rendez-vous
+  1 passed (16.2s)
+ Container ut-pool-proof-f866de77d4fb-gateway-1  Stopping
+ Container ut-pool-proof-f866de77d4fb-gateway-1  Stopped
+ Container ut-pool-proof-f866de77d4fb-gateway-1  Removing
+ Container ut-pool-proof-f866de77d4fb-gateway-1  Removed
+ Container ut-pool-proof-f866de77d4fb-proof-1  Stopping
+ Container ut-pool-proof-f866de77d4fb-proof-1  Stopped
+ Container ut-pool-proof-f866de77d4fb-proof-1  Removing
+ Container ut-pool-proof-f866de77d4fb-proof-1  Removed
+ Container ut-pool-proof-f866de77d4fb-db-1  Stopping
+ Container ut-pool-proof-f866de77d4fb-db-1  Stopped
+ Container ut-pool-proof-f866de77d4fb-db-1  Removing
+ Container ut-pool-proof-f866de77d4fb-db-1  Removed
+ Network ut-pool-proof-f866de77d4fb_isolated  Removing
+ Network ut-pool-proof-f866de77d4fb_browser-ingress  Removing
+ Network ut-pool-proof-f866de77d4fb_isolated  Removed
+ Network ut-pool-proof-f866de77d4fb_browser-ingress  Removed

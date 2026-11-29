@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "check": "adaptive-pacing-callback-owner-after",
+  "command": [
+    "env",
+    "SERVER_POOL_TEST_IMAGE=unlimited-talk-pool:qa",
+    "python3",
+    "tests/verify_server_dialer_pool.py",
+    "server-dialer-pacing-integration.py"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "9f1df441d49a529ced71f59c216a381092694787",
+  "started_at": "2026-11-29T22:12:25.719072+00:00",
+  "finished_at": "2026-11-29T22:12:56.810722+00:00",
+  "duration_seconds": 31.092,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/adaptive-pacing-callback-owner-after.log",
+  "log_sha256": "33c26aad475a5a37f3c851d56a959f3d4900b74ba26afb108cdc7b80161e1229"
+}

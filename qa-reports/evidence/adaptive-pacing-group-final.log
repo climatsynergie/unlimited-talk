@@ -1,0 +1,13 @@
+ Network ut-pool-proof-349169fa0dbd_isolated  Creating
+ Network ut-pool-proof-349169fa0dbd_isolated  Created
+ Container ut-pool-proof-349169fa0dbd-db-1  Creating
+ Container ut-pool-proof-349169fa0dbd-db-1  Created
+ Container ut-pool-proof-349169fa0dbd-db-1  Starting
+ Container ut-pool-proof-349169fa0dbd-db-1  Started
+{"status": "PASS", "real_pstn_calls": 0, "concurrent_planners": 5, "planned_calls": 20, "duplicate_destinations": 0, "global_cap_preserved": true, "manual_occupancy_reserved": true, "dispatch_capacity_rechecked": true, "adaptive_trim_preserved": true, "pause_reclaims_unlaunched": true, "poor_handoff_backoff": true, "cooldown_recovers": true, "simultaneous_humans": 3, "distinct_recipients": 3, "answered_offers_survive_pause": true, "authenticated_live_telemetry": true, "unassigned_telemetry_denied": true}
+ Container ut-pool-proof-349169fa0dbd-db-1  Stopping
+ Container ut-pool-proof-349169fa0dbd-db-1  Stopped
+ Container ut-pool-proof-349169fa0dbd-db-1  Removing
+ Container ut-pool-proof-349169fa0dbd-db-1  Removed
+ Network ut-pool-proof-349169fa0dbd_isolated  Removing
+ Network ut-pool-proof-349169fa0dbd_isolated  Removed

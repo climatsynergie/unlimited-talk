@@ -1,0 +1,18 @@
+{
+  "working_diff_sha256": "2f80838d371d508a6daba367baace9e5b43c15e0d611627c0de99c62a2919710",
+  "check": "adaptive-pacing-phone-regressions",
+  "command": [
+    "npm",
+    "run",
+    "test:phone"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer/frontend",
+  "revision": "a66ad497dd8f8ce3a53b194a1c85b1f20e9892bf",
+  "started_at": "2026-11-29T22:03:07.763942+00:00",
+  "finished_at": "2026-11-29T22:03:08.987891+00:00",
+  "duration_seconds": 1.224,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/adaptive-pacing-phone-regressions.log",
+  "log_sha256": "0950f665a1895ffb1890743a8a1720e6570e0ce399844e5a4135c2a5b357a94c"
+}

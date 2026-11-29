@@ -1,0 +1,98 @@
+ Network ut-pool-proof-9ede1083aedd_isolated  Creating
+ Network ut-pool-proof-9ede1083aedd_isolated  Created
+ Container ut-pool-proof-9ede1083aedd-db-1  Creating
+ Container ut-pool-proof-9ede1083aedd-db-1  Created
+ Container ut-pool-proof-9ede1083aedd-db-1  Starting
+ Container ut-pool-proof-9ede1083aedd-db-1  Started
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1958, in _exec_single_context
+    self.dialect.do_execute(
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+  File "/usr/local/lib/python3.12/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.DeadlockDetected: deadlock detected
+DETAIL:  Process 116 waits for ShareLock on transaction 787; blocked by process 113.
+Process 113 waits for ShareLock on transaction 789; blocked by process 116.
+HINT:  See server log for query details.
+CONTEXT:  while locking tuple (0,1) in relation "contacts"
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tests/server-dialer-runtime-integration.py", line 143, in <module>
+    with ThreadPoolExecutor(max_workers=3) as pool:plans=list(pool.map(lambda _:plan(),range(3)))
+                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/local/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tests/server-dialer-runtime-integration.py", line 143, in <lambda>
+    with ThreadPoolExecutor(max_workers=3) as pool:plans=list(pool.map(lambda _:plan(),range(3)))
+                                                                                ^^^^^^
+  File "/tests/server-dialer-runtime-integration.py", line 122, in plan
+    with engine.begin() as db:return runtime.plan_once(db,profile)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app/telephony/pool/runtime.py", line 78, in plan_once
+    details=dialer_policy.prepare_context(db,actor,profile,candidate['phone'],candidate['campaign_id'],automatic)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app/telephony/dialer_policy.py", line 191, in prepare_context
+    contact=query(db,'SELECT * FROM staging.contacts WHERE id=:id FOR UPDATE',id=contact['id']).mappings().one()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app/identity/service.py", line 20, in query
+    return db.execute(text(statement), values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1463, in execute
+    return meth(
+           ^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/sql/elements.py", line 533, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1683, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1837, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 2347, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1958, in _exec_single_context
+    self.dialect.do_execute(
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+  File "/usr/local/lib/python3.12/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+sqlalchemy.exc.OperationalError: (psycopg.errors.DeadlockDetected) deadlock detected
+DETAIL:  Process 116 waits for ShareLock on transaction 787; blocked by process 113.
+Process 113 waits for ShareLock on transaction 789; blocked by process 116.
+HINT:  See server log for query details.
+CONTEXT:  while locking tuple (0,1) in relation "contacts"
+[SQL: SELECT * FROM staging.contacts WHERE id=%(id)s FOR UPDATE]
+[SQL parameters hidden due to hide_parameters=True]
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+
+ Container ut-pool-proof-9ede1083aedd-db-1  Stopping
+ Container ut-pool-proof-9ede1083aedd-db-1  Stopped
+ Container ut-pool-proof-9ede1083aedd-db-1  Removing
+ Container ut-pool-proof-9ede1083aedd-db-1  Removed
+ Network ut-pool-proof-9ede1083aedd_isolated  Removing
+ Network ut-pool-proof-9ede1083aedd_isolated  Removed
+Traceback (most recent call last):
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/verify_server_dialer_pool.py", line 87, in <module>
+    else:subprocess.run([*command,'run','--rm','proof'],check=True,timeout=180)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['sudo', '-n', 'docker', 'compose', '--env-file', '/dev/null', '--project-directory', '/home/codexdev/unlimited-talk-server-dialer', '-f', '/tmp/ut-pool-proof-ogvzpu4y/compose.json', 'run', '--rm', 'proof']' returned non-zero exit status 1.

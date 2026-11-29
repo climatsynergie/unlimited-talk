@@ -1,0 +1,18 @@
+test_account_headroom_caps_calls (test_pool_pacing.PacingTests.test_account_headroom_caps_calls) ... ok
+test_adaptive_targets_respect_risk_and_capacity (test_pool_pacing.PacingTests.test_adaptive_targets_respect_risk_and_capacity) ... ok
+test_callbacks_do_not_gain_speculative_attempts (test_pool_pacing.PacingTests.test_callbacks_do_not_gain_speculative_attempts) ... ok
+test_confirmed_answers_consume_certain_slots (test_pool_pacing.PacingTests.test_confirmed_answers_consume_certain_slots) ... ok
+test_high_human_rate_reduces_parallelism (test_pool_pacing.PacingTests.test_high_human_rate_reduces_parallelism) ... ok
+test_invalid_counts_are_rejected (test_pool_pacing.PacingTests.test_invalid_counts_are_rejected) ... ok
+test_learning_never_assumes_zero_human_probability (test_pool_pacing.PacingTests.test_learning_never_assumes_zero_human_probability) ... ok
+test_low_human_rate_permits_two_calls_per_free_agent (test_pool_pacing.PacingTests.test_low_human_rate_permits_two_calls_per_free_agent) ... ok
+test_low_samples_do_not_overdial (test_pool_pacing.PacingTests.test_low_samples_do_not_overdial) ... ok
+test_one_unserved_or_slow_human_disables_overdialling (test_pool_pacing.PacingTests.test_one_unserved_or_slow_human_disables_overdialling) ... ok
+test_paused_agents_never_create_capacity (test_pool_pacing.PacingTests.test_paused_agents_never_create_capacity) ... ok
+test_probability_tail_known_value (test_pool_pacing.PacingTests.test_probability_tail_known_value) ... ok
+test_single_agent_and_small_team_stay_progressive (test_pool_pacing.PacingTests.test_single_agent_and_small_team_stay_progressive) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.018s
+
+OK

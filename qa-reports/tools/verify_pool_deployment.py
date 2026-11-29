@@ -38,7 +38,7 @@ with e.connect() as db:
  role=db.execute(text('SELECT rolconnlimit,rolsuper,rolcreatedb,rolcreaterole FROM pg_roles WHERE rolname=current_user')).one()
  assert tuple(role)==(14,False,False,False)
  assert db.execute(text('SELECT version_num FROM staging.alembic_version')).scalar_one()=='0012_incoming_runtime'
- assert db.execute(text('SELECT version_num FROM staging.pool_alembic_version')).scalar_one()=='p0002_pool_runtime'
+ assert db.execute(text('SELECT version_num FROM staging.pool_alembic_version')).scalar_one()=='p0003_pool_pacing'
  calls=db.execute(text('SELECT count(*) FROM staging.pool_attempts')).scalar_one()
  ready=db.execute(text(\"SELECT count(*) FROM staging.pool_agents WHERE mode='ready'\")).scalar_one()
  total=db.execute(text(\"SELECT count(*) FROM pg_stat_activity WHERE usename=current_user AND backend_type='client backend'\")).scalar_one()

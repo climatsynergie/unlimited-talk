@@ -1,0 +1,24 @@
+{
+  "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "check": "adaptive-pacing-host-boundaries",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests/host",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "83ee88dfd126ede0b67c353fe83aca0b8ceb09b0",
+  "started_at": "2026-11-29T22:10:08.801567+00:00",
+  "finished_at": "2026-11-29T22:10:10.732651+00:00",
+  "duration_seconds": 1.931,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/adaptive-pacing-host-boundaries.log",
+  "log_sha256": "7b81166550ec512e449d3d9c5210da0e7088068f18c6834507f799538d2bb99e"
+}

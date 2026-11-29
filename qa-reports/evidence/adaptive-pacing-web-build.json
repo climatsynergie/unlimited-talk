@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "2f80838d371d508a6daba367baace9e5b43c15e0d611627c0de99c62a2919710",
+  "check": "adaptive-pacing-web-build",
+  "command": [
+    "npm",
+    "run",
+    "--prefix",
+    "frontend",
+    "build"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "a66ad497dd8f8ce3a53b194a1c85b1f20e9892bf",
+  "started_at": "2026-11-29T22:03:06.553680+00:00",
+  "finished_at": "2026-11-29T22:03:09.109110+00:00",
+  "duration_seconds": 2.555,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/adaptive-pacing-web-build.log",
+  "log_sha256": "e9ed30d70920da75d89dbc69109fbeb2dcb94162977b5bf8bed8e91b1b983b6a"
+}
