@@ -98,6 +98,14 @@ def run(f):
     with engine.begin() as db:
         runtime.trim(db,profile)
         assert len(active(db))==3
+        remaining=sorted(active(db),key=lambda r:r.created_at)
+        callback_row=remaining[-1];callback_owner=agents[7];callback_id=uuid4()
+        query(db,"""INSERT INTO staging.callbacks(id,campaign_id,contact_id,owner_id,request_hash,due_at,timezone)
+            VALUES (:id,:campaign,:contact,:owner,:hash,clock_timestamp()-interval '1 minute','America/Toronto')""",
+            id=callback_id,campaign=campaign,contact=callback_row.contact_id,owner=callback_owner.id,hash='a'*64)
+        runtime.update_context(db,callback_row.id,dict(callback_id=str(callback_id),callback_version=0,planned_by=str(callback_owner.id)))
+        query(db,"UPDATE staging.pool_agents SET ready_since=clock_timestamp()-interval '1 minute' WHERE actor_id=:id",id=callback_owner.id)
+        query(db,"UPDATE staging.inbound_registrations SET ready_since=clock_timestamp()-interval '1 minute' WHERE id=:id",id=callback_owner.registration)
     class FakeCalls:
         async def create(self,row,seconds):return dict(sid='CA'+uuid4().hex,status='queued')
     worker=f['Worker'](engine,profile,FakeCalls(),None)
@@ -116,13 +124,19 @@ def run(f):
         claim=store.claim(dict(intent_id=str(row.id),call_sid=row.call_sid,pilot_id=str(f['pilot'].identifier)))
         assert claim
         store.result(claim,f['vm'].Result('HUMAN','HUMAN'),stop_confirmed=True)
+    regular=next(row for row in rows if row.id!=callback_row.id)
+    xml=f['signed']('pool-wait',regular.id,fields[regular.id])
+    assert xml.find('Dial/Client') is not None
+    with engine.connect() as db:
+        assert ledger.read(db,regular.id).actor_id!=callback_owner.id,'An ordinary answer stole the due callback owner'
     with ThreadPoolExecutor(max_workers=3) as pool:
-        results=list(pool.map(lambda r:f['signed']('pool-wait',r.id,fields[r.id]),rows))
+        results=list(pool.map(lambda r:f['signed']('pool-wait',r.id,fields[r.id]),[r for r in rows if r.id!=regular.id]))
     assert all(xml.find('Dial/Client') is not None for xml in results)
     with engine.begin() as db:
         rows=active(db)
         assert len({r.actor_id for r in rows})==3,'Simultaneous answers reached the same agent'
         assert {r.actor_id for r in rows}=={a.id for a in agents[7:]}
+        assert ledger.read(db,callback_row.id).actor_id==callback_owner.id
         pacing.refresh(db,profile)
     telemetry=agents[7].request('GET','/api/inbound/reception')['pool']['activity']
     assert telemetry['connecting_calls']==3 and telemetry['ready_agents']==0
@@ -137,4 +151,5 @@ def run(f):
         duplicate_destinations=0,global_cap_preserved=True,manual_occupancy_reserved=True,dispatch_capacity_rechecked=True,
         adaptive_trim_preserved=True,pause_reclaims_unlaunched=True,poor_handoff_backoff=True,
         cooldown_recovers=True,simultaneous_humans=3,distinct_recipients=3,
-        answered_offers_survive_pause=True,authenticated_live_telemetry=True,unassigned_telemetry_denied=True)),flush=True)
+        callback_owner_preserved=True,answered_offers_survive_pause=True,
+        authenticated_live_telemetry=True,unassigned_telemetry_denied=True)),flush=True)

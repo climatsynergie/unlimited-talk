@@ -118,15 +118,19 @@ ELIGIBLE='''SELECT u.id,u.role,r.id AS registration_id,r.session_hash,r.browser_
     AND NOT EXISTS(SELECT 1 FROM staging.voice_completion_jobs j JOIN staging.voice_intents i ON i.id=j.intent_id WHERE i.actor_id=u.id AND j.completed_at IS NULL)
     ORDER BY idle_since,u.id'''
 
-def eligible(db,campaign=None,*,lock=False,planning=False,owner=None):
+def eligible(db,campaign=None,*,lock=False,planning=False,owner=None,protect_callbacks=False):
     # The legacy dialer already disables JIT for these latency-sensitive OLTP
     # selectors. Avoid seconds of compilation on the managed one-vCPU database;
     # LOCAL confines the setting to this transaction, including queue discovery.
     query(db,'SET LOCAL jit=off')
     order='ORDER BY idle_since,u.id'
     statement=ELIGIBLE.replace(order,
-        'AND ca.id=ANY(CAST(:allowed AS uuid[])) AND (:all_agents OR u.id=ANY(CAST(:agent_ids AS uuid[]))) AND (CAST(:owner AS uuid) IS NULL OR u.id=CAST(:owner AS uuid)) '+
+        '''AND ca.id=ANY(CAST(:allowed AS uuid[])) AND (:all_agents OR u.id=ANY(CAST(:agent_ids AS uuid[])))
+        AND (CAST(:owner AS uuid) IS NULL OR u.id=CAST(:owner AS uuid))
+        AND (NOT :protect_callbacks OR NOT EXISTS(SELECT 1 FROM staging.pool_attempts cb
+            WHERE cb.campaign_id=pa.campaign_id AND cb.actor_id IS NULL AND cb.state<>'finished'
+            AND cb.context->>'callback_id' IS NOT NULL AND cb.context->>'planned_by'=u.id::text)) '''+
         ('ORDER BY pa.last_planned_at NULLS FIRST,idle_since,u.id' if planning else order))
     return query(db,statement+(' LIMIT 1 FOR UPDATE OF u SKIP LOCKED' if lock else ''),
-        campaign=campaign,idle=IDLE_SECONDS,owner=owner,allowed=list(config.campaigns()),
+        campaign=campaign,idle=IDLE_SECONDS,owner=owner,protect_callbacks=protect_callbacks,allowed=list(config.campaigns()),
         all_agents=config.agent_ids() is None,agent_ids=list(config.agent_ids() or [])).mappings().all()

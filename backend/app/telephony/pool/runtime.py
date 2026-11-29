@@ -177,13 +177,13 @@ def assign_once(db,profile,identifier):
     # Never acquire an actor after account/attempt. Select+lock first, then
     # re-read the attempt and live eligibility under canonical resource order.
     owner=UUID(info['planned_by']) if info.get('callback_id') else None
-    free=presence.eligible(db,initial.campaign_id,lock=True,owner=owner)
+    free=presence.eligible(db,initial.campaign_id,lock=True,owner=owner,protect_callbacks=owner is None)
     for candidate in free:
         if owner and candidate['id']!=owner:continue
         row=locked(db,identifier)
         expire_reservations(db,candidate['id'])
         if row.state!=core.State.SCREENING or row.decision!='pass':return row
-        available={a['id']:a for a in presence.eligible(db,row.campaign_id)}
+        available={a['id']:a for a in presence.eligible(db,row.campaign_id,protect_callbacks=owner is None)}
         if candidate['id'] not in available:continue
         contact=query(db,'SELECT * FROM staging.contacts WHERE id=:id',id=row.contact_id).mappings().one()
         if contact['do_not_contact']:return row
