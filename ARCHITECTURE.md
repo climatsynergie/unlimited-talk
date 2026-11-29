@@ -236,3 +236,9 @@ appointment booking cancel matching reservations in the same transaction. A shar
 timezone resolver serves both calendar and callback entry. The communications module will
 own availability, atomic call claims and attempt limits; callback priority queries
 are readonly candidates and cannot originate calls. See [CALLBACKS.md](CALLBACKS.md).
+
+## Server-side dialling extension
+
+The isolated shared-dialer design and its explicit implementation/activation
+status are documented in [SERVER_DIALER.md](SERVER_DIALER.md). Its optional domain
+and ledger are not connected to the current production dialler.

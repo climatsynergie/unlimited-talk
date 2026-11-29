@@ -1,0 +1,210 @@
+"""Executed proof on disposable PostgreSQL; no external provider adapter."""
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from datetime import datetime, timezone, timedelta
+import json
+import os
+import subprocess
+import time
+from unittest.mock import patch
+from uuid import uuid4
+
+from sqlalchemy.exc import DBAPIError, IntegrityError
+from app.database import make_engine
+from app.identity.service import query
+from app.telephony.pool import core as p, ledger
+
+assert os.environ['DB_HOST'] == 'db' and os.environ['COMMUNICATIONS_MODE'] == 'disabled'
+subprocess.run(['alembic','upgrade','head'],check=True)
+engine = make_engine()
+def business_snapshot():
+    with engine.connect() as db:
+        return {name: tuple(query(db, 'SELECT count(*),coalesce(sum(hashtextextended(row_to_json(t)::text,0)),0) FROM staging.'+name+' t').one())
+                for name in ('voice_intents','voice_events','identity_users','contacts','campaigns')}
+before = business_snapshot()
+subprocess.run(['alembic','-c','pool-alembic.ini','upgrade','head'],check=True)
+subprocess.run(['alembic','-c','pool-alembic.ini','upgrade','head'],check=True)
+assert business_snapshot() == before, 'Additive migration changed legacy business data'
+with engine.connect() as db:
+    assert query(db,'SELECT version_num FROM staging.alembic_version').scalar_one() == '0012_incoming_runtime'
+    assert query(db,'SELECT version_num FROM staging.pool_alembic_version').scalar_one() == 'p0001_pool_ledger'
+
+owner, campaign = uuid4(), uuid4()
+with engine.begin() as db:
+    query(db,"INSERT INTO staging.identity_users(id,email,display_name,role,password_hash) VALUES (:id,:email,'Pool synthetic','agent','unused')",
+          id=owner,email=str(owner)+'@example.invalid')
+    query(db,"INSERT INTO staging.campaigns(id,name,timezone,created_by) VALUES (:id,'Pool synthetic','America/Toronto',:owner)",id=campaign,owner=owner)
+
+engine.dispose()
+with patch.dict(os.environ, {'DB_USER':'ut_staging_runtime','DB_PASSWORD_FILE':'/run/secrets/runtime_password'}):
+    engine=make_engine(pool_size=5)
+
+ACCOUNT='AC'+'a'*32
+def new_attempt(index):
+    contact=uuid4()
+    number='+1416555'+str(1000+index)
+    with engine.begin() as db:
+        query(db,'INSERT INTO staging.contacts(id,phone) VALUES (:id,:phone)',id=contact,phone=number)
+    return p.Attempt(uuid4(),ACCOUNT,campaign,contact,number,'+14165559999',datetime.now(timezone.utc))
+
+def save(effect, expected):
+    with engine.begin() as db:
+        return ledger.save(db,effect,expected_revision=expected)
+
+def plan(index):
+    row=new_attempt(index)
+    return save(p.Effect(row),None)
+
+# Concurrent reducers cannot originate twice for one attempt/revision.
+row=plan(1)
+effect=p.dispatch(row)
+def competing_dispatch(_):
+    try:save(effect,0);return 'saved'
+    except ledger.Conflict:return 'conflict'
+with ThreadPoolExecutor(max_workers=20) as pool:
+    results=list(pool.map(competing_dispatch,range(20)))
+assert results.count('saved') == 1 and results.count('conflict') == 19
+with engine.connect() as db:
+    assert query(db,"SELECT count(*) FROM staging.pool_commands WHERE action='originate'").scalar_one() == 1
+
+# Actual DB rollback leaves no command nor partial transition.
+rolled=plan(2)
+try:
+    with engine.begin() as db:
+        ledger.save(db,p.dispatch(rolled),expected_revision=0)
+        raise RuntimeError('synthetic rollback')
+except RuntimeError:pass
+with engine.connect() as db:
+    assert ledger.read(db,rolled.id).revision == 0
+    assert query(db,'SELECT count(*) FROM staging.pool_commands WHERE attempt_id=:id',id=rolled.id).scalar_one() == 0
+
+# Per-destination uniqueness remains enforced even across different attempt IDs.
+duplicate=replace(rolled,id=uuid4())
+try:save(p.Effect(duplicate),None)
+except IntegrityError:pass
+else:raise AssertionError('Duplicate active destination was admitted')
+
+# Ambiguous network POST is journalled, never silently rescheduled by restart.
+with engine.begin() as db:
+    job=ledger.take(db,ACCOUNT,calls_per_second=5)
+assert job and job['attempt_id'] == row.id
+with engine.begin() as db:
+    assert ledger.acknowledge(db,job['id'],certain=False)
+    assert not ledger.acknowledge(db,job['id'],certain=True)
+save(p.dispatch_uncertain(effect.attempt),1)
+engine.dispose()
+with patch.dict(os.environ, {'DB_USER':'ut_staging_runtime','DB_PASSWORD_FILE':'/run/secrets/runtime_password'}):
+    engine=make_engine(pool_size=5)
+with engine.connect() as db:
+    recovered=ledger.read(db,row.id)
+    assert recovered.state == p.State.UNCERTAIN and recovered.active
+    assert p.dispatch(recovered).action == p.Action.RECONCILE
+    assert query(db,"SELECT state FROM staging.pool_commands WHERE id=:id",id=job['id']).scalar_one() == 'uncertain'
+with engine.begin() as db:
+    reconcile=ledger.take(db,ACCOUNT,calls_per_second=5)
+    assert reconcile['action'] == 'reconcile'
+    ledger.acknowledge(db,reconcile['id'],certain=True)
+
+# Unknown CallSid recovered through a bound terminal observation; stale writes fail.
+finished=p.parent_status(recovered,account_sid=ACCOUNT,call_sid='CA'+uuid4().hex,status='failed',sequence=1,now=datetime.now(timezone.utc))
+save(finished,recovered.revision)
+with engine.connect() as db:
+    assert not ledger.read(db,row.id).active
+
+# Durable rolling-second admission across genuinely concurrent transactions.
+rows=[plan(i) for i in range(3,9)]
+for value in rows:save(p.dispatch(value),0)
+# A cleanup/hangup command must not wait behind the originate CPS budget.
+urgent=plan(20)
+urgent=save(p.dispatch(urgent),urgent.revision)
+urgent_now=datetime.now(timezone.utc)
+urgent=save(p.parent_status(urgent,account_sid=ACCOUNT,call_sid='CA'+uuid4().hex,
+    status='in-progress',sequence=0,now=urgent_now),urgent.revision)
+urgent=save(p.classify(urgent,verdict='MACHINE',reason='MACHINE',stop_confirmed=True,
+    now=urgent_now,policy=p.Policy()),urgent.revision)
+# Its already superseded originate/screen commands are obsolete and must not be
+# returned as executable work. Priority should reach the urgent end_call first.
+with engine.begin() as db:
+    urgent_job=ledger.take(db,ACCOUNT,calls_per_second=5)
+    assert urgent_job and urgent_job['action']=='end_call', 'Hangup queued behind new calls'
+    ledger.acknowledge(db,urgent_job['id'],certain=True)
+time.sleep(1.05)
+def take(_):
+    with engine.begin() as db:return ledger.take(db,ACCOUNT,calls_per_second=5)
+with ThreadPoolExecutor(max_workers=6) as pool:
+    jobs=list(pool.map(take,range(6)))
+assert sum(job is not None for job in jobs) == 5, 'Global rolling originating rate was not enforced'
+engine.dispose()
+with patch.dict(os.environ, {'DB_USER':'ut_staging_runtime','DB_PASSWORD_FILE':'/run/secrets/runtime_password'}):
+    engine=make_engine(pool_size=5)
+with engine.begin() as db:
+    assert ledger.take(db,ACCOUNT,calls_per_second=5) is None, 'Restart reset rate admission'
+
+# Account advisory lock matches manual/incoming admission (not just in-process locks).
+from sqlalchemy.exc import OperationalError
+with engine.begin() as blocker:
+    ledger.lock_account(blocker,ACCOUNT)
+    def blocked_account():
+        try:
+            with engine.begin() as db:
+                query(db,"SET LOCAL lock_timeout='150ms'")
+                ledger.lock_account(db,ACCOUNT)
+        except OperationalError as error:
+            assert error.orig.sqlstate == '55P03'
+            return True
+        return False
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        assert pool.submit(blocked_account).result(timeout=5)
+
+# An offered child without a delivered SID still prevents double agent assignment.
+def offer(value):
+    now=datetime.now(timezone.utc)
+    value=save(p.dispatch(value),value.revision)
+    value=save(p.parent_status(value,account_sid=ACCOUNT,call_sid='CA'+uuid4().hex,
+        status='in-progress',sequence=0,now=now),value.revision)
+    value=save(p.classify(value,verdict='HUMAN',reason='HUMAN',stop_confirmed=True,now=now,policy=p.Policy()),value.revision)
+    a=p.Agent(owner,uuid4(),frozenset({campaign}),now+timedelta(seconds=30),now)
+    return p.assign(value,a,uuid4(),now)
+first=plan(10);second=plan(11)
+first_effect=offer(first)
+save(first_effect,first_effect.attempt.revision-1)
+try:
+    save(p.Effect(replace(first_effect.attempt,actor_id=uuid4(),revision=first_effect.attempt.revision+1)),first_effect.attempt.revision)
+except ledger.Conflict:pass
+else:raise AssertionError('An assigned call was rebound to another actor')
+second_effect=offer(second)
+try:save(second_effect,second_effect.attempt.revision-1)
+except IntegrityError:pass
+else:raise AssertionError('Actor was assigned two active pool calls')
+with engine.connect() as db:
+    assert ledger.decode(json.loads(ledger.encode(first_effect.attempt))) == first_effect.attempt
+
+# Runtime cannot tamper with the immutable journal, migration markers, or schema.
+for sql in ("UPDATE staging.pool_events SET state='finished'", 'DELETE FROM staging.pool_attempts',
+            "UPDATE staging.pool_alembic_version SET version_num='forged'", 'CREATE TABLE staging.pool_forbidden(id integer)'):
+    try:
+        with engine.begin() as db:query(db,sql)
+    except DBAPIError as error:
+        assert error.orig.sqlstate == '42501'
+    else:raise AssertionError('Runtime unexpectedly allowed protected operation')
+
+# Rollback means preserve history, not destructive downgrade. Run actual Alembic
+# downgrade and require refusal plus unchanged data/version markers.
+with engine.connect() as db:
+    before_rollback=tuple(query(db,'SELECT count(*),sum(revision) FROM staging.pool_attempts').one())
+result=subprocess.run(['alembic','-c','pool-alembic.ini','downgrade','base'],capture_output=True,text=True)
+assert result.returncode != 0 and 'Preserve dialer calls and commands' in result.stderr
+with engine.connect() as db:
+    assert tuple(query(db,'SELECT count(*),sum(revision) FROM staging.pool_attempts').one()) == before_rollback
+    assert query(db,'SELECT version_num FROM staging.pool_alembic_version').scalar_one() == 'p0001_pool_ledger'
+    assert query(db,'SELECT version_num FROM staging.alembic_version').scalar_one() == '0012_incoming_runtime'
+print(json.dumps(dict(status='PASS',database='disposable PostgreSQL 18',external_calls=0,
+    concurrent_reducers=20,winning_originate=1,stale_reducers_rejected=19,
+    transaction_rollback_preserves_outbox=True,duplicate_destination_denied=True,
+    ambiguous_post_not_retried=True,restart_preserves_uncertainty=True,
+    concurrent_originating_limit=5,rate_survives_restart=True,shared_account_lock=True,
+    hangup_priority_over_origination=True,
+    duplicate_agent_denied=True,runtime_ddl_and_journal_writes_denied=True,
+    assigned_actor_cannot_be_rebound=True,
+    destructive_downgrade_refused=True,legacy_marker='0012_incoming_runtime')))
+engine.dispose()
