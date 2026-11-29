@@ -1,0 +1,18 @@
+{
+  "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "check": "two-line-exact-ci",
+  "command": [
+    "python3",
+    "qa-reports/tools/verify_pool_release_ci.py",
+    "927bf8798c8c102166a5e4fea1aabecc3789366a"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "927bf8798c8c102166a5e4fea1aabecc3789366a",
+  "started_at": "2026-11-29T23:26:06.529432+00:00",
+  "finished_at": "2026-11-29T23:26:08.357910+00:00",
+  "duration_seconds": 1.828,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/two-line-exact-ci.log",
+  "log_sha256": "fc3879dc76f46d4830d9e103a392ac675034ff07ff8439dc6a449d3b50f50542"
+}

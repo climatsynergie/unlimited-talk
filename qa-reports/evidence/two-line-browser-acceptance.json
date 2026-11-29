@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "check": "two-line-browser-acceptance",
+  "command": [
+    "env",
+    "SERVER_POOL_TEST_IMAGE=unlimited-talk-pool:qa",
+    "python3",
+    "tests/verify_server_dialer_pool.py",
+    "--browser"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "927bf8798c8c102166a5e4fea1aabecc3789366a",
+  "started_at": "2026-11-29T23:04:26.583730+00:00",
+  "finished_at": "2026-11-29T23:05:15.645653+00:00",
+  "duration_seconds": 49.062,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/two-line-browser-acceptance.log",
+  "log_sha256": "c82afd8efd016a83140c765517618e34bb6e7899ad86b6d560160f75c43cd20f"
+}

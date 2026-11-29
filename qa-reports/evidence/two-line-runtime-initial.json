@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "82cc047ae9551b8cd832127a222c985b4576acb3a6c52baeba20a442e167677c",
+  "check": "two-line-runtime-initial",
+  "command": [
+    "env",
+    "SERVER_POOL_TEST_IMAGE=unlimited-talk-pool:qa",
+    "python3",
+    "tests/verify_server_dialer_pool.py",
+    "server-dialer-runtime-integration.py"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "2d5fade0db2f32926687a44239cc4dcae902316e",
+  "started_at": "2026-11-29T22:59:21.376036+00:00",
+  "finished_at": "2026-11-29T22:59:49.610448+00:00",
+  "duration_seconds": 28.234,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/two-line-runtime-initial.log",
+  "log_sha256": "2a8f4adafca80c1be3a1e03cc97b2c8b5f1ab54e3c7424ee55e2834d344dda45"
+}

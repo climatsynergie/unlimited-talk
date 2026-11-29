@@ -1,0 +1,14 @@
+test_late_answer_remains_ending_and_keeps_answer_timestamp (test_pool_cancel_answer.CancelAnswerTests.test_late_answer_remains_ending_and_keeps_answer_timestamp) ... FAIL
+
+======================================================================
+FAIL: test_late_answer_remains_ending_and_keeps_answer_timestamp (test_pool_cancel_answer.CancelAnswerTests.test_late_answer_remains_ending_and_keeps_answer_timestamp)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tests/test_pool_cancel_answer.py", line 18, in test_late_answer_remains_ending_and_keeps_answer_timestamp
+    self.assertEqual(answered.attempt.answered_at,stamp+timedelta(milliseconds=100))
+AssertionError: None != datetime.datetime(2026, 11, 29, 22, 57, 1, 605777, tzinfo=datetime.timezone.utc)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (failures=1)
