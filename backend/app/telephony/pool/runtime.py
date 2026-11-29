@@ -1,4 +1,4 @@
-"""Shared progressive scheduling and the explicit PSTN-parent/SDK-child bridge."""
+"""Shared adaptive scheduling and the explicit PSTN-parent/SDK-child bridge."""
 from dataclasses import replace
 from datetime import timedelta
 from itertools import chain,islice
@@ -7,9 +7,11 @@ from uuid import UUID,uuid4
 from fastapi import HTTPException
 from app.identity.service import query
 from app.telephony import service,dialer_policy,dialer_service,incoming_presence
-from app.telephony.pool import core,ledger,config,presence
+from app.telephony.pool import core,ledger,config,presence,pacing
 
-POLICY=core.Policy(screen_deadline_ms=3500)  # announced screening; controlled pilot acceptance required
+# Leave a budget for the real provider/browser bridge. Late/uncertain detection
+# passes to a human; it never prolongs an answer with an unsolicited hold ad.
+POLICY=core.Policy(screen_deadline_ms=1000)
 
 def now(db):return query(db,'SELECT clock_timestamp()').scalar_one()
 
@@ -51,12 +53,15 @@ def plan_once(db,profile):
     # receiver heartbeat or make SKIP LOCKED handoff overlook a ready agent.
     free=[dict(a) for a in presence.eligible(db,planning=True) if a['campaign_id'] in allowed]
     if not free:return None
-    pending={r['campaign_id']:r['n'] for r in query(db,"""SELECT campaign_id,count(*) AS n FROM staging.pool_attempts
-        WHERE account_sid=:account AND actor_id IS NULL AND state<>'finished' GROUP BY campaign_id""",account=profile.account_sid).mappings()}
-    credits={}
-    for agent in free:credits[agent['campaign_id']]=credits.get(agent['campaign_id'],0)+1
+    attempts=[ledger.decode(s) for s in query(db,"SELECT snapshot FROM staging.pool_attempts WHERE account_sid=:account AND state<>'finished'",account=profile.account_sid).scalars()]
+    budgets={};searched={}
     for selected in free:
-        if credits.get(selected['campaign_id'],0)<=pending.get(selected['campaign_id'],0):continue
+        campaign=selected['campaign_id']
+        if campaign not in budgets:
+            budgets[campaign]=pacing.budget(db,profile,campaign,free,attempts)
+        decision=budgets[campaign]
+        pending=sum(a.actor_id is None and a.campaign_id==campaign for a in attempts)
+        if decision.target<=pending:continue
         values=dict(actor=selected['id'],admin=selected['role']=='admin',account=profile.account_sid)
         # Twenty materialised proposals keep all cursor/page SQL outside the
         # short locked admission transaction, using the tested keyset pages.
@@ -84,9 +89,11 @@ def plan_once(db,profile):
                     if query(db,"SELECT 1 FROM staging.voice_intents WHERE account_sid=:account AND destination=:phone AND state IN ('reserved','authorized','ringing','answered') AND (state<>'reserved' OR expires_at>clock_timestamp())",account=profile.account_sid,phone=candidate['phone']).first():raise SkipProposal()
                     # Recheck availability after all locks, not a stale roster.
                     available=[a for a in presence.eligible(db,candidate['campaign_id'])]
-                    unassigned=sum(a.actor_id is None for a in attempts)
+                    unassigned=sum(a.actor_id is None and a.campaign_id==candidate['campaign_id'] for a in attempts)
                     if details['callback_id'] and not any(a['id']==actor['id'] for a in available):raise SkipProposal()
-                    if len(available)<=unassigned:return None
+                    decision=pacing.budget(db,profile,candidate['campaign_id'],available,attempts)
+                    if decision.target<=unassigned:return None
+                    if details['callback_id'] and len(available)<=unassigned:raise SkipProposal()
                     occupied=query(db,"SELECT count(*) FROM staging.voice_intents WHERE account_sid=:account AND state IN ('reserved','authorized','ringing','answered') AND (state<>'reserved' OR expires_at>clock_timestamp())",account=profile.account_sid).scalar_one()
                     inbound=query(db,"SELECT count(*) FROM staging.inbound_offers o JOIN staging.inbound_calls c ON c.id=o.call_id WHERE c.account_sid=:account AND o.state<>'finished'",account=profile.account_sid).scalar_one()
                     unprojected=query(db,"SELECT count(*) FROM staging.pool_attempts WHERE account_sid=:account AND state<>'finished' AND intent_id IS NULL",account=profile.account_sid).scalar_one()
@@ -94,12 +101,21 @@ def plan_once(db,profile):
                     query(db,'UPDATE staging.pool_agents SET last_planned_at=clock_timestamp() WHERE actor_id=:id',id=actor['id'])
                     row=core.Attempt(uuid4(),profile.account_sid,candidate['campaign_id'],candidate['contact_id'],candidate['phone'],details['caller_number'],stamp)
                     ledger.save(db,core.Effect(row),expected_revision=None)
-                    update_context(db,row.id,dict(details,planned_by=str(actor['id']),profile_hash=service.profile_hash(profile)))
-                    return save(db,core.dispatch(row),row)
+                    update_context(db,row.id,dict(details,planned_by=str(actor['id']),profile_hash=service.profile_hash(profile),
+                        pacing=dict(target=decision.target,reason=decision.reason,samples=decision.samples)))
+                    dispatched=save(db,core.dispatch(row),row)
+                    pacing.publish(db,profile,candidate['campaign_id'],available,[*attempts,dispatched],decision,search='launched')
+                    return dispatched
             except SkipAgent:break
             except SkipProposal:continue
             except HTTPException as error:
                 if error.status_code not in {400,403,404,409}:raise
+        searched[campaign]=decision
+    # Telemetry row locks must be the LAST locks in this transaction. Writing
+    # between two agents/proposals can deadlock a concurrent planner holding a
+    # contact and waiting to publish. Rejected savepoints released their locks.
+    for campaign in sorted(searched,key=str):
+        pacing.publish(db,profile,campaign,free,attempts,searched[campaign],search='no_eligible_contact')
     return None
 
 def before_send(db,profile,identifier):
@@ -116,8 +132,9 @@ def before_send(db,profile,identifier):
             or contact['do_not_contact'] or contact['non_interested'] or contact['phone']!=row.destination):return False
     dialer_policy.number(db,profile,UUID(info['caller_number_id']))
     free=presence.eligible(db,row.campaign_id)
-    count=query(db,"SELECT count(*) FROM staging.pool_attempts WHERE account_sid=:account AND actor_id IS NULL AND state<>'finished'",account=profile.account_sid).scalar_one()
-    if len(free)<count:return False
+    attempts=[ledger.decode(s) for s in query(db,"SELECT snapshot FROM staging.pool_attempts WHERE account_sid=:account AND state<>'finished'",account=profile.account_sid).scalars()]
+    count=sum(a.actor_id is None and a.campaign_id==row.campaign_id for a in attempts)
+    if pacing.budget(db,profile,row.campaign_id,free,attempts).target<count:return False
     if info.get('callback_id'):
         cb=query(db,'SELECT * FROM staging.callbacks WHERE id=CAST(:id AS uuid)',id=info['callback_id']).mappings().first()
         if not cb or cb['status']!='scheduled' or cb['version']!=info['callback_version'] or not any(str(a['id'])==info['planned_by'] for a in free):return False
@@ -143,7 +160,7 @@ def parent(db,profile,identifier,params,*,answer=False):
 def decide(db,identifier):
     row=locked(db,identifier)
     if row.state!=core.State.SCREENING:return row
-    if row.decision=='pass' and row.answered_at<now(db)-timedelta(seconds=5):
+    if row.decision=='pass' and row.answered_at<now(db)-timedelta(seconds=2):
         update_context(db,row.id,dict(outcome='abandoned_no_agent'))
         return save(db,core.change(row,core.Action.END_CALL,state=core.State.ENDING),row)
     if row.decision is not None:return row
@@ -264,15 +281,22 @@ def reject_before_send(db,identifier,reason):
 def trim(db,profile):
     """Cancel only pre-agent ringing work beyond the remaining ready capacity."""
     available=presence.eligible(db) if config.enabled() else []
+    attempts=[ledger.decode(s) for s in query(db,"SELECT snapshot FROM staging.pool_attempts WHERE account_sid=:account AND state<>'finished'",account=profile.account_sid).scalars()]
     credits={}
-    for agent in available:credits[agent['campaign_id']]=credits.get(agent['campaign_id'],0)+1
+    for campaign in {r.campaign_id for r in attempts}:
+        decision=pacing.budget(db,profile,campaign,available,attempts)
+        # Answered and ending calls already consume capacity. Never cancel a
+        # person's answer because a stale roster or a multiplier changed.
+        held=sum(r.actor_id is None and r.campaign_id==campaign and
+            (r.answered_at is not None or r.state==core.State.ENDING) for r in attempts)
+        credits[campaign]=max(0,decision.target-held)
     rows=query(db,"SELECT snapshot FROM staging.pool_attempts WHERE account_sid=:account AND actor_id IS NULL AND state IN ('dispatching','ringing','uncertain') ORDER BY created_at,id",account=profile.account_sid).scalars().all()
     for value in rows:
         initial=ledger.decode(value)
         if credits.get(initial.campaign_id,0)>0:
             credits[initial.campaign_id]-=1;continue
         row=locked(db,initial.id)
-        if row.actor_id or row.state not in {core.State.DISPATCHING,core.State.RINGING,core.State.UNCERTAIN}:continue
+        if row.actor_id or row.answered_at is not None or row.state not in {core.State.DISPATCHING,core.State.RINGING,core.State.UNCERTAIN}:continue
         if row.call_sid:
             save(db,core.change(row,core.Action.END_CALL,state=core.State.ENDING),row)
             update_context(db,row.id,dict(outcome='cancelled_no_ready_agent'))

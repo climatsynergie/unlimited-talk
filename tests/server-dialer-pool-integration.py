@@ -26,8 +26,8 @@ def business_snapshot():
         return {name: tuple(query(db, 'SELECT count(*),coalesce(sum(hashtextextended(row_to_json(t)::text,0)),0) FROM staging.'+name+' t').one())
                 for name in ('voice_intents','voice_events','identity_users','contacts','campaigns')}
 before = business_snapshot()
-subprocess.run(['alembic','-c','pool-alembic.ini','upgrade','head'],check=True)
-subprocess.run(['alembic','-c','pool-alembic.ini','upgrade','head'],check=True)
+subprocess.run(['alembic','-c','pool-alembic.ini','upgrade','p0002_pool_runtime'],check=True)
+subprocess.run(['alembic','-c','pool-alembic.ini','upgrade','p0002_pool_runtime'],check=True)
 assert business_snapshot() == before, 'Additive migration changed legacy business data'
 with engine.connect() as db:
     assert query(db,'SELECT version_num FROM staging.alembic_version').scalar_one() == '0012_incoming_runtime'
@@ -255,20 +255,38 @@ for sql in ("UPDATE staging.pool_events SET state='finished'", 'DELETE FROM stag
 
 # Rollback means preserve history, not destructive downgrade. Run actual Alembic
 # downgrade and require refusal plus unchanged data/version markers.
+def pool_history_snapshot():
+    with engine.connect() as db:
+        return {name:tuple(query(db,'SELECT count(*),coalesce(sum(hashtextextended(row_to_json(t)::text,0)),0) FROM staging.'+name+' t').one())
+                for name in ('pool_attempts','pool_events','pool_commands')}
+before_expand=(business_snapshot(),pool_history_snapshot())
+subprocess.run(['alembic','-c','pool-alembic.ini','upgrade','head'],check=True)
+subprocess.run(['alembic','-c','pool-alembic.ini','upgrade','head'],check=True)
+assert (business_snapshot(),pool_history_snapshot())==before_expand,'Pacing expansion changed existing business/call evidence'
+with engine.connect() as db:
+    assert query(db,"SELECT to_regclass('staging.pool_campaign_recent') IS NOT NULL").scalar_one()
+    assert query(db,'SELECT version_num FROM staging.pool_alembic_version').scalar_one()=='p0003_pool_pacing'
+try:
+    with engine.begin() as db:query(db,'DELETE FROM staging.pool_pacing')
+except DBAPIError as error:assert error.orig.sqlstate=='42501'
+else:raise AssertionError('Runtime can delete pacing evidence')
 with engine.connect() as db:
     before_rollback=tuple(query(db,'SELECT count(*),sum(revision) FROM staging.pool_attempts').one())
 result=subprocess.run(['alembic','-c','pool-alembic.ini','downgrade','base'],capture_output=True,text=True)
-assert result.returncode != 0 and 'Preserve dialer calls and commands' in result.stderr
+assert result.returncode != 0 and 'Preserve pacing and call evidence' in result.stderr
 with engine.connect() as db:
     assert tuple(query(db,'SELECT count(*),sum(revision) FROM staging.pool_attempts').one()) == before_rollback
-    assert query(db,'SELECT version_num FROM staging.pool_alembic_version').scalar_one() == 'p0002_pool_runtime'
+    assert query(db,'SELECT version_num FROM staging.pool_alembic_version').scalar_one() == 'p0003_pool_pacing'
     assert query(db,'SELECT version_num FROM staging.alembic_version').scalar_one() == '0012_incoming_runtime'
 
 # Real HTTP API compatibility against the expanded disposable schema. This is
-# the existing application, not a simulated pool UI or a live telephony test.
-api_env=os.environ|{'DB_USER':'ut_staging_runtime','DB_PASSWORD_FILE':'/run/secrets/runtime_password'}
+# the frozen e666b02 preceding application source, not today's implementation.
+api_env=os.environ|{'DB_USER':'ut_staging_runtime','DB_PASSWORD_FILE':'/run/secrets/runtime_password','PYTHONPATH':'/previous'}
+loaded=subprocess.check_output(['python','-c','import app.telephony.pool.runtime as m;print(m.__file__)'],
+    env=api_env,cwd='/tmp',text=True).strip()
+assert loaded=='/previous/app/telephony/pool/runtime.py',loaded
 with tempfile.TemporaryFile(mode='w+t') as api_log:
-    process=subprocess.Popen(['uvicorn','app.main:app','--host','127.0.0.1','--port','8110',
+    process=subprocess.Popen(['uvicorn','app.main:app','--app-dir','/previous','--host','127.0.0.1','--port','8110',
                               '--no-access-log','--no-proxy-headers'],env=api_env,
                              stdout=api_log,stderr=subprocess.STDOUT)
     try:

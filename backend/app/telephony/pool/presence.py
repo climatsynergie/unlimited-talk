@@ -31,7 +31,9 @@ def summary(db,actor):
     if value is None or value['session_hash']!=actor['session_hash']:return None
     name=query(db,'SELECT name FROM staging.campaigns WHERE id=:id',id=value['campaign_id']).scalar_one()
     after=query(db,"SELECT max(finished_at)+interval '10 seconds' FROM staging.voice_intents WHERE actor_id=:id",id=actor['id']).scalar_one()
-    return dict(mode=value['mode'],campaign_id=value['campaign_id'],campaign_name=name,after_call_until=after)
+    from app.telephony.pool.pacing import activity
+    return dict(mode=value['mode'],campaign_id=value['campaign_id'],campaign_name=name,after_call_until=after,
+                activity=activity(db,value['campaign_id'],actor))
 
 def active(db,actor):
     if not config.installed(db):return None

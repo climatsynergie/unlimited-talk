@@ -102,6 +102,12 @@ if os.environ.get('POOL_BROWSER_FIXTURE')=='1':
     serve(globals())
     raise SystemExit(0)
 start_server()
+if os.environ.get('POOL_PACING_FIXTURE')=='1':
+    from pacing_runtime_fixture import run
+    try:run(globals())
+    finally:
+        server.should_exit=True;thread.join(timeout=10);engine.dispose();policy_patch.stop()
+    raise SystemExit(0)
 # A browser closed before consuming its reservation must never strand the
 # actor's slot in the new server-only path. Keep the original audit history.
 expired=uuid4()
@@ -176,7 +182,7 @@ def analyse(verdict='HUMAN',reason='HUMAN'):
 with ThreadPoolExecutor(max_workers=1) as pool:
     analysis=pool.submit(analyse)
     xml=signed('pool-answer',first.id,params)
-    assert xml.find('Say') is not None,'Approved announcement must precede screening wait'
+    assert xml.find('Say') is None,'Shared cold calls must not insert a recorded hold announcement'
     analysis.result(timeout=10)
     xml=signed('pool-wait',first.id,params)
 assert xml.find('Dial/Client') is not None,'Human answer was not routed to a real pool agent'
@@ -217,11 +223,11 @@ assert http('POST','/api/telephony/twilio/pool-status/'+str(first.id),b'')[0] in
 # reset an agent's ready state. Initial silence must instead reach a real agent.
 second=read(plans[1].id)
 second_fields=dict(CallSid=second.call_sid,From=second.caller_number,To=second.destination,Direction='outbound-api',CallStatus='in-progress')
-signed('pool-answer',second.id,second_fields)
+signed('pool-status',second.id,{**second_fields,'SequenceNumber':'1'})
 claim=store.claim(dict(intent_id=str(second.id),call_sid=second.call_sid,pilot_id=str(pilot.identifier)))
 assert claim
 store.result(claim,vm.Result('MACHINE','MACHINE'),stop_confirmed=True)
-xml=signed('pool-wait',second.id,second_fields)
+xml=signed('pool-answer',second.id,second_fields)
 assert xml.find('Hangup') is not None and xml.find('Dial') is None
 signed('pool-status',second.id,{**second_fields,'CallStatus':'completed','SequenceNumber':'3'})
 with engine.begin() as db:
@@ -230,10 +236,10 @@ with engine.begin() as db:
     assert query(db,'SELECT stage_id FROM staging.campaign_contacts WHERE campaign_id=:campaign AND contact_id=:contact',campaign=campaign,contact=second.contact_id).scalar_one()==stages[1]
 third=read(plans[2].id)
 third_fields=dict(CallSid=third.call_sid,From=third.caller_number,To=third.destination,Direction='outbound-api',CallStatus='in-progress')
-signed('pool-answer',third.id,third_fields)
+signed('pool-status',third.id,{**third_fields,'SequenceNumber':'1'})
 claim=store.claim(dict(intent_id=str(third.id),call_sid=third.call_sid,pilot_id=str(pilot.identifier)));assert claim
 store.result(claim,vm.Result('MACHINE','INITIALSILENCE'),stop_confirmed=True)
-xml=signed('pool-wait',third.id,third_fields)
+xml=signed('pool-answer',third.id,third_fields)
 assert xml.find('Dial/Client') is not None,'Silence was incorrectly discarded as voicemail'
 active=read(third.id)
 recipient=next(a for a in agents if a.id==active.actor_id)
@@ -292,5 +298,7 @@ print(json.dumps(dict(status='PASS',real_http=True,postgres=True,real_pstn_calls
     aftercall_wait=True,explicit_pause=True,unsigned_webhook_denied=True,
     voicemail_filtered_before_agent=True,machine_updates_pipeline=True,initial_silence_passes=True,
     wrong_child_rejected=True,pause_preserves_conversation=True,resume_during_call=True,durable_hangup=True,expired_reservation_recovered=True,reporting_live_modes=True,
-    slow_discovery_does_not_block_reception=True,no_discovery_without_capacity=True,local_jit_disabled=True,provider_refusal_no_pause=True,preconnect_failure_no_pause=True,no_answer_no_pause=True,ambiguous_create_never_retried=True)),flush=True)
+    slow_discovery_does_not_block_reception=True,no_discovery_without_capacity=True,local_jit_disabled=True,
+    shared_hold_announcement_absent=True,screening_deadline_ms=runtime.POLICY.screen_deadline_ms,
+    provider_refusal_no_pause=True,preconnect_failure_no_pause=True,no_answer_no_pause=True,ambiguous_create_never_retried=True)),flush=True)
 server.should_exit=True;thread.join(timeout=10);engine.dispose();policy_patch.stop()

@@ -109,10 +109,44 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
   await shared
     .getByRole("combobox", { name: "Campagne d’appel" })
     .selectOption(fixture.campaign);
+  await expect(shared.getByRole("status")).toContainText(
+    "Appels partagés arrêtés",
+  );
+  // A failed control-plane request must be visible and leave the start action
+  // usable. The next attempt uses the actual API and PostgreSQL again.
+  await page.route(
+    "**/api/telephony/pool/control",
+    (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({
+          detail: "Démarrage indisponible — essai de panne QA",
+        }),
+      }),
+    { times: 1 },
+  );
+  await shared
+    .getByRole("button", { name: "Démarrer les appels partagés", exact: true })
+    .click();
+  await expect(shared.getByRole("alert")).toContainText(
+    "Démarrage indisponible",
+  );
+  await expect.poll(async () => (await state()).mode).toBe(null);
+  await expect(
+    shared.getByRole("button", {
+      name: "Démarrer les appels partagés",
+      exact: true,
+    }),
+  ).toBeEnabled();
   await shared
     .getByRole("button", { name: "Démarrer les appels partagés", exact: true })
     .click();
   await expect.poll(async () => (await state()).mode).toBe("ready");
+  await control("pending");
+  await expect(shared.getByRole("status")).toContainText(
+    "1 appel en préparation ou en sonnerie",
+  );
   const call = (await control("next")) as {
     id: string;
     number: string;
@@ -210,7 +244,7 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
   expect(exceptions).toEqual([]);
   expect(external).toEqual([]);
   await page.screenshot({
-    path: "../qa-reports/evidence/pool-real-booking.png",
+    path: "../qa-reports/evidence/pool-adaptive-booking.png",
     fullPage: true,
   });
 });

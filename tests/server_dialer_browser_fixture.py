@@ -4,7 +4,7 @@ from uuid import UUID,uuid4
 from xml.etree import ElementTree as ET
 from fastapi import HTTPException,Request
 from app.identity.service import query
-from app.telephony.pool import runtime,ledger
+from app.telephony.pool import runtime,ledger,pacing
 from app.telephony.twilio_voice import incoming_identity
 from app.telephony.pool.observer import Composite
 from app.telephony.vmhunter_observer import Store,ProviderQuota
@@ -28,21 +28,29 @@ def serve(f):
     def advance(request:Request):
         guard(request)
         with engine.begin() as db:
-            row=runtime.plan_once(db,profile)
+            existing=query(db,"SELECT snapshot FROM staging.pool_attempts WHERE campaign_id=:campaign AND state='dispatching' AND actor_id IS NULL ORDER BY created_at LIMIT 1",campaign=campaign).scalar_one_or_none()
+            row=ledger.decode(existing) if existing else runtime.plan_once(db,profile)
             assert row,'Real browser readiness did not allow a server attempt'
             fields=dict(AccountSid=profile.account_sid,CallSid='CA'+uuid4().hex,From=row.caller_number,To=row.destination,Direction='outbound-api',CallStatus='in-progress')
         # Provider-only stimulus; all reservation, classification admission,
         # assignment, offer authorization and CRM changes remain real SQL/API.
-        signed('pool-answer',row.id,{k:v for k,v in fields.items() if k!='AccountSid'})
+        signed('pool-status',row.id,{k:v for k,v in (fields|dict(SequenceNumber='1')).items() if k!='AccountSid'})
         payload=dict(intent_id=str(row.id),call_sid=fields['CallSid'],pilot_id=str(f['pilot'].identifier))
         claim=store.claim(payload);assert claim
         store.result(claim,vm.Result('HUMAN','HUMAN'),stop_confirmed=True)
-        xml=signed('pool-wait',row.id,{k:v for k,v in fields.items() if k!='AccountSid'})
+        xml=signed('pool-answer',row.id,{k:v for k,v in fields.items() if k!='AccountSid'})
         assert xml.find('Dial/Client') is not None
         with engine.connect() as db:actual=ledger.read(db,row.id)
         assert actual.actor_id==agent.id
         calls[str(row.id)]=dict(row=actual,fields=fields,child='CA'+uuid4().hex)
         return dict(id=str(row.id),contact=str(row.contact_id),number=row.destination)
+    @app.post('/api/__qa/pool/pending')
+    def pending(request:Request):
+        guard(request)
+        with engine.begin() as db:
+            row=runtime.plan_once(db,profile);assert row
+        with engine.begin() as db:pacing.refresh(db,profile)
+        return {'ok':True}
     @app.post('/api/__qa/pool/{identifier}/connect')
     def connect(identifier:UUID,request:Request):
         guard(request);value=calls[str(identifier)];row=value['row']

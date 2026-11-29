@@ -11,7 +11,7 @@ import aiohttp
 from app.database import make_engine
 from app.identity.service import query
 from app.telephony.configuration import load_profile
-from app.telephony.pool import config,core,ledger,runtime
+from app.telephony.pool import config,core,ledger,runtime,pacing
 from app.telephony.pool.provider import Calls,Refused,NotSent,Uncertain
 from app.telephony import vmhunter as vm
 from app.telephony.vmhunter_observer import RPC_URL
@@ -28,6 +28,7 @@ class Worker:
         self.last_probe=0
         self.observer_revision='unavailable'
         self._db_lock=threading.Lock()
+        self.last_activity=0
 
     def db(self,fn,*args):
         # The process deliberately owns one PG connection. Queue its thread
@@ -166,6 +167,9 @@ class Worker:
             row=await asyncio.to_thread(self.db,runtime.decide,identifier)
             if row.decision=='pass':await asyncio.to_thread(self.db,runtime.assign_once,self.profile,identifier)
         ready=await asyncio.to_thread(self.db,config.operational)
+        if clock-self.last_activity>=2:
+            await asyncio.to_thread(self.db,pacing.refresh,self.profile)
+            self.last_activity=clock
         if config.enabled() and ready and asyncio.get_running_loop().time()>=self.backoff_until:
             await asyncio.to_thread(self.db,runtime.plan_once,self.profile)
         while len(self.tasks)<5:

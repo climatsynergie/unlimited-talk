@@ -57,22 +57,14 @@ async def callback(request,kind,identifier):
     profile,params=await signed_form(request,kind,identifier)
     if kind in {'pool-answer','pool-wait'}:
         if kind=='pool-answer':
-            # Preserve the already-approved greeting while callee-only audio is
-            # analysed. The greeting's outbound track is never sent to VM Hunter.
-            row=await run_in_threadpool(apply,request,profile,kind,identifier,params)
-            if row.state in {core.State.RINGING,core.State.SCREENING}:
-                from app.telephony.vmhunter_screen import GREETING
-                greeting=VoiceResponse()
-                greeting.say(GREETING,language='fr-CA',voice='Polly.Chantal')
-                greeting.redirect(webhook_url(profile,'pool-wait',identifier),method='POST')
-                return Response(str(greeting),media_type='application/xml')
+            # There is no campaign-level evidence of express consent for a
+            # recorded hold message. Do not insert Say/Play or a minute queue.
+            await run_in_threadpool(apply,request,profile,kind,identifier,params)
         # Hold this initial TwiML fetch, not a media participant. No DB connection
         # is held across sleeps or provider I/O; the worker handles analysis.
         end=asyncio.get_running_loop().time()+1.8
-        first=True
         while True:
             row,xml=await run_in_threadpool(step,request,profile,identifier,params,answer=False)
-            first=False
             if row.state!=core.State.SCREENING or row.actor_id is not None or asyncio.get_running_loop().time()>=end:break
             await asyncio.sleep(.075)
         return Response(xml,media_type='application/xml')

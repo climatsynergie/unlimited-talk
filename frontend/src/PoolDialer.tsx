@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, message } from "./api";
 import { useIncomingPhone, usePhone } from "./Phone";
 import { Notice } from "./ui";
+import { poolActivityText } from "./pool-activity";
 
 type Campaign = { id: string; name: string };
 export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
@@ -36,6 +37,7 @@ export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
       }
       await api("/telephony/pool/control", {
         method: "POST",
+        signal: AbortSignal.timeout(10000),
         body: {
           action: value,
           registration_id: receiver.state.registrationId,
@@ -45,6 +47,9 @@ export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
       await receiver.prepare();
     } catch (e) {
       setError(message(e));
+      // A timed-out reply does not prove the server rejected the action.
+      // Read the authoritative state without retrying/starting another call.
+      await receiver.prepare();
     } finally {
       setBusy(false);
     }
@@ -64,7 +69,12 @@ export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
         Les appels sont préparés en arrière-plan. Les conversations vous sont
         transmises avec la fiche du client.
       </p>
-      {error ? <Notice error>{error}</Notice> : null}
+      {error || incoming.error ? (
+        <Notice error>{error || incoming.error}</Notice>
+      ) : null}
+      <p role="status" className="automatic-description">
+        {poolActivityText(incoming.pool)}
+      </p>
       <label className="automatic-campaign">
         Campagne d’appel
         <select
@@ -92,7 +102,7 @@ export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
           }
           onClick={() => void action("start")}
         >
-          Démarrer les appels partagés
+          {busy ? "Vérification du téléphone…" : "Démarrer les appels partagés"}
         </button>
         <button
           className="button danger"
@@ -110,8 +120,9 @@ export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
         </button>
       </div>
       <p className="muted">
-        Pause et arrêt empêchent les prochains appels. Utilisez « Raccrocher »
-        pour terminer votre conversation actuelle.
+        Le bouton Démarrer connecte votre téléphone et lance la campagne. Pause
+        et arrêt empêchent les prochains appels. Utilisez « Raccrocher » pour
+        terminer votre conversation actuelle.
       </p>
     </div>
   );

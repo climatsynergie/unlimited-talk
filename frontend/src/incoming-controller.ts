@@ -19,6 +19,19 @@ export type IncomingSession = {
     campaign_id: string;
     campaign_name: string;
     after_call_until: string | null;
+    activity?: {
+      ready_agents: number;
+      pending_calls: number;
+      ringing_calls: number;
+      screening_calls: number;
+      connecting_calls: number;
+      conversations: number;
+      target_calls: number;
+      reason: string;
+      samples: number;
+      search?: string | null;
+      updated_at: string;
+    } | null;
   } | null;
   enabled: boolean;
   queues: { id: string; name: string; phone: string }[];

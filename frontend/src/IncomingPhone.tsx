@@ -4,6 +4,7 @@ import { InboundBooking } from "./InboundBooking";
 import { Modal, Notice } from "./ui";
 import { api, message } from "./api";
 import { CallContactDialog } from "./Campaigns";
+import { poolActivityText } from "./pool-activity";
 const labels = {
   idle: "Prêt à recevoir",
   registering: "Connexion du téléphone…",
@@ -186,7 +187,7 @@ export function IncomingPhoneBar() {
                     ? `Prochain appel dans ${after} s`
                     : state.local
                       ? "Conversation en cours"
-                      : "Disponible · recherche d’une conversation"}
+                      : poolActivityText(state.pool)}
             </p>
             {state.pool?.mode === "ready" &&
             (!state.registered || !state.wanted) ? (

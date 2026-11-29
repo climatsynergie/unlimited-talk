@@ -45,6 +45,8 @@ jobs:
         run: python3 tests/verify_server_dialer_pool.py
       - name: Verify shared dialer HTTP, signed handoff and three-agent concurrency
         run: python3 tests/verify_server_dialer_pool.py server-dialer-runtime-integration.py
+      - name: Verify adaptive pacing, account limits and simultaneous human handoffs
+        run: python3 tests/verify_server_dialer_pool.py server-dialer-pacing-integration.py
       - name: Set up the browser verification runtime
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
