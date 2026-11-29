@@ -1,3 +1,4 @@
+# Retry after the root-owned egress rule was corrected and real TLS verified.
 name: Request approved shared dialer pilot deployment
 on:
   push:
