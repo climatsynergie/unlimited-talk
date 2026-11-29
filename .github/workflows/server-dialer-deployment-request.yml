@@ -1,5 +1,5 @@
 # Retry after the root-owned egress rule was corrected and real TLS verified.
-name: Request approved shared dialer pilot deployment
+name: Request verified shared dialer reception correction deployment
 on:
   push:
     branches: [ops/server-dialer-deployment-20261129]
@@ -16,7 +16,7 @@ jobs:
       - name: Dispatch normal protected deployment after both exact-source checks
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REQUESTED_REVISION: 1b4af137ee2abb87b105876e70e95c07fad1ca83
+          REQUESTED_REVISION: e666b02ada0ed5bc9e1be24b50dcd77aa6b15088
         run: |
           python3 - <<'PYCODE'
           import json,os,subprocess
