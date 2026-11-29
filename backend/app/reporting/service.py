@@ -66,9 +66,9 @@ AGGREGATE = '''WITH chosen_calls AS MATERIALIZED (
  SELECT a.created_by,a.created_at,'booking',NULL,NULL,false,false,false,NULL,a.status='cancelled',false
  FROM staging.appointments a WHERE a.created_by=ANY(CAST(:actors AS uuid[])) AND a.created_at>=:since AND a.created_at<:until
  UNION ALL
- SELECT a.actor_id,a.created_at,a.action,NULL,NULL,false,false,false,NULL,false,false
+ SELECT a.actor_id,a.created_at,CASE WHEN a.action LIKE 'pool.%' THEN replace(a.action,'pool.','dialer.') ELSE a.action END,NULL,NULL,false,false,false,NULL,false,false
  FROM staging.identity_audit a WHERE a.actor_id=ANY(CAST(:actors AS uuid[])) AND a.created_at>=:since AND a.created_at<:until
- AND a.action IN ('dialer.pause','dialer.stop','dialer.start','dialer.pause_automatic')
+ AND a.action IN ('dialer.pause','dialer.stop','dialer.start','dialer.pause_automatic','pool.pause','pool.stop','pool.start')
  __INCOMING_FACTS__
 ), buckets AS (
  SELECT *,(at AT TIME ZONE :zone)::date AS day,
@@ -213,9 +213,19 @@ def live(db):
             # booking/call occupancy and wrap-up all affect actual availability.
             line['ready_agents']=query(db,'SELECT count(*) '+ELIGIBLE,
                 queue=line['id'],call=UUID(int=0),idle=IDLE_SECONDS).scalar_one()
+    shared={}
+    from app.telephony.pool import config as pool_config
+    if pool_config.installed(db):
+        shared={row['actor_id']:row for row in query(db,'''SELECT p.actor_id,p.mode,c.name,
+            r.closed_at IS NULL AND r.available AND r.media_ready AND r.lease_until>clock_timestamp() AS alive
+            FROM staging.pool_agents p JOIN staging.inbound_registrations r ON r.id=p.registration_id
+            JOIN staging.campaigns c ON c.id=p.campaign_id WHERE p.mode<>'stopped' ''').mappings()}
     items=[]
     for row in rows:
         item=dict(row)
+        pool=shared.get(row['id'])
+        if pool and not (row['dialer_alive'] and row['dialer_mode'] in {'running','booking'}):
+            item.update(campaign_name=pool['name'],dialer_mode='running' if pool['mode']=='ready' else 'paused',dialer_alive=pool['alive'])
         incoming=reception.get(row['id'])
         if incoming:
             item.update(incoming);item['call_state']='answered' if incoming['call_state']=='connected' else 'ringing'

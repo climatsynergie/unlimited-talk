@@ -182,6 +182,17 @@ export function PhoneProvider({
   const reception = useSyncExternalStore(incoming.subscribe, incoming.snapshot);
   const state = useSyncExternalStore(controller.subscribe, controller.snapshot);
   const active = state.phase !== "idle";
+  useEffect(() => {
+    if (
+      !reception.pool ||
+      (reception.pool.mode !== "ready" &&
+        reception.offer?.direction !== "outbound_pool")
+    )
+      return;
+    void controller.refresh();
+    const timer = window.setInterval(() => void controller.refresh(), 2000);
+    return () => clearInterval(timer);
+  }, [controller, reception.pool?.mode, reception.offer?.id]);
   useLayoutEffect(() => {
     controller.activate();
     incoming.activate();

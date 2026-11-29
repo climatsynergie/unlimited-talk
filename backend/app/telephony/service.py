@@ -89,6 +89,9 @@ def reserve(db, actor, identifier, profile, destination=None, *, campaign_id=Non
     # Admission is short and global to this provider account. PostgreSQL unique
     # indexes retain the actor/destination guarantees even across API replicas.
     query(db, 'SELECT pg_advisory_xact_lock(hashtextextended(:account,74192010))', account=profile.account_sid)
+    from app.telephony.pool import config as pool_config
+    if pool_config.installed(db) and query(db,"SELECT 1 FROM staging.pool_attempts WHERE account_sid=:account AND destination=:destination AND state<>'finished' LIMIT 1",account=profile.account_sid,destination=destination).first():
+        raise HTTPException(409,'Un appel vers ce numéro est déjà en cours.')
     from app.telephony.incoming_schema import occupancy
     incoming=occupancy(db,profile.account_sid,actor['id'])
     if incoming['actor_busy']:

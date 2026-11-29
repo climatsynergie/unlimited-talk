@@ -5,6 +5,7 @@ historical cleanup is acknowledged only after a verified-TLS provider read prove
 that exact child call terminal; the journal remains append-only.
 """
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -137,18 +138,43 @@ asyncio.run(main())
  print(run([*base,'exec','-T','vmhunter','python','-'],data=program,timeout=60),flush=True)
 
 
-def rollout(revision,monthly_quota=None):
+@contextmanager
+def release_lock(already=False):
  import fcntl
+ if already:yield;return
+ with open('/run/lock/unlimited-talk-staging-deploy.lock','a') as lock:
+  fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+  yield
+
+
+def require_pool_idle(release):
+ code="""from app.database import make_engine
+from sqlalchemy import text
+e=make_engine()
+with e.connect() as db:
+ db.execute(text('SET TRANSACTION READ ONLY'))
+ active=0
+ if db.execute(text("SELECT to_regclass('staging.pool_agents')")).scalar_one() is not None:
+  active=db.execute(text("SELECT count(*) FROM staging.pool_agents WHERE mode='ready'")).scalar_one()
+  active+=db.execute(text("SELECT count(*) FROM staging.pool_attempts WHERE state<>'finished'")).scalar_one()
+ print(active)
+e.dispose()
+"""
+ args=['docker','compose','--project-directory',str(release),'--env-file',str(release/'.env'),'-f',str(release/'compose.managed.yaml')]
+ if run([*args,'exec','-T','api','python','-'],data=code)!='0':raise ValueError('Pause the shared dialers and finish calls before changing media runtime')
+
+
+def rollout(revision,monthly_quota=None,*,deployment_lock_held=False):
  receipt_path=Path('/root/vmhunter-worker-'+revision[:7]+'/approved-image.json')
  receipt=json.loads(receipt_path.read_text())
  assert receipt['revision']==revision and receipt['api_base']==API_BASE and receipt['component']=='vmhunter-worker'
  assert receipt_path.stat().st_uid==0 and receipt_path.stat().st_mode&0o077==0
- with open('/run/lock/unlimited-talk-staging-deploy.lock','a') as lock:
-  fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+ with release_lock(deployment_lock_held):
   release=Path('/srv/unlimited-talk-staging/current').resolve()
   import urllib.request
   with urllib.request.urlopen('http://127.0.0.1:8110/health/ready',timeout=5) as response:health=json.load(response)
   api_revision=compatible_api_revision(release.name,health,revision)
+  require_pool_idle(release)
   base=command(release)
   update_policy(False)
   time.sleep(20) # Nine-second jobs plus bounded cleanup/database work; calls continue.

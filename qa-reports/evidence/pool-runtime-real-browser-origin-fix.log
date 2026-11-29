@@ -1,0 +1,31 @@
+ Network ut-pool-proof-708ee2993646_isolated  Creating
+ Network ut-pool-proof-708ee2993646_isolated  Created
+ Container ut-pool-proof-708ee2993646-db-1  Creating
+ Container ut-pool-proof-708ee2993646-db-1  Created
+ Container ut-pool-proof-708ee2993646-proof-1  Creating
+ Container ut-pool-proof-708ee2993646-proof-1  Created
+ Container ut-pool-proof-708ee2993646-db-1  Starting
+ Container ut-pool-proof-708ee2993646-db-1  Started
+ Container ut-pool-proof-708ee2993646-db-1  Waiting
+ Container ut-pool-proof-708ee2993646-db-1  Healthy
+ Container ut-pool-proof-708ee2993646-proof-1  Starting
+ Container ut-pool-proof-708ee2993646-proof-1  Started
+proof-1  | Isolated shared dialer browser fixture ready; external calls disabled.
+ Container ut-pool-proof-708ee2993646-proof-1  Stopping
+ Container ut-pool-proof-708ee2993646-proof-1  Stopped
+ Container ut-pool-proof-708ee2993646-proof-1  Removing
+ Container ut-pool-proof-708ee2993646-proof-1  Removed
+ Container ut-pool-proof-708ee2993646-db-1  Stopping
+ Container ut-pool-proof-708ee2993646-db-1  Stopped
+ Container ut-pool-proof-708ee2993646-db-1  Removing
+ Container ut-pool-proof-708ee2993646-db-1  Removed
+ Network ut-pool-proof-708ee2993646_isolated  Removing
+ Network ut-pool-proof-708ee2993646_isolated  Removed
+Traceback (most recent call last):
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/verify_server_dialer_pool.py", line 73, in <module>
+    try:run(ROOT,home,token)
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/pool_browser.py", line 31, in run
+    else:raise RuntimeError('Shared dialer fixture did not start')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Shared dialer fixture did not start

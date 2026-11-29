@@ -1,7 +1,7 @@
 """Transactional PostgreSQL journal/outbox for the isolated pool domain.
 
-This is not yet production admission: global legacy/inbound occupancy must be
-integrated before any real originating worker is attached. Runtime has no DDL.
+Shared runtime adapters include legacy/inbound occupancy in account admission.
+The journal itself only reduces durable attempts; runtime has no DDL rights.
 """
 from dataclasses import asdict, fields
 from datetime import datetime
@@ -14,6 +14,17 @@ from app.telephony.pool.core import Action, Attempt, Effect, State
 
 class Conflict(ValueError):
     pass
+
+
+# Benign status callbacks can advance a revision while its durable effect is
+# still pending. Validate the action's meaning, not merely revision equality.
+VALID_COMMAND = """a.state<>'finished' AND CASE c.action
+    WHEN 'originate' THEN a.state='dispatching' AND a.call_sid IS NULL
+    WHEN 'screen' THEN a.state='screening' AND a.snapshot->>'decision' IS NULL
+    WHEN 'assign' THEN a.state='screening' AND a.snapshot->>'decision'='pass' AND a.actor_id IS NULL
+    WHEN 'bridge' THEN a.state='offered' AND a.actor_id IS NOT NULL
+    WHEN 'end_call' THEN a.state='ending' AND a.call_sid IS NOT NULL
+    WHEN 'reconcile' THEN true ELSE false END"""
 
 
 def encode(row: Attempt):
@@ -97,7 +108,7 @@ def save(db, effect: Effect, *, expected_revision: int | None):
     return row
 
 
-def take(db, account_sid, *, calls_per_second: int):
+def take(db, account_sid, *, calls_per_second: int, allow_originate: bool=True):
     """Commit 'taken' BEFORE sending. Taken commands are never reissued here.
 
     A worker crash between commit and POST can lose a dial attempt; reissuing
@@ -105,25 +116,25 @@ def take(db, account_sid, *, calls_per_second: int):
     """
     if type(calls_per_second) is not int or not 1 <= calls_per_second <= 5:
         raise ValueError('Invalid originating rate')
+    if type(allow_originate) is not bool:raise ValueError('Explicit originating permission required')
     lock_account(db, account_sid)
     query(db, '''UPDATE staging.pool_commands SET state='obsolete',completed_at=clock_timestamp()
         WHERE id IN (SELECT c.id FROM staging.pool_commands c
             JOIN staging.pool_attempts a ON a.id=c.attempt_id
             WHERE a.account_sid=:account AND c.state='pending'
-              AND (a.state='finished' OR (c.action<>'reconcile' AND c.revision<>a.revision))
+              AND NOT ('''+VALID_COMMAND+''')
             ORDER BY c.id LIMIT 100 FOR UPDATE OF c SKIP LOCKED)''', account=account_sid)
     job = query(db, '''SELECT c.* FROM staging.pool_commands c
         JOIN staging.pool_attempts a ON a.id=c.attempt_id
-        WHERE a.account_sid=:account AND c.state='pending' AND a.state<>'finished'
-          AND (c.action='reconcile' OR c.revision=a.revision)
+        WHERE a.account_sid=:account AND c.state='pending' AND (:originate OR c.action<>'originate') AND ('''+VALID_COMMAND+''')
         ORDER BY CASE c.action WHEN 'end_call' THEN 0 WHEN 'reconcile' THEN 1
           WHEN 'bridge' THEN 2 WHEN 'assign' THEN 3 WHEN 'screen' THEN 4 ELSE 5 END,
-          c.id LIMIT 1 FOR UPDATE OF c SKIP LOCKED''', account=account_sid).mappings().first()
+          c.id LIMIT 1 FOR UPDATE OF c SKIP LOCKED''', account=account_sid,originate=allow_originate).mappings().first()
     if job is None:
         return None
     row = read(db, job['attempt_id'])
     # Older screen/bridge requests must not execute after cancellation/terminal.
-    usable = row.active and (job['action'] == 'reconcile' or row.revision == job['revision'])
+    usable = row.active
     if not usable:
         query(db, "UPDATE staging.pool_commands SET state='obsolete',completed_at=clock_timestamp() WHERE id=:id", id=job['id'])
         return None

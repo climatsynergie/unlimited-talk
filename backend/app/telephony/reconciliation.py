@@ -174,10 +174,12 @@ def candidates(engine, profile, limit=MAX_BATCH):
     if type(limit) is not int or not 1 <= limit <= MAX_BATCH:
         raise ValueError('Taille de lot invalide.')
     with engine.connect() as db:
+        from app.telephony.pool.config import installed as pool_installed
+        pool_filter=" AND NOT EXISTS(SELECT 1 FROM staging.pool_attempts p WHERE p.intent_id=voice_intents.id) " if pool_installed(db) else ''
         rows = query(db, '''SELECT id,actor_id,profile_hash,account_sid,caller_number,destination,parent_call_sid,child_call_sid
             FROM staging.voice_intents WHERE state IN ('authorized','ringing','answered')
               AND consumed_at<clock_timestamp()-interval '20 seconds' AND profile_hash=:profile
-              AND account_sid=:account ORDER BY consumed_at,id LIMIT :limit''',
+              AND account_sid=:account '''+pool_filter+''' ORDER BY consumed_at,id LIMIT :limit''',
             profile=service.profile_hash(profile), account=profile.account_sid, limit=limit).mappings().all()
     return [PendingCall(**row) for row in rows]
 

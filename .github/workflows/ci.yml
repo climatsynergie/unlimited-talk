@@ -43,6 +43,8 @@ jobs:
           python -m unittest discover -s /tests -p 'test_*.py' -v
       - name: Verify isolated server-dialer ledger and concurrency
         run: python3 tests/verify_server_dialer_pool.py
+      - name: Verify shared dialer HTTP, signed handoff and three-agent concurrency
+        run: python3 tests/verify_server_dialer_pool.py server-dialer-runtime-integration.py
       - name: Set up the browser verification runtime
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
@@ -149,6 +151,10 @@ jobs:
         run: python3 tests/verify_agent_workflow.py
       - name: Verify real incoming browser, API and PostgreSQL workflow
         run: python3 tests/verify_incoming_browser.py
+      - name: Verify real shared-dialer browser, API and PostgreSQL workflow
+        run: |
+          npm run --prefix frontend build
+          python3 tests/verify_server_dialer_pool.py --browser
       - name: Verify additive schema readiness guards
         run: python3 tests/verify_schema_revision.py
       - name: Verify rollback preserves the identity schema and data

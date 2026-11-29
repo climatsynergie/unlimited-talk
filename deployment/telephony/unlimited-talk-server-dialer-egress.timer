@@ -1,0 +1,9 @@
+[Unit]
+Description=Keep shared dialer Twilio DNS destinations current
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=60s
+RandomizedDelaySec=5s
+Unit=unlimited-talk-server-dialer-egress.service
+[Install]
+WantedBy=timers.target

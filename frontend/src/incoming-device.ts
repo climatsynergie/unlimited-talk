@@ -71,6 +71,9 @@ export async function createIncomingDevice(
   }
   listen(device);
   return {
+    setIncomingSound(enabled) {
+      if (!destroyed) device.audio?.incoming(enabled);
+    },
     async register() {
       if (destroyed) return;
       if (needsReset) {

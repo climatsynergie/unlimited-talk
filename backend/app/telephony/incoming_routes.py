@@ -44,7 +44,8 @@ def token(identifier:UUID,request:Request):
     with request.app.state.engine.begin() as db:
         actor=authenticate(db,request);profile=configured(request,db)
         presence.own_registration(db,actor,identifier)
-        if not presence.queues(db,actor,profile):raise HTTPException(403,'Aucune ligne de réception ne vous est attribuée.')
+        from app.telephony.pool.presence import may_register
+        if not (presence.queues(db,actor,profile) or may_register(db,actor,profile)):raise HTTPException(403,'Aucune ligne de réception ne vous est attribuée.')
         return {'token':incoming_token(profile,identifier),'expires_in':300}
 
 

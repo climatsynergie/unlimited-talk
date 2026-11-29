@@ -11,10 +11,14 @@ from pathlib import Path
 import secrets
 import subprocess
 import tempfile
+import sys
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = os.environ.get('SERVER_POOL_TEST_IMAGE', 'unlimited-talk-staging-api:foundation')
+browser='--browser' in sys.argv
+proof='server-dialer-runtime-integration.py' if browser else sys.argv[1] if len(sys.argv)>1 else 'server-dialer-pool-integration.py'
+assert proof in {'server-dialer-pool-integration.py','server-dialer-runtime-integration.py'}
 with tempfile.TemporaryDirectory(prefix='ut-pool-proof-') as folder:
     home = Path(folder)
     secret_defs = {}
@@ -50,13 +54,36 @@ with tempfile.TemporaryDirectory(prefix='ut-pool-proof-') as folder:
                    volumes=[str(ROOT/'scripts/init-db.sh')+':/docker-entrypoint-initdb.d/10-roles.sh:ro'],
                    healthcheck={'test':['CMD','pg_isready','-U','postgres','-d','unlimited_talk_staging'],
                                 'interval':'2s','timeout':'2s','retries':30}),
-        'proof': dict(base, command=['python','/tests/server-dialer-pool-integration.py']),
+        'proof': dict(base, command=['python','/tests/'+proof]),
     }, networks={'isolated': {'internal': True}}, secrets=secret_defs)
+    if browser:
+        assert (ROOT/'frontend/dist/index.html').is_file(),'Build the actual UI before browser QA'
+        token=secrets.token_hex(32)
+        definition['services']['proof']['environment']=env|dict(POOL_BROWSER_FIXTURE='1',QA_FIXTURE_TOKEN=token,APP_ORIGIN='https://localhost:18443')
+        definition['services']['proof']['volumes']=[*volumes,str(ROOT/'frontend/dist')+':/app/web:ro']
+        # Match the app's real gateway boundary: only Nginx has an ingress
+        # network. The application/database still have no external egress.
+        nginx=home/'nginx.conf'
+        nginx.write_text('server { listen 8080; location / { proxy_pass http://proof:18101; proxy_set_header Host $http_host; proxy_read_timeout 30s; } }\n')
+        nginx.chmod(0o644)
+        definition['networks']['browser-ingress']={}
+        definition['services']['gateway']=dict(image=config['services']['gateway']['image'],
+            networks=['isolated','browser-ingress'],ports=['127.0.0.1:18502:8080'],
+            volumes=[str(nginx)+':/etc/nginx/conf.d/default.conf:ro'],read_only=True,
+            tmpfs=['/tmp:rw,noexec,nosuid,size=16m'],cap_drop=['ALL'],
+            security_opt=['no-new-privileges:true'],depends_on={'proof':{'condition':'service_started'}})
     path = home / 'compose.json'
     path.write_text(json.dumps(definition))
     command = ['sudo','-n','docker','compose','--env-file','/dev/null',
                '--project-directory',str(ROOT),'-f',str(path)]
     try:
-        subprocess.run([*command,'run','--rm','proof'],check=True,timeout=180)
+        if browser:
+            subprocess.run([*command,'up','-d','gateway'],check=True,timeout=90)
+            from pool_browser import run
+            try:run(ROOT,home,token)
+            except BaseException:
+                subprocess.run([*command,'logs','--tail','80','proof'],check=False,timeout=15)
+                raise
+        else:subprocess.run([*command,'run','--rm','proof'],check=True,timeout=180)
     finally:
         subprocess.run([*command,'down'],check=True,timeout=30)

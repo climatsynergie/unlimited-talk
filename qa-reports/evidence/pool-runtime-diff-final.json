@@ -1,0 +1,18 @@
+{
+  "working_diff_sha256": "b72dcb306f0d4f85ca07a2eb6a5c7caa1d57779086f690d675c0f00a600337e1",
+  "check": "pool-runtime-diff-final",
+  "command": [
+    "git",
+    "diff",
+    "--check"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "e210383a5c8773076cafa275b13333203e5524de",
+  "started_at": "2026-11-29T18:41:32.467554+00:00",
+  "finished_at": "2026-11-29T18:41:32.505043+00:00",
+  "duration_seconds": 0.037,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/pool-runtime-diff-final.log",
+  "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

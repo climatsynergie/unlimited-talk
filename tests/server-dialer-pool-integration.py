@@ -31,7 +31,7 @@ subprocess.run(['alembic','-c','pool-alembic.ini','upgrade','head'],check=True)
 assert business_snapshot() == before, 'Additive migration changed legacy business data'
 with engine.connect() as db:
     assert query(db,'SELECT version_num FROM staging.alembic_version').scalar_one() == '0012_incoming_runtime'
-    assert query(db,'SELECT version_num FROM staging.pool_alembic_version').scalar_one() == 'p0001_pool_ledger'
+    assert query(db,'SELECT version_num FROM staging.pool_alembic_version').scalar_one() == 'p0002_pool_runtime'
 
 owner, campaign = uuid4(), uuid4()
 with engine.begin() as db:
@@ -261,7 +261,7 @@ result=subprocess.run(['alembic','-c','pool-alembic.ini','downgrade','base'],cap
 assert result.returncode != 0 and 'Preserve dialer calls and commands' in result.stderr
 with engine.connect() as db:
     assert tuple(query(db,'SELECT count(*),sum(revision) FROM staging.pool_attempts').one()) == before_rollback
-    assert query(db,'SELECT version_num FROM staging.pool_alembic_version').scalar_one() == 'p0001_pool_ledger'
+    assert query(db,'SELECT version_num FROM staging.pool_alembic_version').scalar_one() == 'p0002_pool_runtime'
     assert query(db,'SELECT version_num FROM staging.alembic_version').scalar_one() == '0012_incoming_runtime'
 
 # Real HTTP API compatibility against the expanded disposable schema. This is
@@ -282,7 +282,7 @@ with tempfile.TemporaryFile(mode='w+t') as api_log:
         else:raise AssertionError('Isolated API readiness timed out')
         assert health['status']=='ready' and health['migration']=='0012_incoming_runtime'
         assert not health['calling_enabled']
-        for path,expected in [('/api/telephony/test/session',401),('/api/telephony/pool/session',404)]:
+        for path,expected in [('/api/telephony/test/session',401),('/api/telephony/pool/session',401)]:
             try:urllib.request.urlopen('http://127.0.0.1:8110'+path,timeout=3)
             except urllib.error.HTTPError as error:assert error.code==expected
             else:raise AssertionError('Unexpected unauthenticated or pool route exposure')

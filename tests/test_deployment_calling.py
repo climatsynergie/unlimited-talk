@@ -172,6 +172,28 @@ class DeploymentCallingTests(unittest.TestCase):
         self.assertTrue(self.enabled[self.previous])
         self.assertFalse(any(isinstance(e, tuple) for e in self.events))
 
+    def test_shared_runtime_verifies_media_before_migration_and_finishes_after_calling_restored(self):
+        from types import SimpleNamespace
+        original=self.command
+        def command(args,**kwargs):
+            value=original(args,**kwargs)
+            if args[:3]==['docker','image','inspect']:
+                data=json.loads(value);data['io.unlimitedtalk.pool-runtime']='1';return json.dumps(data)
+            return value
+        def preflight(revision):
+            self.events.append('pool-preflight')
+            self.assertTrue(self.enabled[self.previous])
+        def finish(revision,*,deployment_lock_held):
+            self.assertTrue(deployment_lock_held)
+            self.assertTrue(self.enabled[self.release])
+            self.events.append('pool-finish')
+        with patch.object(module,'run',side_effect=command),patch.object(module,'pool_operator',return_value=SimpleNamespace(preflight=preflight,finish=finish)):
+            result=module.deploy(self.request)
+        self.assertTrue(result['calling_enabled'])
+        self.assertLess(self.events.index('pool-preflight'),self.events.index('migrate'))
+        self.assertEqual(self.events.count('migrate'),2)
+        self.assertEqual(self.events[-1],'pool-finish')
+
     def test_real_state_reader_rejects_wrong_revision_or_incoherent_modes(self):
         self.stack.close()
         # A separate fixture avoids restoring any deployment state or making I/O.

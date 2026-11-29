@@ -24,7 +24,7 @@ MAX_WEBHOOK_BYTES = 16384
 FIXED_HOOK_KINDS = frozenset({'voice', 'parent-status', 'probe','incoming','incoming-parent-status'})
 INTENT_HOOK_KINDS = frozenset({'status', 'recording', 'finish','incoming-step','incoming-dial-finish',
     'incoming-agent-status','incoming-agent-answer','incoming-recording','incoming-voicemail-finish',
-    'screen-start', 'screen-result'})
+    'screen-start', 'screen-result','pool-answer','pool-status','pool-wait','pool-agent-answer','pool-agent-status','pool-finish'})
 HOOK_KINDS = FIXED_HOOK_KINDS | INTENT_HOOK_KINDS
 CRITICAL_FIELDS = frozenset({'AccountSid', 'CallSid', 'ParentCallSid', 'From', 'To', 'Intent',
                             'CallStatus', 'SequenceNumber', 'DialCallSid', 'DialCallStatus',

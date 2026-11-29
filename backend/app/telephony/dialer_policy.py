@@ -119,6 +119,13 @@ def attempt_limits(db,profile,destination,zone,now,campaign_id=None):
     policy=config['policy'] if config else CampaignPolicy().model_dump()
     first=query(db,'''SELECT attempt_timezone FROM staging.voice_intents WHERE account_sid=:account
         AND destination=:destination ORDER BY created_at,id LIMIT 1''',account=profile.account_sid,destination=destination).scalar_one_or_none()
+    from app.telephony.pool.config import installed as pool_installed
+    has_pool=pool_installed(db)
+    if has_pool:
+        first=query(db,'''SELECT zone FROM (
+            SELECT attempt_timezone AS zone,created_at,id FROM staging.voice_intents WHERE account_sid=:account AND destination=:destination
+            UNION ALL SELECT context->>'attempt_timezone' AS zone,created_at,id FROM staging.pool_attempts WHERE account_sid=:account AND destination=:destination
+            ) history WHERE zone IS NOT NULL ORDER BY created_at,id LIMIT 1''',account=profile.account_sid,destination=destination).scalar_one_or_none()
     # The first recorded timezone is stable across campaign switches. Changing
     # a campaign timezone cannot grant another daily allowance for this contact.
     zone=first or zone
@@ -129,6 +136,12 @@ def attempt_limits(db,profile,destination,zone,now,campaign_id=None):
         count(*) FILTER (WHERE consumed_at>=:start AND consumed_at<:end) AS today
         FROM staging.voice_intents WHERE account_sid=:account AND destination=:destination AND consumed_at IS NOT NULL''',
         account=profile.account_sid,destination=destination,start=start,end=end).mappings().one()
+    if has_pool:
+        pool=query(db,'''SELECT max(c.taken_at) AS last_attempt,count(*) FILTER(WHERE c.taken_at>=:start AND c.taken_at<:end) AS today
+            FROM staging.pool_attempts p JOIN staging.pool_commands c ON c.attempt_id=p.id AND c.action='originate'
+            WHERE p.account_sid=:account AND p.destination=:destination AND p.intent_id IS NULL AND c.taken_at IS NOT NULL
+            AND NOT p.context ? 'rejected_before_resource' ''',account=profile.account_sid,destination=destination,start=start,end=end).mappings().one()
+        row=dict(today=row['today']+pool['today'],last_attempt=max((x for x in (row['last_attempt'],pool['last_attempt']) if x),default=None))
     if row['today']>=policy['attempts_per_day']:
         return zone,'daily_limit',end
     retry=timedelta(minutes=policy['retry_minutes'])
@@ -144,6 +157,12 @@ def callback_for(db,contact_id):
 
 def requested_callback_attempt(db,identifier,version,account,destination):
     if identifier is None:return False
+    from app.telephony.pool.config import installed as pool_installed
+    if pool_installed(db) and query(db,'''SELECT 1 FROM staging.pool_attempts p JOIN staging.pool_commands c
+        ON c.attempt_id=p.id AND c.action='originate' AND c.taken_at IS NOT NULL
+        WHERE p.account_sid=:account AND p.destination=:destination AND p.context->>'callback_id'=:id
+        AND p.context->>'callback_version'=:version AND NOT p.context ? 'rejected_before_resource' LIMIT 1''',
+        account=account,destination=destination,id=str(identifier),version=str(version)).first():return False
     # One exemption per explicitly scheduled version. An uncertain provider
     # outcome must never turn one callback into an unlimited retry loop.
     return not query(db,'''SELECT 1 FROM staging.voice_intents WHERE account_sid=:account AND destination=:destination

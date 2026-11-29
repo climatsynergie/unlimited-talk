@@ -42,7 +42,7 @@ class ConfigurationTests(unittest.TestCase):
 
     def test_unbounded_or_loosely_typed_policy_is_rejected(self):
         for field, value in [('max_calls', 21), ('max_calls', True), ('calls_per_second', 6),
-                             ('calls_per_second', 1.0), ('after_call_seconds', 0), ('screen_deadline_ms', 2500)]:
+                             ('calls_per_second', 1.0), ('after_call_seconds', 0), ('screen_deadline_ms', 3501)]:
             with self.subTest(field=field, value=value), self.assertRaises(ValueError):
                 p.Policy(**{field: value})
 

@@ -2,9 +2,12 @@
 
 Decision date: 2026-11-29. Branch: `feature/server-dialer-pool-20261129`.
 
-**Implementation status: domain and durable journal prepared and tested locally.
-This is not an operational dialer. No new production route, worker, campaign,
-provider request, browser behaviour or infrastructure has been activated.**
+**Implementation: authenticated API, isolated PostgreSQL migration stream,
+background origination/recovery worker, shared VM Hunter observer, SDK handoff,
+contact/qualification/booking UI and protected coordinated release are implemented.
+Automated acceptance uses disposable data and synthetic carrier events. The first
+live activation is limited to Oumayma agent; real audio/detection/latency still
+require the user’s controlled telephone acceptance test.**
 
 ## Decision
 
@@ -53,9 +56,9 @@ do not change an agent's readiness or pause setting.
 An agent must have an eligible campaign, current registration, valid session,
 media readiness and an unexpired availability lease, with no active call,
 booking hold or after-call period. Selection is longest-idle with a deterministic
-tie-break. These are domain inputs: the authenticated database/API adapters
-that establish them are **not implemented yet**. Passing the policy tests does
-not prove real authorization or live browser availability.
+tie-break. Authenticated database/API adapters enforce these conditions again before
+origination and assignment. Real HTTP/PG and browser tests exercise the adapters;
+synthetic SDK callbacks do not prove carrier audio or real browser media quality.
 
 `ledger.py` saves each revision, append-only event and pending command in a
 single PostgreSQL transaction. Unique active actor and destination indexes plus
@@ -63,9 +66,9 @@ compare-and-swap revisions prevent competing pool reducers from assigning or
 originating twice. Actor, campaign and contact locks precede the existing
 account advisory lock, then the attempt lock; FK checks must not reverse the
 manual/incoming order. Hangup and reconciliation work precedes new originations
-so new-call rate admission cannot delay cleanup. Its own
-locking/indexes do **not** establish coexistence with legacy paths until those
-paths also include pool occupancy. Do not attach a real originating worker yet.
+so new-call rate admission cannot delay cleanup. Legacy manual and incoming admission now also include shared attempts in
+account/agent occupancy. Shared calls acquire a real legacy intent only when an
+agent is assigned, preserving CRM, recording, completion and reporting contracts.
 
 Before an external action a worker must commit the command as taken. An
 ambiguous REST create is never put back into pending. A fresh provider callback
@@ -87,12 +90,12 @@ unconfirmed cleanup and late results pass to an agent. A hangup request is never
 treated as proof of termination. Unresolved media cleanup must still block new
 analyses globally in the observer integration.
 
-The **experimental** screening budget in the domain is 1.5 seconds; no live
-effect is attached. It is not a claim that VM Hunter routinely finishes within
-that interval. VM Hunter describes approximately two seconds of audio and up to
-three for a continuing greeting. A short deadline can therefore pass many
-voicemails. Increasing it can delay humans. Neither production efficiency nor
-answer-to-agent latency is validated by these local tests.
+The runtime allows 3.5 seconds for screening, while preserving the already
+approved French greeting on the customer leg. Its outbound speech is excluded
+from the callee-only analysis track. Timely explicit voicemail can be rejected;
+missing/late/uncertain results pass. VM Hunter describes approximately two seconds
+of audio and up to three for a continuing greeting. Production accuracy,
+answer-to-agent latency and first two-way audio must be measured in real calls.
 
 Measure provider answer, analysis start/verdict, agent selection, SDK acceptance,
 first two-way audio and customer hangup. The CRTC's consolidated rules define an
@@ -180,3 +183,29 @@ responses, SDK mocks and browser/UI workflows. It cannot prove real carrier
 audio, remote greeting classification, microphone quality or actual end-to-end
 answer-to-speech delay. Those require credentials, authorized destinations and
 human agents. No real call has been placed for this work.
+
+## Coordinated release and rollback
+
+The protected root deployer verifies both exact-source CI/attested artifacts,
+refuses active calls or ready dialers, applies the main and optional migration
+streams with the migration role, restores calling and then coordinates media,
+scheduler and API admission. API membership is withheld until worker and observer
+heartbeat revisions match the API. The new worker uses one DB connection; API 5,
+four serial workers 4, observer 2 and scheduler 1 total 12. The runtime role limit
+becomes 14, leaving two operation slots without elevating role privileges.
+
+The scheduler has its own static private container address, no public port,
+nonroot/read-only execution, minimal existing secrets, and a DNS-refreshed
+Twilio-only HTTPS egress chain. No identity-encryption or object-storage secret
+is added to this worker. VM Hunter keeps the existing paid Nano quota.
+
+No release operation originates calls. An allowlisted agent must explicitly
+select shared mode, connect the headset and start an eligible campaign.
+Pause/stop prevent new calls; hangup ends the current conversation. An ambiguous
+create retains its slot until a signed callback or verified reconciliation proves
+what happened. Never clear an unknown resource based on browser disconnect alone.
+
+Rollback disables shared admission, drains all attempts, then restores the old
+application/media runtime. Keep the additive pool schema, events and commands.
+Destructive downgrade deliberately fails; the main schema marker stays
+`0012_incoming_runtime`. Do not downgrade a live call or erase its evidence.

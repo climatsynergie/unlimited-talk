@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useIncomingPhone } from "./Phone";
 import { InboundBooking } from "./InboundBooking";
 import { Modal, Notice } from "./ui";
+import { api, message } from "./api";
+import { CallContactDialog } from "./Campaigns";
 const labels = {
   idle: "Prêt à recevoir",
   registering: "Connexion du téléphone…",
@@ -128,11 +130,104 @@ export function IncomingPhoneBar() {
   const [qualification, setQualification] = useState<{
     id: string;
     number: string;
+    campaign?: string;
+    contact?: string;
   } | null>(null);
   const [qualificationBusy, setQualificationBusy] = useState(false);
-  if (!state.offer && !state.local && !qualification) return null;
+  const [clock, setClock] = useState(Date.now());
+  const [poolError, setPoolError] = useState("");
+  const [poolBusy, setPoolBusy] = useState(false);
+  useEffect(() => {
+    if (!state.pool || state.pool.mode === "stopped") return;
+    const timer = window.setInterval(() => setClock(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [state.pool?.mode]);
+  const poolOpen = !!state.pool && state.pool.mode !== "stopped";
+  async function poolAction(action: "start" | "pause" | "stop") {
+    if (poolBusy) return;
+    setPoolBusy(true);
+    setPoolError("");
+    try {
+      await api("/telephony/pool/control", {
+        method: "POST",
+        body: {
+          action,
+          registration_id: state.registrationId,
+          campaign_id: state.pool?.campaign_id,
+        },
+      });
+      await controller.prepare();
+    } catch (e) {
+      setPoolError(message(e));
+    } finally {
+      setPoolBusy(false);
+    }
+  }
+  const after = state.pool?.after_call_until
+    ? Math.max(
+        0,
+        Math.ceil((Date.parse(state.pool.after_call_until) - clock) / 1000),
+      )
+    : 0;
+  const pooled = state.offer?.direction === "outbound_pool";
+  if (!state.offer && !state.local && !qualification && !poolOpen) return null;
   return (
     <>
+      {poolOpen && !state.offer && !state.local ? (
+        <aside className="phone-bar" aria-label="État du composeur partagé">
+          <div>
+            <strong>Composeur partagé · {state.pool?.campaign_name}</strong>
+            <p role="status">
+              {state.pool?.mode === "paused"
+                ? "En pause"
+                : !state.registered || !state.wanted
+                  ? "Reconnexion du téléphone nécessaire"
+                  : after
+                    ? `Prochain appel dans ${after} s`
+                    : state.local
+                      ? "Conversation en cours"
+                      : "Disponible · recherche d’une conversation"}
+            </p>
+            {state.pool?.mode === "ready" &&
+            (!state.registered || !state.wanted) ? (
+              <button
+                className="button secondary"
+                onClick={() => void controller.start()}
+              >
+                Reconnecter le téléphone
+              </button>
+            ) : null}
+            {state.error ? <p role="alert">{state.error}</p> : null}
+          </div>
+          <div className="actions">
+            {state.pool?.mode === "ready" ? (
+              <button
+                className="button danger"
+                disabled={poolBusy}
+                onClick={() => void poolAction("pause")}
+              >
+                Attendre
+              </button>
+            ) : (
+              <button
+                className="button success"
+                disabled={poolBusy || !state.registered}
+                onClick={() => void poolAction("start")}
+              >
+                Reprendre les appels
+              </button>
+            )}
+            <button
+              className="button secondary"
+              disabled={poolBusy}
+              onClick={() => void poolAction("stop")}
+            >
+              Arrêter
+            </button>
+          </div>
+          {poolError ? <p role="alert">{poolError}</p> : null}
+        </aside>
+      ) : null}
       {state.offer || state.local ? (
         <aside
           className="phone-bar incoming-phone-bar"
@@ -140,7 +235,8 @@ export function IncomingPhoneBar() {
         >
           <div>
             <span className="eyebrow">
-              APPEL ENTRANT · {state.offer?.queue_name}
+              {pooled ? "APPEL SORTANT" : "APPEL ENTRANT"} ·{" "}
+              {state.offer?.queue_name}
             </span>
             <strong>
               {state.offer?.caller_number ||
@@ -154,6 +250,30 @@ export function IncomingPhoneBar() {
             ) : null}
           </div>
           <div className="actions">
+            {poolOpen ? (
+              <>
+                <button
+                  className={`button ${state.pool?.mode === "ready" ? "danger" : "success"}`}
+                  disabled={poolBusy}
+                  onClick={() =>
+                    void poolAction(
+                      state.pool?.mode === "ready" ? "pause" : "start",
+                    )
+                  }
+                >
+                  {state.pool?.mode === "ready"
+                    ? "Attendre"
+                    : "Reprendre les appels"}
+                </button>
+                <button
+                  className="button secondary"
+                  disabled={poolBusy}
+                  onClick={() => void poolAction("stop")}
+                >
+                  Arrêter l’enchaînement
+                </button>
+              </>
+            ) : null}
             {state.local && state.offer?.caller_number ? (
               <button
                 className="button success"
@@ -161,6 +281,14 @@ export function IncomingPhoneBar() {
                   setQualification({
                     id: state.offer!.call_id,
                     number: state.offer!.caller_number!,
+                    campaign:
+                      state.offer?.direction === "outbound_pool"
+                        ? state.offer.campaign_id
+                        : undefined,
+                    contact:
+                      state.offer?.direction === "outbound_pool"
+                        ? state.offer.contact_id
+                        : undefined,
                   })
                 }
               >
@@ -182,12 +310,42 @@ export function IncomingPhoneBar() {
                   Refuser
                 </button>
               </>
-            ) : state.local ? (
+            ) : state.local ||
+              (pooled && state.offer?.owned_session !== false) ? (
               <button
                 className="button danger"
-                onClick={() => controller.hangup()}
+                onClick={() => {
+                  if (pooled && state.offer)
+                    void api(
+                      `/telephony/pool/calls/${state.offer.call_id}/hangup`,
+                      { method: "POST", body: {} },
+                    ).catch((e) => setPoolError(message(e)));
+                  controller.hangup();
+                }}
               >
                 Raccrocher
+              </button>
+            ) : null}
+            {pooled && state.local && state.offer ? (
+              <button
+                className="button secondary"
+                onClick={() => {
+                  const id = state.offer!.call_id;
+                  void api(`/telephony/test/intents/${id}/voicemail`, {
+                    method: "POST",
+                    body: {},
+                  })
+                    .then(() =>
+                      api(`/telephony/pool/calls/${id}/hangup`, {
+                        method: "POST",
+                        body: {},
+                      }),
+                    )
+                    .then(() => controller.hangup())
+                    .catch((e) => setPoolError(message(e)));
+                }}
+              >
+                Boîte vocale
               </button>
             ) : null}
             <button
@@ -198,6 +356,7 @@ export function IncomingPhoneBar() {
             </button>
           </div>
           {state.error ? <p role="alert">{state.error}</p> : null}
+          {poolError ? <p role="alert">{poolError}</p> : null}
         </aside>
       ) : null}
       {qualification ? (
@@ -206,18 +365,30 @@ export function IncomingPhoneBar() {
           onClose={() => setQualification(null)}
           busy={qualificationBusy}
         >
-          <InboundBooking
-            key={qualification.id}
-            id={qualification.id}
-            source="calls"
-            initiallyOpen
-            allowed
-            onBusy={setQualificationBusy}
-            onBooked={() => {
-              setQualificationBusy(false);
-              setQualification(null);
-            }}
-          />
+          {qualification.campaign && qualification.contact ? (
+            <CallContactDialog
+              campaignId={qualification.campaign}
+              contactId={qualification.contact}
+              callId={qualification.id}
+              admin={false}
+              inline
+              onEditingChange={setQualificationBusy}
+              onClose={() => setQualification(null)}
+            />
+          ) : (
+            <InboundBooking
+              key={qualification.id}
+              id={qualification.id}
+              source="calls"
+              initiallyOpen
+              allowed
+              onBusy={setQualificationBusy}
+              onBooked={() => {
+                setQualificationBusy(false);
+                setQualification(null);
+              }}
+            />
+          )}
         </Modal>
       ) : null}
     </>

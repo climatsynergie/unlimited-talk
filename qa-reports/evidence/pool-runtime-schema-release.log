@@ -1,0 +1,13 @@
+ Network ut-pool-proof-2a93832db4ee_isolated  Creating
+ Network ut-pool-proof-2a93832db4ee_isolated  Created
+ Container ut-pool-proof-2a93832db4ee-db-1  Creating
+ Container ut-pool-proof-2a93832db4ee-db-1  Created
+ Container ut-pool-proof-2a93832db4ee-db-1  Starting
+ Container ut-pool-proof-2a93832db4ee-db-1  Started
+{"status": "PASS", "database": "disposable PostgreSQL 18", "external_calls": 0, "concurrent_reducers": 20, "winning_originate": 1, "stale_reducers_rejected": 19, "transaction_rollback_preserves_outbox": true, "duplicate_destination_denied": true, "ambiguous_post_not_retried": true, "restart_preserves_uncertainty": true, "concurrent_originating_limit": 5, "rate_survives_restart": true, "shared_account_lock": true, "hangup_priority_over_origination": true, "duplicate_agent_denied": true, "runtime_ddl_and_journal_writes_denied": true, "assigned_actor_cannot_be_rebound": true, "legacy_actor_account_lock_order_preserved": true, "legacy_contact_account_lock_order_preserved": true, "real_http_legacy_api_ready_with_pool_schema": true, "unauthenticated_voice_denied": true, "new_pool_routes_not_exposed": true, "destructive_downgrade_refused": true, "legacy_marker": "0012_incoming_runtime"}
+ Container ut-pool-proof-2a93832db4ee-db-1  Stopping
+ Container ut-pool-proof-2a93832db4ee-db-1  Stopped
+ Container ut-pool-proof-2a93832db4ee-db-1  Removing
+ Container ut-pool-proof-2a93832db4ee-db-1  Removed
+ Network ut-pool-proof-2a93832db4ee_isolated  Removing
+ Network ut-pool-proof-2a93832db4ee_isolated  Removed

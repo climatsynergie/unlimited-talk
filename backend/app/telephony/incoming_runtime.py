@@ -127,6 +127,8 @@ def step(db,profile,identifier,params,*,enabled):
         AND state IN ('reserved','authorized','ringing','answered') AND (state<>'reserved' OR expires_at>clock_timestamp()))
         +(SELECT count(*) FROM staging.inbound_offers o JOIN staging.inbound_calls c ON c.id=o.call_id
         WHERE c.account_sid=:account AND o.state<>'finished')''',account=profile.account_sid).scalar_one()
+    from app.telephony.pool.config import occupancy as pooled
+    live+=pooled(db,profile.account_sid)['total']
     if live>=profile.max_concurrent_calls:return waiting(row)
     fresh=query(db,'SELECT * FROM staging.inbound_queues WHERE id=:id',id=row['queue_id']).mappings().one()
     now=query(db,'SELECT clock_timestamp()').scalar_one()

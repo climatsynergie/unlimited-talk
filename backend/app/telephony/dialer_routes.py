@@ -69,7 +69,11 @@ def campaign_list(request:Request):
             WHERE c.is_active AND (:admin OR EXISTS(SELECT 1 FROM staging.campaign_agents ag
                 WHERE ag.campaign_id=c.id AND ag.user_id=:actor AND ag.is_active)) ORDER BY lower(c.name),c.id LIMIT 1000''',
             admin=actor['role']=='admin',actor=actor['id']).mappings().all()
-        return {'items':[dict(r) for r in rows]}
+        from app.telephony.pool import config as pool_config,presence as pool_presence
+        pool_available=bool(pool_presence.memberships(db,actor,getattr(request.app.state,'voice_profile',None)))
+        pool_state=pool_presence.row(db,actor) if pool_available else None
+        return {'items':[dict(r) for r in rows],'pool_available':pool_available,
+                'pool_ready':bool(pool_state and pool_state['mode']=='ready')}
 
 
 @router.post('/control')

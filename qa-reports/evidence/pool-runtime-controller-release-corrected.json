@@ -1,0 +1,18 @@
+{
+  "working_diff_sha256": "e34863c28e91546a8b82621a51044cdaec67f00e3b04eb40dcd270073ecfed1a",
+  "check": "pool-runtime-controller-release-corrected",
+  "command": [
+    "npm",
+    "run",
+    "test:phone"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer/frontend",
+  "revision": "e210383a5c8773076cafa275b13333203e5524de",
+  "started_at": "2026-11-29T18:34:52.658524+00:00",
+  "finished_at": "2026-11-29T18:34:54.236121+00:00",
+  "duration_seconds": 1.578,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/pool-runtime-controller-release-corrected.log",
+  "log_sha256": "46d1292e5020dd8ba714684851049579638f54993f1ae64319496c824c173915"
+}

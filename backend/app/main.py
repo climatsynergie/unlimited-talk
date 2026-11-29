@@ -59,8 +59,9 @@ async def lifespan(app):
     app.state.voice_profile = load_profile()
     app.state.voice_calling_enabled = os.environ.get('COMMUNICATIONS_MODE') in {'controlled_test', 'manual'}
     # One API process: five request slots + four single-connection background
-    # processes + the separately pinned observer's two = eleven of the managed
-    # runtime role's twelve connections. No unbounded overflow.
+    # processes + observer's two + optional shared scheduler's one = twelve.
+    # The shared release requires a fourteen-connection role, leaving two for
+    # operations. Every process keeps max_overflow=0.
     app.state.engine = make_engine(pool_size=5)
     yield
     app.state.engine.dispose()
@@ -86,6 +87,10 @@ from app.telephony.incoming_history import router as incoming_history_router
 app.include_router(incoming_hooks_router)
 app.include_router(incoming_reception_router)
 app.include_router(incoming_history_router)
+from app.telephony.pool.routes import router as pool_router
+app.include_router(pool_router)
+from app.telephony.pool.hooks import router as pool_hooks_router
+app.include_router(pool_hooks_router)
 app.mount('/assets', StaticFiles(directory=WEB_ROOT / 'assets', check_dir=False), name='assets')
 
 
@@ -218,10 +223,13 @@ def ready(request: Request):
                 for table in TABLES:connection.execute(text('SELECT 1 FROM staging.'+table+' LIMIT 0'))
             if version not in COMPATIBLE_SCHEMA_REVISIONS or marker != 'staging':
                 raise ValueError('Schema/environment mismatch')
+            from app.telephony.pool import config as pool_config
+            shared_ready=bool(pool_config.enabled() and pool_config.installed(connection) and pool_config.operational(connection))
     except (SQLAlchemyError, ValueError, InvalidToken):
         logger.warning('Staging database readiness failed')
         return JSONResponse(status_code=503, content={'status': 'not_ready'})
     return {'status': 'ready', 'environment': 'staging', 'database': 'connected',
+            **({'shared_dialer_ready':shared_ready} if pool_config.enabled() else {}),
             'migration': version, 'communications': os.environ.get('COMMUNICATIONS_MODE', 'disabled'),
             'calling_enabled': getattr(request.app.state, 'voice_calling_enabled', False),
             'revision': os.environ.get('APP_REVISION', 'development')}

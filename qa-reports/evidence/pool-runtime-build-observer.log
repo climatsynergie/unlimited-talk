@@ -1,0 +1,50 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  3.599MB
+Step 1/14 : FROM ghcr.io/climatsynergie/unlimited-talk-api@sha256:65bc7e7750006552d129a2466f13cfb7e589bd3f43f202b48f8414b03a6b825c
+ ---> 65bc7e775000
+Step 2/14 : ARG GIT_REVISION
+ ---> Using cache
+ ---> 4d9d97c07c08
+Step 3/14 : ENV APP_REVISION=$GIT_REVISION
+ ---> Running in 338bcb690e62
+ ---> Removed intermediate container 338bcb690e62
+ ---> 1fe44c4a3c61
+Step 4/14 : LABEL io.unlimitedtalk.component="vmhunter-worker"
+ ---> Running in 25edf6893dbd
+ ---> Removed intermediate container 25edf6893dbd
+ ---> cb30a8c75c22
+Step 5/14 : LABEL org.opencontainers.image.revision="$GIT_REVISION"
+ ---> Running in 69b22a4aa3cd
+ ---> Removed intermediate container 69b22a4aa3cd
+ ---> 22878f7d9c73
+Step 6/14 : LABEL io.unlimitedtalk.vmhunter.api-base="36a451a4e974dc0a8ff80bbe5540806f57fa3c6f"
+ ---> Running in 64b8a2ab436e
+ ---> Removed intermediate container 64b8a2ab436e
+ ---> b3c9ec995f31
+Step 7/14 : LABEL io.unlimitedtalk.vmhunter.protocol="1"
+ ---> Running in df65b846c1d9
+ ---> Removed intermediate container df65b846c1d9
+ ---> 8537a50a8e1f
+Step 8/14 : LABEL io.unlimitedtalk.pool-observer="1"
+ ---> Running in 2d52a6e4b578
+ ---> Removed intermediate container 2d52a6e4b578
+ ---> f15d9e39ab41
+Step 9/14 : COPY backend/app/database.py /app/app/database.py
+ ---> e6d025b4fa03
+Step 10/14 : COPY backend/app/telephony/vmhunter.py /app/app/telephony/vmhunter.py
+ ---> 3ccc78396958
+Step 11/14 : COPY backend/app/telephony/twilio_voice.py /app/app/telephony/twilio_voice.py
+ ---> 7a86efa82197
+Step 12/14 : COPY backend/app/telephony/vmhunter_observer.py /app/app/telephony/vmhunter_observer.py
+ ---> af16a6433a0e
+Step 13/14 : COPY backend/app/telephony/pool /app/app/telephony/pool
+ ---> 5bb15ed1a168
+Step 14/14 : CMD ["python", "-m", "app.telephony.vmhunter_observer"]
+ ---> Running in e154914597ba
+ ---> Removed intermediate container e154914597ba
+ ---> b52d66ea57fa
+Successfully built b52d66ea57fa
+Successfully tagged unlimited-talk-pool-observer:qa

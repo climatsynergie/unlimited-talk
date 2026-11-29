@@ -30,7 +30,9 @@ def active_offer(db,actor):
         FROM staging.inbound_offers o JOIN staging.inbound_calls c ON c.id=o.call_id
         JOIN staging.inbound_queues q ON q.id=c.queue_id WHERE o.actor_id=:actor AND o.state<>'finished'
         ORDER BY o.offered_at DESC LIMIT 1''',actor=actor['id']).mappings().first()
-    if row is None:return None
+    if row is None:
+        from app.telephony.pool import presence as pool
+        return pool.active(db,actor)
     return {key:value for key,value in row.items() if key!='session_hash'}|{'owned_session':row['session_hash']==actor['session_hash']}
 
 
@@ -40,14 +42,16 @@ def session(db,actor,profile,enabled):
     memberships=queues(db,actor,profile)
     registration=query(db,'''SELECT id,browser_id,available,media_ready,lease_until>clock_timestamp() AS alive,
         session_hash FROM staging.inbound_registrations WHERE actor_id=:actor AND closed_at IS NULL''',actor=actor['id']).mappings().first()
-    return {'enabled':bool(enabled and memberships),'queues':[dict(row) for row in memberships],
+    from app.telephony.pool.presence import may_register,summary
+    return {'enabled':bool(enabled and (memberships or may_register(db,actor,profile))),'queues':[dict(row) for row in memberships],
         'registration':({key:value for key,value in registration.items() if key!='session_hash'}|
             {'owned_session':registration['session_hash']==actor['session_hash']}) if registration else None,
-        'active':active_offer(db,actor)}
+        'active':active_offer(db,actor),'pool':summary(db,actor)}
 
 
 def register(db,actor,profile,browser_id):
-    if not installed(db) or not isinstance(profile,ManualVoiceProfile) or not queues(db,actor,profile):
+    from app.telephony.pool.presence import may_register
+    if not installed(db) or not isinstance(profile,ManualVoiceProfile) or not (queues(db,actor,profile) or may_register(db,actor,profile)):
         raise HTTPException(409,'Aucune ligne connectée ne vous est attribuée pour recevoir des appels.')
     row=query(db,'''SELECT *,lease_until>clock_timestamp() AS alive FROM staging.inbound_registrations
         WHERE actor_id=:actor AND closed_at IS NULL FOR UPDATE''',actor=actor['id']).mappings().first()
@@ -77,17 +81,21 @@ def own_registration(db,actor,identifier,*,lock=False):
 
 def heartbeat(db,actor,profile,identifier,available,media_ready):
     row=own_registration(db,actor,identifier,lock=True)
-    available=bool(available and queues(db,actor,profile))
+    from app.telephony.pool.presence import may_register
+    available=bool(available and (queues(db,actor,profile) or may_register(db,actor,profile)))
     query(db,'''UPDATE staging.inbound_registrations SET available=:available,media_ready=:ready,
         ready_since=CASE WHEN :available AND :ready AND NOT(available AND media_ready)
             THEN clock_timestamp() ELSE ready_since END,
         last_seen_at=clock_timestamp(),lease_until=clock_timestamp()+interval '30 seconds' WHERE id=:id''',
         id=identifier,available=available,ready=bool(media_ready))
     if available!=row['available']:audit(db,actor['id'],'inbound.ready' if available else 'inbound.pause',identifier)
-    return {'available':available,'media_ready':bool(media_ready),'active':active_offer(db,actor)}
+    from app.telephony.pool.presence import summary
+    return {'available':available,'media_ready':bool(media_ready),'active':active_offer(db,actor),'pool':summary(db,actor)}
 
 
 def offer(db,actor,identifier):
+    from app.telephony.pool import config,presence as pool
+    if config.owns(db,identifier):return {'_pool':True,**pool.offer(db,actor,identifier)}
     row=query(db,'''SELECT o.*,c.caller_number,c.called_number,c.state AS call_state,c.queue_id,
         c.parent_call_sid,q.name AS queue_name FROM staging.inbound_offers o
         JOIN staging.inbound_calls c ON c.id=o.call_id JOIN staging.inbound_queues q ON q.id=c.queue_id WHERE o.id=:id''',id=identifier).mappings().first()
@@ -97,10 +105,15 @@ def offer(db,actor,identifier):
 
 
 def public_offer(row):
+    if row.get('_pool'):
+        from app.telephony.pool.presence import public_offer as pool_public
+        return pool_public(row,{'session_hash':row['context']['session_hash']})
     return {key:row[key] for key in ('id','call_id','registration_id','caller_number','called_number','queue_name','state','call_state')}
 
 
 def choose(db,actor,identifier,registration_id,accept):
+    from app.telephony.pool import config,presence as pool
+    if config.owns(db,identifier):return pool.choose(db,actor,identifier,registration_id,accept)
     # The signed answer hook, not a browser-supplied CallSid, authorizes media.
     own_registration(db,actor,registration_id)
     original=offer(db,actor,identifier)

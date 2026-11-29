@@ -17,6 +17,45 @@ function deferred<T>() {
 }
 const turn = () => new Promise<void>((r) => setImmediate(r));
 
+test("pool offers auto-answer only after authenticated metadata verification", async (t) => {
+  const f = fixture();
+  t.after(() => f.controller.dispose());
+  await f.controller.start();
+  f.offer.direction = "outbound_pool";
+  f.handlers.incoming(new f.Media());
+  await turn();
+  await turn();
+  assert.equal(f.stats().accepted, 1);
+  assert.equal(f.controller.state.phase, "connected");
+  assert.equal(
+    f.calls.length,
+    1,
+    "one authenticated acceptance precedes media",
+  );
+});
+
+test("ordinary incoming offers keep explicit agent acceptance", async (t) => {
+  const f = fixture();
+  t.after(() => f.controller.dispose());
+  await f.controller.start();
+  f.handlers.incoming(new f.Media());
+  await turn();
+  assert.equal(f.stats().accepted, 0);
+  assert.equal(f.controller.state.phase, "ringing");
+});
+
+test("pool metadata for another login cannot auto-answer", async (t) => {
+  const f = fixture();
+  t.after(() => f.controller.dispose());
+  await f.controller.start();
+  f.offer.direction = "outbound_pool";
+  f.offer.owned_session = false;
+  f.handlers.incoming(new f.Media());
+  await turn();
+  assert.equal(f.stats().accepted, 0);
+  assert.equal(f.stats().rejected, 1);
+});
+
 test("transient receiver signaling errors recover automatically without another reception click", async (t) => {
   let now = 50_000;
   t.mock.method(performance, "now", () => now);

@@ -190,7 +190,9 @@ class Store:
             # a process death. These append-only facts require operator review.
             unresolved = db.execute(text(CLEANUP_LOOKUP_SQL + ' LIMIT 1'),
                 {'account': self.profile.account_sid, 'include_recent': False}).first()
-            if unresolved:
+            from app.telephony.pool.observer import budget as pool_budget
+            pool = pool_budget(db,self.profile.account_sid)
+            if unresolved or pool['unresolved']:
                 return None
             # Keep explicit fixed canary budgets for legacy/test operation.
             # Subscription mode delegates the monthly quota and renewal to VM
@@ -211,7 +213,7 @@ class Store:
                 AND NOT EXISTS (SELECT 1 FROM staging.voice_events r WHERE r.intent_id=c.intent_id AND r.kind='vmhunter.result')'''),
                 {'account': self.profile.account_sid}).scalar_one()
             capacity = self.provider_quota.max_concurrent if self.provider_quota is not None else 2
-            if (self.provider_quota is None and used >= self.pilot.max_analyses) or active >= capacity:
+            if (self.provider_quota is None and used+pool['used'] >= self.pilot.max_analyses) or active+pool['active'] >= capacity:
                 return None
             if self.provider_quota is not None and self.provider_quota.calls_per_second is not None:
                 recent = db.execute(text('''SELECT count(*) FROM (
@@ -222,7 +224,7 @@ class Store:
                     LIMIT :cps) admitted'''),
                     {'account': self.profile.account_sid,
                      'cps': self.provider_quota.calls_per_second}).scalar_one()
-                if recent >= self.provider_quota.calls_per_second:
+                if recent+pool['recent'] >= self.provider_quota.calls_per_second:
                     return None
             nonce = uuid4().hex
             event(db, identifier, 'vmhunter.claim', {'pilot_id': str(pilot_id), 'call_sid': call, 'nonce': nonce})
@@ -623,6 +625,8 @@ def application(observer, *, recovery_interval=None):
                     'calls_per_second': provider_quota.calls_per_second if provider_quota else None,
                     'provider_channels': provider_quota.provider_channels if provider_quota else None}
         return web.json_response({'status': 'alive', 'mode': observer.pilot.mode, 'quota': quota, 'capacity': capacity,
+                                  'pool_protocol': 1 if type(observer.store).__name__=='Composite' else 0,
+                                  'revision': os.environ.get('APP_REVISION','development'),
                                   'cleanup_pending': observer.degraded, 'active_analyses': len(observer.jobs),
                                   'accepting': observer.pilot.enabled and not observer.degraded
                                       and observer.clock() >= observer.backoff_until})
@@ -653,7 +657,8 @@ async def runtime():
     session = aiohttp.ClientSession(trust_env=False, timeout=aiohttp.ClientTimeout(total=8))
     quota = ProviderQuota.from_environment(pilot)
     limiter = vm.StartLimiter(quota.calls_per_second) if quota and quota.calls_per_second else None
-    observer = Observer(profile, pilot, Store(engine, profile, pilot, provider_quota=quota), Streams(profile, session),
+    from app.telephony.pool.observer import Composite
+    observer = Observer(profile, pilot, Composite(Store(engine, profile, pilot, provider_quota=quota)), Streams(profile, session),
                         vm.Client(credentials['api_key'], session=session, start_limiter=limiter))
     app = application(observer, recovery_interval=15)
 

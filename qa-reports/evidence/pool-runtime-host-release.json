@@ -1,0 +1,24 @@
+{
+  "working_diff_sha256": "0e4b3c42ae7dc1114b3e11ec3b8d3cdd46ddd1a16a4085af24ea17a3a56fc0b2",
+  "check": "pool-runtime-host-release",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests/host",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "e210383a5c8773076cafa275b13333203e5524de",
+  "started_at": "2026-11-29T18:33:45.997648+00:00",
+  "finished_at": "2026-11-29T18:33:46.582645+00:00",
+  "duration_seconds": 0.585,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/pool-runtime-host-release.log",
+  "log_sha256": "6bda77a1c4a93db299dee07e23bfa7348d3cfae98ad7ae63e74119e6db64e6df"
+}

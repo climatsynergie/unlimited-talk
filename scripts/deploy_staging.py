@@ -7,6 +7,7 @@ The deployment key cannot choose a shell command, host path or database target.
 import fcntl
 from contextlib import contextmanager
 import importlib.util
+import importlib.machinery
 import json
 import os
 from pathlib import Path
@@ -24,6 +25,7 @@ ROOT = Path('/etc/unlimited-talk-staging')
 BASE = Path('/srv/unlimited-talk-staging')
 TEMPLATE = ROOT / 'deployment-template'
 VOICE_OPERATOR = Path('/root/unlimited-talk-voice-tools/control_manual_voice.py')
+POOL_OPERATOR = Path('/usr/local/sbin/unlimited-talk-server-dialer')
 DIALER_SCHEMAS = frozenset({'0010_dialer', '0011_long_recordings', '0012_incoming_runtime'})
 
 
@@ -130,6 +132,11 @@ try:
   active=db.execute(text("SELECT count(*) FROM staging.voice_intents WHERE state IN ('reserved','authorized','ringing','answered') AND (state<>'reserved' OR expires_at>clock_timestamp())")).scalar_one()
   if db.execute(text("SELECT to_regclass('staging.inbound_calls')")).scalar_one() is not None:
    active+=db.execute(text("SELECT count(*) FROM staging.inbound_calls WHERE state<>'finished' OR EXISTS(SELECT 1 FROM staging.inbound_offers o WHERE o.call_id=inbound_calls.id AND o.state<>'finished')")).scalar_one()
+  if db.execute(text("SELECT to_regclass('staging.voice_dialer_sessions')")).scalar_one() is not None:
+   active+=db.execute(text("SELECT count(*) FROM staging.voice_dialer_sessions WHERE mode IN ('running','booking') AND lease_until>clock_timestamp()")).scalar_one()
+  if db.execute(text("SELECT to_regclass('staging.pool_agents')")).scalar_one() is not None:
+   active+=db.execute(text("SELECT count(*) FROM staging.pool_agents WHERE mode='ready'")).scalar_one()
+   active+=db.execute(text("SELECT count(*) FROM staging.pool_attempts WHERE state<>'finished'")).scalar_one()
  print(active)
 finally:engine.dispose()
 """
@@ -159,6 +166,18 @@ def calling_action(action, revision):
             raise RuntimeError('Calling operation was not confirmed')
     finally:
         sys.path[:] = original_path
+
+
+def pool_operator():
+    import stat
+    info = POOL_OPERATOR.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_nlink != 1 or info.st_mode & 0o022:
+        raise ValueError('Protected installed shared-dialer operator required')
+    loader = importlib.machinery.SourceFileLoader('installed_pool_release', str(POOL_OPERATOR))
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    operator = importlib.util.module_from_spec(spec)
+    loader.exec_module(operator)
+    return operator
 
 
 @contextmanager
@@ -377,6 +396,10 @@ def deploy(request):
                                and not v.get('read_only', False) for v in archiver.get('volumes', []))):
                 raise ValueError('Protected recording spool volume required')
         require_recording_compatibility(labels, previous)
+        shared = labels.get('io.unlimitedtalk.pool-runtime') == '1'
+        if shared:
+            # Verify the matching media artifact before admission or data changes.
+            pool_operator().preflight(revision)
         with preserve_calling(labels, previous, release, env=env):
             require_identity_rollback_target(labels)
             if labels.get('io.unlimitedtalk.schema') in DIALER_SCHEMAS:
@@ -385,6 +408,9 @@ def deploy(request):
             # downgrade data automatically when application health checks fail.
             compose(release, 'up', '-d', '--no-deps', '--wait', 'broker', env=env)
             compose(release, 'run', '--rm', '--no-deps', 'migrate', env=env)
+            if shared:
+                compose(release, 'run', '--rm', '--no-deps', 'migrate',
+                        'alembic', '-c', 'pool-alembic.ini', 'upgrade', 'head', env=env)
             switch_current(release)
             try:
                 compose(release, 'up', '-d', '--no-deps', '--no-build', '--pull', 'never',
@@ -402,6 +428,10 @@ def deploy(request):
                 except Exception:
                     raise RuntimeError('Deployment failed; previous application could not be restored. Database was not downgraded.') from None
                 raise RuntimeError('Deployment failed; previous application restored. Database was not downgraded.') from None
+        if shared:
+            # Calling has been restored by preserve_calling. The shared mode is
+            # withheld until all three matching revisions report operational.
+            pool_operator().finish(revision, deployment_lock_held=True)
     result = {**metadata, 'status': 'ready', 'previous_release': previous.name,
               'deployed_at_epoch': int(time.time())}
     if labels.get('io.unlimitedtalk.schema') in DIALER_SCHEMAS:

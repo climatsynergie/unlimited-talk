@@ -2,18 +2,6 @@ name: VM Hunter Worker CI
 on:
   push:
     branches: [main, "qa/**"]
-    paths:
-      - backend/app/telephony/vmhunter*.py
-      - deployment/vmhunter/**
-      - tests/test_vmhunter*.py
-      - tests/vmhunter*.py
-      - tests/verify_vmhunter*.py
-      - .github/workflows/vmhunter-worker.yml
-      - scripts/configure_vmhunter_campaigns.py
-      - scripts/vmhunter_worker_release.py
-      - scripts/install_vmhunter_index.py
-      - tests/host/test_campaign_release_request.py
-      - tests/host/test_vmhunter_worker_release.py
   workflow_dispatch:
 permissions:
   contents: read

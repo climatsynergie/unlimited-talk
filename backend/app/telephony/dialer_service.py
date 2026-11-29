@@ -56,6 +56,8 @@ def control(db,actor,browser_id,action,campaign_id=None,generation=None,hold_tok
         audit(db,actor['id'],'dialer.hold',campaign_id)
         return public(row)
     if action=='start':
+        from app.telephony.pool.config import pause as pause_pool
+        pause_pool(db,actor['id'])
         if campaign_id is None:raise HTTPException(400,'Choisissez une campagne.')
         campaigns.access(db,actor,campaign_id)
         config=policy.settings(db,campaign_id)

@@ -1,0 +1,26 @@
+{
+  "working_diff_sha256": "e34863c28e91546a8b82621a51044cdaec67f00e3b04eb40dcd270073ecfed1a",
+  "check": "pool-runtime-build-observer",
+  "command": [
+    "sudo",
+    "-n",
+    "docker",
+    "build",
+    "--build-arg",
+    "GIT_REVISION=e210383a5c8773076cafa275b13333203e5524de",
+    "-f",
+    "deployment/vmhunter/Dockerfile",
+    "-t",
+    "unlimited-talk-pool-observer:qa",
+    "."
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "e210383a5c8773076cafa275b13333203e5524de",
+  "started_at": "2026-11-29T18:33:59.206112+00:00",
+  "finished_at": "2026-11-29T18:34:26.038426+00:00",
+  "duration_seconds": 26.832,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/pool-runtime-build-observer.log",
+  "log_sha256": "b4611e4d7713d987737987e5ae5bbee187219d0b373ef42bb5ca4ec7fa9d9f56"
+}

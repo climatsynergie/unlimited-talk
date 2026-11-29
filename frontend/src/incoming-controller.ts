@@ -1,5 +1,8 @@
 // Provider terminal state, never a browser event or presence timeout, frees calls.
 export type IncomingOffer = {
+  direction?: "outbound_pool";
+  campaign_id?: string;
+  contact_id?: string;
   id: string;
   call_id: string;
   registration_id: string;
@@ -11,6 +14,12 @@ export type IncomingOffer = {
   owned_session?: boolean;
 };
 export type IncomingSession = {
+  pool?: {
+    mode: "ready" | "paused" | "stopped";
+    campaign_id: string;
+    campaign_name: string;
+    after_call_until: string | null;
+  } | null;
   enabled: boolean;
   queues: { id: string; name: string; phone: string }[];
   registration: {
@@ -31,6 +40,7 @@ export type IncomingMediaCall = {
   disconnect: () => void;
 };
 export type IncomingMediaDevice = {
+  setIncomingSound?: (enabled: boolean) => void;
   register: () => Promise<void>;
   updateToken: (token: string) => void;
   releaseInput: () => void;
@@ -55,6 +65,7 @@ export type IncomingTransport = {
     ready: boolean,
     signal: AbortSignal,
   ) => Promise<{
+    pool?: IncomingSession["pool"];
     available: boolean;
     media_ready: boolean;
     active: IncomingSession["active"];
@@ -70,6 +81,7 @@ export type IncomingTransport = {
   leave: (id: string) => Promise<unknown>;
 };
 export type IncomingState = {
+  pool?: IncomingSession["pool"];
   loaded: boolean;
   enabled: boolean;
   wanted: boolean;
@@ -171,7 +183,13 @@ export class IncomingController {
       // An older session snapshot cannot settle an offer or registration that
       // appeared while its request was in flight.
       if (!current()) return;
-      this.update({ loaded: true, enabled: data.enabled, queues: data.queues });
+      this.update({
+        loaded: true,
+        enabled: data.enabled,
+        queues: data.queues,
+        pool: data.pool,
+      });
+      this.device?.setIncomingSound?.(data.pool?.mode !== "ready");
       if (
         data.registration?.owned_session &&
         data.registration.browser_id === this.browserId
@@ -363,6 +381,8 @@ export class IncomingController {
     this.lastHeartbeat =
       revision === this.availabilityRevision ? performance.now() : 0;
     if (id !== this.state.registrationId) return;
+    this.update({ pool: result.pool });
+    this.device?.setIncomingSound?.(result.pool?.mode !== "ready");
     if (
       !result.available &&
       wanted &&
@@ -580,6 +600,7 @@ export class IncomingController {
       }
       if (
         offer.registration_id !== this.state.registrationId ||
+        offer.owned_session === false ||
         !["offered", "accepted"].includes(offer.state) ||
         offer.call_state !== "offered"
       ) {
@@ -612,6 +633,14 @@ export class IncomingController {
         )
           this.update({ phase: "connected" });
       });
+      // Only metadata from the authenticated offer endpoint can request
+      // auto-answer; untrusted SDK custom parameters alone cannot enable it.
+      if (
+        offer.direction === "outbound_pool" &&
+        this.state.wanted &&
+        this.state.registered
+      )
+        await this.accept();
     } catch (error) {
       call.reject();
       if (!this.closed && generation === this.generation) {

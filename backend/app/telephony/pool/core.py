@@ -68,7 +68,7 @@ class Policy:
         integer(self.after_call_seconds, 10, 120)
         integer(self.max_call_seconds, 60, 1800)
         # Answer-to-agent timing still needs real carrier/browser acceptance.
-        integer(self.screen_deadline_ms, 100, 1500)
+        integer(self.screen_deadline_ms, 100, 3500)
 
 
 @dataclass(frozen=True, repr=False)

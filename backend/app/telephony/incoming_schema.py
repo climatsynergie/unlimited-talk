@@ -11,7 +11,10 @@ def installed(db):
 
 def occupancy(db,account,actor):
     if not installed(db):return {'total':0,'actor_busy':False}
-    return query(db,'''SELECT count(*) FILTER(WHERE c.account_sid=:account) AS total,
+    incoming=query(db,'''SELECT count(*) FILTER(WHERE c.account_sid=:account) AS total,
         coalesce(bool_or(o.actor_id=:actor),false) AS actor_busy
         FROM staging.inbound_offers o JOIN staging.inbound_calls c ON c.id=o.call_id
         WHERE o.state<>'finished' ''',account=account,actor=actor).mappings().one()
+    from app.telephony.pool.config import occupancy as pooled
+    pool=pooled(db,account,actor)
+    return {'total':incoming['total']+pool['total'],'actor_busy':incoming['actor_busy'] or pool['actor_busy']}

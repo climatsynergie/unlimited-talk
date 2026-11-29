@@ -1,0 +1,25 @@
+ Network ut-pool-release-20261129_staging  Creating
+ Network ut-pool-release-20261129_staging  Created
+ Network ut-pool-release-20261129_ingress  Creating
+ Network ut-pool-release-20261129_ingress  Created
+ Volume ut-pool-release-20261129_staging_pgdata  Creating
+ Volume ut-pool-release-20261129_staging_pgdata  Created
+ Volume ut-pool-release-20261129_recording_scratch  Creating
+ Volume ut-pool-release-20261129_recording_scratch  Created
+ Volume ut-pool-release-20261129_broker_data  Creating
+ Volume ut-pool-release-20261129_broker_data  Created
+ Container ut-pool-release-20261129-broker-1  Creating
+ Container ut-pool-release-20261129-db-1  Creating
+ Container ut-pool-release-20261129-objectstore-1  Creating
+time="2026-11-29T18:37:52Z" level=warning msg="secret file unlimited-talk-staging_broker_password does not exist"
+time="2026-11-29T18:37:52Z" level=warning msg="secret file unlimited-talk-staging_postgres_password does not exist"
+time="2026-11-29T18:37:52Z" level=warning msg="secret file unlimited-talk-staging_migrator_password does not exist"
+time="2026-11-29T18:37:52Z" level=warning msg="secret file unlimited-talk-staging_runtime_password does not exist"
+ Container ut-pool-release-20261129-broker-1  Error response from daemon: invalid mount config for type "bind": bind source path does not exist: /home/codexdev/unlimited-talk-server-dialer/secrets/broker_password
+Error response from daemon: invalid mount config for type "bind": bind source path does not exist: /home/codexdev/unlimited-talk-server-dialer/secrets/broker_password
+Traceback (most recent call last):
+  File "/tmp/ut-pool-build-lab.py", line 13, in <module>
+    subprocess.run(['sudo','-n','docker','compose','-f',str(path),'up','-d','--no-build','--wait','--wait-timeout','180'],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['sudo', '-n', 'docker', 'compose', '-f', '/tmp/ut-pool-release-lab.json', 'up', '-d', '--no-build', '--wait', '--wait-timeout', '180']' returned non-zero exit status 1.

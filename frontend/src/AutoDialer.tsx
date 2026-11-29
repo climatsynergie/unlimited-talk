@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, message } from "./api";
-import { usePhone } from "./Phone";
+import { usePhone, useIncomingPhone } from "./Phone";
 import { CallingSettingsDialog } from "./CallingSettings";
 import { CallContactDialog } from "./Campaigns";
 import { Notice } from "./ui";
+import { PoolDialer } from "./PoolDialer";
 
 type Campaign = {
   id: string;
@@ -67,6 +68,7 @@ export function AutoDialerPanel({
   beforeStart: () => void;
 }) {
   const { controller, state, busy } = usePhone();
+  const { controller: receiver, state: reception } = useIncomingPhone();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -74,6 +76,9 @@ export function AutoDialerPanel({
   const [settings, setSettings] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, ContactSheet>>({});
   const [revision, setRevision] = useState(0);
+  const [poolAvailable, setPoolAvailable] = useState(false);
+  const [shared, setShared] = useState(false);
+  const initializedPool = useRef(false);
   const lifetime = useRef(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -88,11 +93,22 @@ export function AutoDialerPanel({
       )
         return;
       pending = true;
-      api<{ items: Campaign[] }>("/telephony/dialer/campaigns", {
+      api<{
+        items: Campaign[];
+        pool_available?: boolean;
+        pool_ready?: boolean;
+      }>("/telephony/dialer/campaigns", {
         signal: controller.signal,
       })
         .then((result) => {
-          if (!controller.signal.aborted) setCampaigns(result.items);
+          if (!controller.signal.aborted) {
+            setCampaigns(result.items);
+            setPoolAvailable(!!result.pool_available);
+            if (!initializedPool.current) {
+              initializedPool.current = true;
+              setShared(!!result.pool_ready);
+            }
+          }
         })
         .catch((e) => {
           if (!controller.signal.aborted) setError(message(e));
@@ -204,143 +220,182 @@ export function AutoDialerPanel({
       className="panel audio-panel automatic-panel"
       aria-labelledby="automatic-heading"
     >
-      <div className="automatic-title">
-        <div>
-          <span className="eyebrow">VOS APPELS SORTANTS</span>
-          <h2 id="automatic-heading">Composeur automatique</h2>
-        </div>
-        <span className={`dialer-status dialer-status-${mode}`}>
-          {labels[mode]}
-        </span>
-      </div>
-      <p className="automatic-description">
-        Les rappels dus de vos campagnes sont prioritaires. Les autres contacts
-        suivent la file de la campagne choisie.
-      </p>
-      {error ? <Notice error>{error}</Notice> : null}
-      {state.automaticError ? (
-        <Notice error>{state.automaticError}</Notice>
-      ) : null}
-      {needsSettings ? (
-        <Notice>
-          {admin
-            ? "Choisissez le numéro émetteur dans « Régler la téléphonie » pour démarrer cette campagne."
-            : "Un administrateur doit choisir le numéro émetteur de cette campagne. La liste se met à jour automatiquement après son enregistrement."}
-        </Notice>
-      ) : null}
-      <label className="automatic-campaign">
-        Campagne d’appel
-        <select
-          value={state.campaignId}
-          disabled={
-            state.automaticRunning ||
-            busy ||
-            preparing ||
-            state.automaticBusy ||
-            loading
-          }
-          onChange={(e) => controller.setCampaignId(e.target.value)}
-        >
-          <option value="">Choisir une campagne</option>
-          {campaigns.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-              {c.automatic_enabled ? "" : " · composeur à configurer"}
-            </option>
-          ))}
-        </select>
-      </label>
-      {loading ? (
-        <p>Chargement des campagnes…</p>
-      ) : !campaigns.length ? (
-        <p>Aucune campagne active ne vous est attribuée.</p>
-      ) : null}
-      <p role="status" className="sr-only">
-        {labels[mode]}
-      </p>
-      {state.automaticMessage ? <p>{state.automaticMessage}</p> : null}
-      <div className="audio-actions">
-        {preparing ? (
+      {poolAvailable ? (
+        <div className="actions" role="group" aria-label="Mode du composeur">
           <button
-            type="button"
-            className="button secondary"
+            className={`button ${shared ? "primary" : "secondary"}`}
+            disabled={busy || state.automaticRunning}
+            aria-pressed={shared}
+            onClick={() => setShared(true)}
+          >
+            Partagé · appels en arrière-plan
+          </button>
+          <button
+            className={`button ${shared ? "secondary" : "primary"}`}
+            disabled={busy || state.automaticRunning}
+            aria-pressed={!shared}
             onClick={() => {
-              lifetime.current += 1;
-              setPreparing(false);
+              void (async () => {
+                try {
+                  if (reception.pool?.mode === "ready")
+                    await api("/telephony/pool/control", {
+                      method: "POST",
+                      body: { action: "pause" },
+                    });
+                  await receiver.prepare();
+                  setShared(false);
+                } catch (e) {
+                  setError(message(e));
+                }
+              })();
             }}
           >
-            Annuler la vérification du microphone
+            Individuel
           </button>
+        </div>
+      ) : null}
+      {poolAvailable && shared ? (
+        <PoolDialer beforeStart={beforeStart} />
+      ) : null}
+      <div hidden={shared && poolAvailable}>
+        <div className="automatic-title">
+          <div>
+            <span className="eyebrow">VOS APPELS SORTANTS</span>
+            <h2 id="automatic-heading">Composeur automatique</h2>
+          </div>
+          <span className={`dialer-status dialer-status-${mode}`}>
+            {labels[mode]}
+          </span>
+        </div>
+        <p className="automatic-description">
+          Les rappels dus de vos campagnes sont prioritaires. Les autres
+          contacts suivent la file de la campagne choisie.
+        </p>
+        {error ? <Notice error>{error}</Notice> : null}
+        {state.automaticError ? (
+          <Notice error>{state.automaticError}</Notice>
         ) : null}
-        <button
-          type="button"
-          className="button success dialer-start"
-          disabled={
-            !state.enabled ||
-            !state.loaded ||
-            !state.automaticLoaded ||
-            state.automaticBusy ||
-            preparing ||
-            busy ||
-            !state.campaignId ||
-            needsSettings ||
-            state.automaticRunning
-          }
-          onClick={() => void start()}
-        >
-          {preparing
-            ? "Vérification du microphone…"
-            : resumeHere
-              ? "Reprendre les appels ici"
-              : mode === "paused" || mode === "booking"
-                ? "Reprendre les appels"
-                : "Démarrer les appels"}
-        </button>
-        <button
-          type="button"
-          className="button secondary"
-          disabled={
-            (!state.automaticRunning && mode !== "booking") ||
-            state.automaticBusy
-          }
-          onClick={() => void controller.pauseAutomatic()}
-        >
-          Mettre en pause
-        </button>
-        <button
-          type="button"
-          className="button secondary"
-          disabled={mode === "stopped" || state.automaticBusy}
-          onClick={() => void controller.pauseAutomatic(true)}
-        >
-          Arrêter l’enchaînement
-        </button>
-        <button
-          type="button"
-          className="button secondary"
-          disabled={preparing || state.automaticBusy}
-          onClick={() => {
-            setRevision((n) => n + 1);
-            void controller.refreshAutomatic();
-          }}
-        >
-          Actualiser le composeur
-        </button>
-        {admin ? (
+        {needsSettings ? (
+          <Notice>
+            {admin
+              ? "Choisissez le numéro émetteur dans « Régler la téléphonie » pour démarrer cette campagne."
+              : "Un administrateur doit choisir le numéro émetteur de cette campagne. La liste se met à jour automatiquement après son enregistrement."}
+          </Notice>
+        ) : null}
+        <label className="automatic-campaign">
+          Campagne d’appel
+          <select
+            value={state.campaignId}
+            disabled={
+              state.automaticRunning ||
+              busy ||
+              preparing ||
+              state.automaticBusy ||
+              loading
+            }
+            onChange={(e) => controller.setCampaignId(e.target.value)}
+          >
+            <option value="">Choisir une campagne</option>
+            {campaigns.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+                {c.automatic_enabled ? "" : " · composeur à configurer"}
+              </option>
+            ))}
+          </select>
+        </label>
+        {loading ? (
+          <p>Chargement des campagnes…</p>
+        ) : !campaigns.length ? (
+          <p>Aucune campagne active ne vous est attribuée.</p>
+        ) : null}
+        <p role="status" className="sr-only">
+          {labels[mode]}
+        </p>
+        {state.automaticMessage ? <p>{state.automaticMessage}</p> : null}
+        <div className="audio-actions">
+          {preparing ? (
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => {
+                lifetime.current += 1;
+                setPreparing(false);
+              }}
+            >
+              Annuler la vérification du microphone
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="button success dialer-start"
+            disabled={
+              !state.enabled ||
+              !state.loaded ||
+              !state.automaticLoaded ||
+              state.automaticBusy ||
+              preparing ||
+              busy ||
+              !state.campaignId ||
+              needsSettings ||
+              state.automaticRunning
+            }
+            onClick={() => void start()}
+          >
+            {preparing
+              ? "Vérification du microphone…"
+              : resumeHere
+                ? "Reprendre les appels ici"
+                : mode === "paused" || mode === "booking"
+                  ? "Reprendre les appels"
+                  : "Démarrer les appels"}
+          </button>
           <button
             type="button"
             className="button secondary"
-            disabled={!state.campaignId || state.automaticRunning}
-            onClick={() => setSettings(true)}
+            disabled={
+              (!state.automaticRunning && mode !== "booking") ||
+              state.automaticBusy
+            }
+            onClick={() => void controller.pauseAutomatic()}
           >
-            Régler la téléphonie
+            Mettre en pause
           </button>
-        ) : null}
+          <button
+            type="button"
+            className="button secondary"
+            disabled={mode === "stopped" || state.automaticBusy}
+            onClick={() => void controller.pauseAutomatic(true)}
+          >
+            Arrêter l’enchaînement
+          </button>
+          <button
+            type="button"
+            className="button secondary"
+            disabled={preparing || state.automaticBusy}
+            onClick={() => {
+              setRevision((n) => n + 1);
+              void controller.refreshAutomatic();
+            }}
+          >
+            Actualiser le composeur
+          </button>
+          {admin ? (
+            <button
+              type="button"
+              className="button secondary"
+              disabled={!state.campaignId || state.automaticRunning}
+              onClick={() => setSettings(true)}
+            >
+              Régler la téléphonie
+            </button>
+          ) : null}
+        </div>
+        <p className="audio-hint">
+          Pause et arrêt empêchent le prochain appel. Utilisez « Raccrocher »
+          pour terminer la conversation actuelle.
+        </p>
       </div>
-      <p className="audio-hint">
-        Pause et arrêt empêchent le prochain appel. Utilisez « Raccrocher » pour
-        terminer la conversation actuelle.
-      </p>
       {active ? (
         <div className="confirmation-panel">
           <h3>{state.intent ? "Contact de l’appel" : "Dernier appel"}</h3>
