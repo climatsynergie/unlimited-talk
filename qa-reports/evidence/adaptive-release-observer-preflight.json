@@ -1,0 +1,28 @@
+{
+  "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "check": "adaptive-release-observer-preflight",
+  "command": [
+    "ssh",
+    "-i",
+    "/home/codexdev/.ssh/unlimited-talk-staging",
+    "-o",
+    "IdentitiesOnly=yes",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "root@143.198.41.24",
+    "/usr/local/sbin/unlimited-talk-server-dialer",
+    "preflight",
+    "a0a13646ddcd723db51116b48b61dbddce703acd"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "a0a13646ddcd723db51116b48b61dbddce703acd",
+  "started_at": "2026-11-29T22:23:00.581405+00:00",
+  "finished_at": "2026-11-29T22:23:09.136207+00:00",
+  "duration_seconds": 8.555,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/adaptive-release-observer-preflight.log",
+  "log_sha256": "1169771d0e3187d1b14866eaafeda9f0786fc6bd2d8473d28b5a04ec0900f61a"
+}
