@@ -6,6 +6,7 @@ Never connects to the managed DB, starts a web route, or touches other projects.
 """
 import json
 import os
+import base64
 from pathlib import Path
 import secrets
 import subprocess
@@ -17,14 +18,16 @@ IMAGE = os.environ.get('SERVER_POOL_TEST_IMAGE', 'unlimited-talk-staging-api:fou
 with tempfile.TemporaryDirectory(prefix='ut-pool-proof-') as folder:
     home = Path(folder)
     secret_defs = {}
-    for name in ('postgres_password', 'migrator_password', 'runtime_password'):
+    for name in ('postgres_password', 'migrator_password', 'runtime_password', 'identity_key'):
         path = home / name
-        path.write_text(secrets.token_urlsafe(48))
+        path.write_text(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode()
+                        if name == 'identity_key' else secrets.token_urlsafe(48))
         path.chmod(0o444)
         secret_defs[name] = {'file': str(path)}
     env = dict(APP_ENV='staging', COMMUNICATIONS_MODE='disabled', DB_HOST='db',
                DB_NAME='unlimited_talk_staging', DB_USER='ut_staging_migrator',
-               DB_PASSWORD_FILE='/run/secrets/migrator_password', PYTHONPATH='/app')
+               DB_PASSWORD_FILE='/run/secrets/migrator_password', PYTHONPATH='/app',
+               IDENTITY_KEY_FILE='/run/secrets/identity_key', APP_ORIGIN='http://127.0.0.1:8110')
     volumes = [str(ROOT/'backend/app')+':/app/app:ro',
                str(ROOT/'backend/migrations')+':/app/migrations:ro',
                str(ROOT/'backend/alembic.ini')+':/app/alembic.ini:ro',

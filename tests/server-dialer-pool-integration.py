@@ -5,7 +5,10 @@ from datetime import datetime, timezone, timedelta
 import json
 import os
 import subprocess
+import tempfile
 import time
+import urllib.request
+import urllib.error
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -198,6 +201,32 @@ with engine.connect() as db:
     assert tuple(query(db,'SELECT count(*),sum(revision) FROM staging.pool_attempts').one()) == before_rollback
     assert query(db,'SELECT version_num FROM staging.pool_alembic_version').scalar_one() == 'p0001_pool_ledger'
     assert query(db,'SELECT version_num FROM staging.alembic_version').scalar_one() == '0012_incoming_runtime'
+
+# Real HTTP API compatibility against the expanded disposable schema. This is
+# the existing application, not a simulated pool UI or a live telephony test.
+api_env=os.environ|{'DB_USER':'ut_staging_runtime','DB_PASSWORD_FILE':'/run/secrets/runtime_password'}
+with tempfile.TemporaryFile(mode='w+t') as api_log:
+    process=subprocess.Popen(['uvicorn','app.main:app','--host','127.0.0.1','--port','8110',
+                              '--no-access-log','--no-proxy-headers'],env=api_env,
+                             stdout=api_log,stderr=subprocess.STDOUT)
+    try:
+        for _ in range(100):
+            if process.poll() is not None:raise AssertionError('Isolated API exited before readiness')
+            try:
+                with urllib.request.urlopen('http://127.0.0.1:8110/health/ready',timeout=1) as response:
+                    health=json.load(response)
+                break
+            except (urllib.error.URLError,TimeoutError):time.sleep(.05)
+        else:raise AssertionError('Isolated API readiness timed out')
+        assert health['status']=='ready' and health['migration']=='0012_incoming_runtime'
+        assert not health['calling_enabled']
+        for path,expected in [('/api/telephony/test/session',401),('/api/telephony/pool/session',404)]:
+            try:urllib.request.urlopen('http://127.0.0.1:8110'+path,timeout=3)
+            except urllib.error.HTTPError as error:assert error.code==expected
+            else:raise AssertionError('Unexpected unauthenticated or pool route exposure')
+    finally:
+        process.terminate()
+        process.wait(timeout=10)
 print(json.dumps(dict(status='PASS',database='disposable PostgreSQL 18',external_calls=0,
     concurrent_reducers=20,winning_originate=1,stale_reducers_rejected=19,
     transaction_rollback_preserves_outbox=True,duplicate_destination_denied=True,
@@ -206,5 +235,7 @@ print(json.dumps(dict(status='PASS',database='disposable PostgreSQL 18',external
     hangup_priority_over_origination=True,
     duplicate_agent_denied=True,runtime_ddl_and_journal_writes_denied=True,
     assigned_actor_cannot_be_rebound=True,
+    real_http_legacy_api_ready_with_pool_schema=True,unauthenticated_voice_denied=True,
+    new_pool_routes_not_exposed=True,
     destructive_downgrade_refused=True,legacy_marker='0012_incoming_runtime')))
 engine.dispose()
