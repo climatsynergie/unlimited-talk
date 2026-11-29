@@ -57,6 +57,11 @@ slot while keeping their audit history. Reporting recognises shared readiness.
 - Full-lab startup first lacked synthetic secrets. Missing-only bootstrap was
   executed for this worktree, without replacing any initialized secret.
 
+- Deployment template parser counted nested `depends_on.api` keys as duplicate
+  API services. The host dry run caught it before restarting the application.
+  Anchored top-level service counting fixes it: [reproduced failure](evidence/pool-runtime-template-nested-before.json),
+  [all 45 host tests pass](evidence/pool-runtime-template-nested-after.json).
+
 ## Release controls
 
 Only immutable attested exact-main images with successful Foundation and observer

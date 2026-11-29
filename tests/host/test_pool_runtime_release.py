@@ -9,7 +9,7 @@ m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 class PoolReleaseTests(unittest.TestCase):
  def setUp(self):self.agent=str(uuid4())
  def test_yaml_patch_is_scoped_idempotent_and_keeps_placeholders(self):
-  source='services:\n  api:\n    image: ${STAGING_IMAGE}\n    environment:\n      COMMUNICATIONS_MODE: webhooks_only\n      VMHUNTER_PILOT_FILE: /run/secrets/vmhunter_pilot\n    secrets: [existing]\n  worker:\n    environment:\n      COMMUNICATIONS_MODE: disabled\n'
+  source='services:\n  api:\n    image: ${STAGING_IMAGE}\n    environment:\n      COMMUNICATIONS_MODE: webhooks_only\n      VMHUNTER_PILOT_FILE: /run/secrets/vmhunter_pilot\n    secrets: [existing]\n  worker:\n    environment:\n      COMMUNICATIONS_MODE: disabled\n    depends_on:\n      api:\n        condition: service_healthy\n'
   result=m.patch_api(source,'1',self.agent)
   self.assertEqual(result.count('SERVER_DIALER_ENABLED:'),1)
   self.assertIn('image: ${STAGING_IMAGE}',result)

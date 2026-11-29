@@ -61,7 +61,7 @@ def patch_api(source,enabled,identifiers):
         data=json.loads(source);data['services']['api']['environment'].update(values)
         return json.dumps(data,indent=2)+'\n'
     match=re.search(r'(?m)^  api:\n(?P<body>.*?)(?=^  [a-zA-Z][\w-]*:|\Z)',source,re.S)
-    if not match or source.count('  api:\n')!=1:raise ValueError('Unrecognised API template')
+    if not match or len(re.findall(r'(?m)^  api:\s*$',source))!=1:raise ValueError('Unrecognised API template')
     block=match.group(0)
     if block.count('    environment:\n')!=1:raise ValueError('Ambiguous API environment')
     block=re.sub(r'(?m)^      SERVER_DIALER_(?:ENABLED|AGENT_IDS):[^\n]*\n','',block)

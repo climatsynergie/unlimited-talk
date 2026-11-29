@@ -1,0 +1,21 @@
+test_already_held_lock_never_takes_a_second_flock (test_pool_runtime_release.PoolReleaseTests.test_already_held_lock_never_takes_a_second_flock) ... ok
+test_json_patch_keeps_every_existing_service_setting (test_pool_runtime_release.PoolReleaseTests.test_json_patch_keeps_every_existing_service_setting) ... ok
+test_worker_has_one_private_address_minimal_secrets_no_public_ports (test_pool_runtime_release.PoolReleaseTests.test_worker_has_one_private_address_minimal_secrets_no_public_ports) ... ok
+test_yaml_patch_is_scoped_idempotent_and_keeps_placeholders (test_pool_runtime_release.PoolReleaseTests.test_yaml_patch_is_scoped_idempotent_and_keeps_placeholders) ... ERROR
+
+======================================================================
+ERROR: test_yaml_patch_is_scoped_idempotent_and_keeps_placeholders (test_pool_runtime_release.PoolReleaseTests.test_yaml_patch_is_scoped_idempotent_and_keeps_placeholders)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/host/test_pool_runtime_release.py", line 13, in test_yaml_patch_is_scoped_idempotent_and_keeps_placeholders
+    result=m.patch_api(source,'1',self.agent)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/codexdev/unlimited-talk-server-dialer/scripts/pool_runtime_release.py", line 64, in patch_api
+    if not match or source.count('  api:\n')!=1:raise ValueError('Unrecognised API template')
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Unrecognised API template
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+FAILED (errors=1)
