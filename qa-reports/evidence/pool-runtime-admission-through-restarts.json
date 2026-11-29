@@ -1,0 +1,24 @@
+{
+  "working_diff_sha256": "df2ca539b0b3a52716ad2534d4a9e1fe7031d34bc1b7a7c453f015bc79098268",
+  "check": "pool-runtime-admission-through-restarts",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests/host",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "ae9828fbf9f0313f476d43a977a68a2d0c7a675b",
+  "started_at": "2026-11-29T18:52:29.863888+00:00",
+  "finished_at": "2026-11-29T18:52:30.543660+00:00",
+  "duration_seconds": 0.68,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/pool-runtime-admission-through-restarts.log",
+  "log_sha256": "32a13a1d075a3b00aad37d2adf2bb089fa318feb1b3cf0557d77fa5bfdf1fb40"
+}

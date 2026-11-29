@@ -62,6 +62,12 @@ slot while keeping their audit history. Reporting recognises shared readiness.
   Anchored top-level service counting fixes it: [reproduced failure](evidence/pool-runtime-template-nested-before.json),
   [all 45 host tests pass](evidence/pool-runtime-template-nested-after.json).
 
+- A final activation restart could otherwise occur after normal call admission
+  was reopened. The shared release now reuses the deployer’s double idle check,
+  closes admission throughout media/scheduler/API restarts and rollback, and
+  restores calling last. [46 host tests, including successful activation and
+  failed-start rollback ordering, pass](evidence/pool-runtime-admission-through-restarts.json).
+
 ## Release controls
 
 Only immutable attested exact-main images with successful Foundation and observer

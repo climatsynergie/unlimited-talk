@@ -174,36 +174,44 @@ def activate(revision,*,deployment_lock_held=False):
         definition=compose_worker(config,manifest['image'],identifiers)
         capacity=budget(release)
         refresh_egress()
-        try:
-            vm_service['environment'].update(SERVER_DIALER_ENABLED='1',SERVER_DIALER_AGENT_IDS=identifiers)
-            atomic(vm_path,(json.dumps(vm_config,indent=2)+'\n').encode())
-            run([*vm.command(release),'up','-d','--pull','never','--force-recreate','--wait','--wait-timeout','60'],timeout=90)
-            atomic(STATE/'compose.json',(json.dumps(definition,indent=2)+'\n').encode())
-            run([*worker_command(release),'up','-d','--no-build','--pull','never','--wait','--wait-timeout','60'],timeout=90)
-            # TLS handshake only: validate the scoped route/certificate without
-            # authenticating, changing provider state or initiating a call.
-            probe="import socket,ssl\nwith socket.create_connection(('api.twilio.com',443),timeout=5) as s:\n with ssl.create_default_context().wrap_socket(s,server_hostname='api.twilio.com') as tls:assert tls.getpeercert()\nprint('verified_twilio_tls')"
-            if run([*worker_command(release),'exec','-T','pool','python','-'],data=probe,timeout=12)!='verified_twilio_tls':
-                raise RuntimeError('Twilio network boundary not verified')
-            for path,content in originals.items():atomic(path,patch_api(content.decode(),'1',identifiers).encode())
-            override=ROOT/'voice-manual.yaml';protected(override)
-            run([*managed(release),'-f',str(override),'up','-d','--no-deps','--no-build','--pull','never','--wait','--wait-timeout','120','api'],timeout=150)
-            for _ in range(30):
-                with urllib.request.urlopen('http://127.0.0.1:8110/health/ready',timeout=5) as response:health=json.load(response)
-                if health.get('revision')==revision and health.get('calling_enabled') is True and health.get('shared_dialer_ready') is True:break
-                time.sleep(1)
-            else:raise RuntimeError('Shared runtime readiness not confirmed')
-        except Exception:
-            # Never stop callbacks/workers if a person started a call during the
-            # last verification window. Preserve the working revision for review.
-            try:deployer.require_idle_calls(release)
-            except Exception:raise RuntimeError('Activation unconfirmed; active calls and runtime preserved for operator review') from None
-            for path,content in originals.items():atomic(path,content)
-            atomic(vm_path,vm_before)
-            if (STATE/'compose.json').exists():run([*worker_command(release),'stop','pool'])
-            run([*vm.command(release),'up','-d','--pull','never','--force-recreate','--wait'])
-            run([*managed(release),'-f',str(ROOT/'voice-manual.yaml'),'up','-d','--no-deps','--wait','api'])
-            raise
+        # Reuse the API deployer's double idle check and admission closure.
+        # No manual/incoming/shared call can start while the final API restart
+        # is prepared. Success and rollback both restore the previous mode.
+        with deployer.preserve_calling({'io.unlimitedtalk.schema':'0012_incoming_runtime'},release,release):
+            try:
+                vm_service['environment'].update(SERVER_DIALER_ENABLED='1',SERVER_DIALER_AGENT_IDS=identifiers)
+                atomic(vm_path,(json.dumps(vm_config,indent=2)+'\n').encode())
+                run([*vm.command(release),'up','-d','--pull','never','--force-recreate','--wait','--wait-timeout','60'],timeout=90)
+                atomic(STATE/'compose.json',(json.dumps(definition,indent=2)+'\n').encode())
+                run([*worker_command(release),'up','-d','--no-build','--pull','never','--wait','--wait-timeout','60'],timeout=90)
+                # TLS handshake only: validate the scoped route/certificate without
+                # authenticating, changing provider state or initiating a call.
+                probe="import socket,ssl\nwith socket.create_connection(('api.twilio.com',443),timeout=5) as s:\n with ssl.create_default_context().wrap_socket(s,server_hostname='api.twilio.com') as tls:assert tls.getpeercert()\nprint('verified_twilio_tls')"
+                if run([*worker_command(release),'exec','-T','pool','python','-'],data=probe,timeout=12)!='verified_twilio_tls':
+                    raise RuntimeError('Twilio network boundary not verified')
+                for path,content in originals.items():atomic(path,patch_api(content.decode(),'1',identifiers).encode())
+                # Keep admission closed until every component is verified.
+                # preserve_calling restores manual mode as the final operation.
+                run([*managed(release),'up','-d','--no-deps','--no-build','--pull','never','--wait','--wait-timeout','120','api'],timeout=150)
+                for _ in range(30):
+                    with urllib.request.urlopen('http://127.0.0.1:8110/health/ready',timeout=5) as response:health=json.load(response)
+                    if health.get('revision')==revision and health.get('calling_enabled') is False and health.get('shared_dialer_ready') is True:break
+                    time.sleep(1)
+                else:raise RuntimeError('Shared runtime readiness not confirmed')
+            except Exception:
+                # Never stop callbacks/workers if a person started a call during the
+                # last verification window. Preserve the working revision for review.
+                try:deployer.require_idle_calls(release)
+                except Exception:raise RuntimeError('Activation unconfirmed; active calls and runtime preserved for operator review') from None
+                for path,content in originals.items():atomic(path,content)
+                atomic(vm_path,vm_before)
+                if (STATE/'compose.json').exists():run([*worker_command(release),'stop','pool'])
+                run([*vm.command(release),'up','-d','--pull','never','--force-recreate','--wait'])
+                run([*managed(release),'up','-d','--no-deps','--wait','api'])
+                raise
+        with urllib.request.urlopen('http://127.0.0.1:8110/health/ready',timeout=5) as response:health=json.load(response)
+        if health.get('revision')!=revision or health.get('calling_enabled') is not True or health.get('shared_dialer_ready') is not True:
+            raise RuntimeError('Runtime installed; restored calling status requires operator review')
         result=dict(revision=revision,status='ready_for_agent_test',pilot_agents=identifiers.split(','),
             automatic_real_calls_created=0,**capacity)
         atomic(STATE/'last-release.json',(json.dumps(result,indent=2)+'\n').encode())

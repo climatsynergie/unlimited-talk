@@ -39,3 +39,44 @@ class PoolReleaseTests(unittest.TestCase):
  def test_already_held_lock_never_takes_a_second_flock(self):
   with patch.object(m,'open',create=True,side_effect=AssertionError('unexpected lock')):
    with m.locked(True):pass
+ def test_activation_and_rollback_keep_admission_closed_until_all_restarts_end(self):
+  from contextlib import contextmanager,ExitStack
+  import tempfile,io
+  from types import SimpleNamespace
+  for fail in (False,True):
+   with self.subTest(rollback=fail),tempfile.TemporaryDirectory() as folder,ExitStack() as stack:
+    root=Path(folder);release=root/'release';release.mkdir();(release/'.env').write_text('synthetic')
+    state=root/'state';state.mkdir();vmfolder=root/'vmhunter-runtime';vmfolder.mkdir()
+    (vmfolder/'compose.json').write_text(json.dumps({'services':{'vmhunter':{'image':'vm-image','environment':{}}}}))
+    (root/'deployment-template').mkdir()
+    api={'environment':{'DB_USER':'ut_staging_runtime'},'user':'10001:10001','read_only':True,'tmpfs':['/tmp'],'cap_drop':['ALL'],'security_opt':['no-new-privileges:true'],'logging':{'driver':'local'}}
+    config={'services':{'api':api},'networks':{'staging':{'name':'private'}},'secrets':{k:{'file':'/protected/'+k} for k in ('postgres_ca','runtime_password','voice_profile','vmhunter_pilot')}}
+    original=json.dumps(config)
+    for path in (release/'compose.managed.yaml',root/'deployment-template/compose.managed.yaml'):path.write_text(original)
+    enabled=[True];events=[];revision='a'*40
+    @contextmanager
+    def preserve(*args,**kwargs):
+     self.assertTrue(enabled[0]);enabled[0]=False;events.append('admission-closed')
+     try:yield
+     finally:enabled[0]=True;events.append('admission-restored')
+    deployer=SimpleNamespace(require_idle_calls=lambda _:None,preserve_calling=preserve)
+    vm=SimpleNamespace(command=lambda _:['docker','compose','vm-observer'])
+    def command(args,**kwargs):
+     if args[:3]==['docker','image','inspect']:
+      return json.dumps([{'Config':{'Labels':{'org.opencontainers.image.revision':revision,'io.unlimitedtalk.pool-observer':'1'}}}])
+     if args[:3]==['docker','network','inspect']:return json.dumps([{'Containers':{}}])
+     if 'config' in args:return json.dumps(config)
+     if 'up' in args or 'stop' in args:
+      self.assertFalse(enabled[0],'A container was restarted while calls could begin')
+      events.append('restart')
+      if fail and 'up' in args and 'pool' not in args and any(str(x).endswith('state/compose.json') for x in args):raise RuntimeError('synthetic worker startup failure')
+     if 'exec' in args:return 'verified_twilio_tls'
+     return ''
+    def health(*args,**kwargs):return io.StringIO(json.dumps(dict(revision=revision,calling_enabled=enabled[0],shared_dialer_ready=True)))
+    for key,value in [('ROOT',root),('STATE',state),('current',lambda _: (release,{'image':'api-image'})),('agents',lambda:self.agent),('protected',lambda _:None),('module',lambda path,name:deployer if name=='pool_api_release' else vm),('budget',lambda _:{}),('refresh_egress',lambda:None),('run',command)]:stack.enter_context(patch.object(m,key,value))
+    stack.enter_context(patch.object(m.urllib.request,'urlopen',side_effect=health))
+    if fail:
+     with self.assertRaises(RuntimeError):m.activate(revision,deployment_lock_held=True)
+     self.assertEqual((release/'compose.managed.yaml').read_text(),original)
+    else:m.activate(revision,deployment_lock_held=True)
+    self.assertTrue(enabled[0]);self.assertEqual(events[0],'admission-closed');self.assertEqual(events[-1],'admission-restored')
