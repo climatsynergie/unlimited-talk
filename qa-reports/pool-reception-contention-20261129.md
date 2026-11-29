@@ -62,5 +62,44 @@ and the actual disabled-button failure was then reproduced with the correct
 accessible combobox locator, without weakening the expected campaign or button
 assertions.
 
-Repair is not considered live until the protected release and post-deployment
-verification are recorded. A real human/audio pilot test remains required.
+## Protected deployment and live verification
+
+Deployed revision: `e666b02ada0ed5bc9e1be24b50dcd77aa6b15088`.
+
+- PASS: [Foundation CI](https://github.com/climatsynergie/unlimited-talk/actions/runs/46307455367),
+  including browser/API/PostgreSQL incoming and shared journeys, populated-schema
+  compatibility/rollback, database outage/recovery and exact-image publication.
+- PASS: [VM Hunter Worker CI](https://github.com/climatsynergie/unlimited-talk/actions/runs/46307455372).
+- PASS: [protected deployment](https://github.com/climatsynergie/unlimited-talk/actions/runs/46309804241).
+  No source mount or manual image replacement was used.
+
+Executed post-release commands (each exit 0):
+
+```sh
+python3 qa-reports/tools/verify_pool_release_ci.py e666b02ada0ed5bc9e1be24b50dcd77aa6b15088
+python3 qa-reports/tools/verify_pool_deployment.py e666b02ada0ed5bc9e1be24b50dcd77aa6b15088
+python3 qa-reports/tools/verify_pool_queue_latency.py e666b02ada0ed5bc9e1be24b50dcd77aa6b15088
+```
+
+Exact recorded commands, timestamps, exit codes and logs:
+[CI](evidence/pool-live-correction-exact-ci.json),
+[live deployment](evidence/pool-live-correction-live.json),
+[read-only queue latency](evidence/pool-live-correction-queue-latency.json).
+
+API, observer and shared worker all match the deployed revision and are healthy.
+Calling is enabled; the pilot remains stopped until the user starts it. The
+two existing attempt records remain intact. Both schemas and role privileges
+are preserved; runtime connections were 7 against the unchanged limit of 14.
+Unauthenticated reception/shared-session requests return 401 and login returns
+200. The stopped monitoring/email services remain stopped.
+
+On the deployed code, transaction-local JIT is off and the real campaign's next
+candidate lookup completed in **35.6 ms** (eligibility 500.1 ms). This is a
+single read-only diagnostic observation, not a concurrent production benchmark.
+No test or verification command initiated a real call.
+
+**NOT TESTED after deployment:** a fresh real human/audio pilot and multiple
+real agents. The feature remains limited to the existing one-agent pilot;
+automated carrier/SDK tests do not establish real audio quality. The user must
+refresh the page, select CHIN LIST 514_REGION in shared mode and start the pilot
+to perform that acceptance test.
