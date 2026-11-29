@@ -1,0 +1,20 @@
+test_activation_and_rollback_keep_admission_closed_until_all_restarts_end (test_pool_runtime_release.PoolReleaseTests.test_activation_and_rollback_keep_admission_closed_until_all_restarts_end) ... {"revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "status": "ready_for_agent_test", "pilot_agents": ["34e5471d-19c9-49b8-9cd5-e6c588f8c085"], "automatic_real_calls_created": 0}
+ok
+test_already_held_lock_never_takes_a_second_flock (test_pool_runtime_release.PoolReleaseTests.test_already_held_lock_never_takes_a_second_flock) ... ok
+test_egress_retains_the_canonical_iptables_tcp_match (test_pool_runtime_release.PoolReleaseTests.test_egress_retains_the_canonical_iptables_tcp_match) ... FAIL
+test_json_patch_keeps_every_existing_service_setting (test_pool_runtime_release.PoolReleaseTests.test_json_patch_keeps_every_existing_service_setting) ... ok
+test_worker_has_one_private_address_minimal_secrets_no_public_ports (test_pool_runtime_release.PoolReleaseTests.test_worker_has_one_private_address_minimal_secrets_no_public_ports) ... ok
+test_yaml_patch_is_scoped_idempotent_and_keeps_placeholders (test_pool_runtime_release.PoolReleaseTests.test_yaml_patch_is_scoped_idempotent_and_keeps_placeholders) ... ok
+
+======================================================================
+FAIL: test_egress_retains_the_canonical_iptables_tcp_match (test_pool_runtime_release.PoolReleaseTests.test_egress_retains_the_canonical_iptables_tcp_match)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/host/test_pool_runtime_release.py", line 105, in test_egress_retains_the_canonical_iptables_tcp_match
+    self.assertTrue(any(r[-2:]==['-j','ACCEPT'] for r in rules),'Twilio ACCEPT was deleted by canonical -m tcp rendering')
+AssertionError: False is not true : Twilio ACCEPT was deleted by canonical -m tcp rendering
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.050s
+
+FAILED (failures=1)

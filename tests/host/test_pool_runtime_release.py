@@ -80,3 +80,26 @@ class PoolReleaseTests(unittest.TestCase):
      self.assertEqual((release/'compose.managed.yaml').read_text(),original)
     else:m.activate(revision,deployment_lock_held=True)
     self.assertTrue(enabled[0]);self.assertEqual(events[0],'admission-closed');self.assertEqual(events[-1],'admission-restored')
+ def test_egress_retains_the_canonical_iptables_tcp_match(self):
+  from types import SimpleNamespace
+  import subprocess
+  rules=[['-j','RETURN']]
+  def call(args,**kwargs):
+   self.assertEqual(args[0],'iptables')
+   op=args[1]
+   if op=='-S':return '\n'.join(['-N '+m.CHAIN,*['-A '+m.CHAIN+' '+' '.join(r) for r in rules]])
+   if op=='-I' and args[2]==m.CHAIN:
+    rule=args[4:]
+    # Real iptables -S emits the implicit tcp match explicitly.
+    if '-p' in rule and '-m' not in rule:
+     index=rule.index('-p')+2;rule=rule[:index]+['-m','tcp']+rule[index:]
+    rules.insert(0,rule)
+   if op=='-D' and args[2]==m.CHAIN:rules.remove(args[3:])
+   return ''
+  def exists(args,**kwargs):
+   if args[1]=='-S':return SimpleNamespace(returncode=0)
+   if args[2]=='UT-STAGING-EGRESS':return SimpleNamespace(returncode=0)
+   return SimpleNamespace(returncode=0 if args[3:] in rules else 1)
+  with patch.object(m.socket,'getaddrinfo',return_value=[(2,1,6,'',('13.226.138.8',443))]),patch.object(m,'run',side_effect=call),patch.object(m.subprocess,'run',side_effect=exists):
+   m.refresh_egress()
+  self.assertTrue(any(r[-2:]==['-j','ACCEPT'] for r in rules),'Twilio ACCEPT was deleted by canonical -m tcp rendering')

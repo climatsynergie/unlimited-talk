@@ -1,0 +1,24 @@
+{
+  "working_diff_sha256": "8fdc9b386efcbbcbb0c91b954443d3539585508e2c951aefe17b4f4772ab0c52",
+  "check": "pool-runtime-egress-normalization-after",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests/host",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "1b4af137ee2abb87b105876e70e95c07fad1ca83",
+  "started_at": "2026-11-29T19:28:43.185245+00:00",
+  "finished_at": "2026-11-29T19:28:43.810623+00:00",
+  "duration_seconds": 0.625,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/pool-runtime-egress-normalization-after.log",
+  "log_sha256": "eb00dbde9ca9ed9f7194439db9dcd2b7bbc44c01a3406892b6412465c58768cb"
+}

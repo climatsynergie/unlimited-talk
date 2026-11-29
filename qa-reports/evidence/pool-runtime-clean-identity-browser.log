@@ -1,0 +1,32 @@
+ Container ut-pool-clean-20261129-api-1  Recreate
+ Container ut-pool-clean-20261129-api-1  Recreated
+ Container ut-pool-clean-20261129-api-1  Starting
+ Container ut-pool-clean-20261129-api-1  Started
+ Container ut-pool-clean-20261129-api-1  Waiting
+ Container ut-pool-clean-20261129-api-1  Healthy
+
+> unlimited-talk-web@0.1.0 test:browser
+> playwright test identity.spec.ts
+
+
+Running 8 tests using 1 worker
+
+(node:1901584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/8] tests/identity.spec.ts:85:1 › connexion, accessibilité, sécurité des routes et écran mobile
+[2/8] tests/identity.spec.ts:133:1 › admin invite un agent, réinitialise son mot de passe et révoque son accès
+[3/8] tests/identity.spec.ts:294:1 › invitation admin, QR code MFA, codes de récupération et expiration de session
+[4/8] tests/identity.spec.ts:384:1 › import CSV privé, aperçu, confirmation et contacts en français
+[5/8] tests/identity.spec.ts:498:1 › campagne, pipeline, agent attribué et notes partagées
+[6/8] tests/identity.spec.ts:664:1 › calendrier partagé, réservation, modification et annulation
+[7/8] tests/identity.spec.ts:762:1 › rappel programmé, sauvegarde interrompue, reprogrammation et historique
+[8/8] tests/identity.spec.ts:885:1 › conversations et agenda : filtre et TXT avec le vrai serveur et PostgreSQL
+  8 passed (2.6m)
+ Container ut-pool-clean-20261129-api-1  Recreate
+ Container ut-pool-clean-20261129-api-1  Recreated
+ Container ut-pool-clean-20261129-api-1  Starting
+ Container ut-pool-clean-20261129-api-1  Started
+ Container ut-pool-clean-20261129-api-1  Waiting
+ Container ut-pool-clean-20261129-api-1  Healthy

@@ -1,0 +1,23 @@
+{
+  "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "check": "pool-runtime-clean-identity-browser",
+  "command": [
+    "env",
+    "FOUNDATION_COMPOSE_ARGS=-f /tmp/ut-pool-clean-lab.json",
+    "FOUNDATION_TEST_URL=http://127.0.0.1:18513",
+    "GITHUB_SHA=e210383a5c8773076cafa275b13333203e5524de",
+    "QA_EVIDENCE_MODE=pool-clean-identity",
+    "python3",
+    "tests/verify_browser.py",
+    "identity.spec.ts"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "1b4af137ee2abb87b105876e70e95c07fad1ca83",
+  "started_at": "2026-11-29T18:59:59.843563+00:00",
+  "finished_at": "2026-11-29T19:03:16.062928+00:00",
+  "duration_seconds": 196.219,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/pool-runtime-clean-identity-browser.log",
+  "log_sha256": "136453b6be77ad036f019dc5f01ef703ee942aad322fadb536c05f35e064fb4b"
+}

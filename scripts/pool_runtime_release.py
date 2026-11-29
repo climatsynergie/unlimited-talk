@@ -100,7 +100,9 @@ def refresh_egress():
     addresses=sorted({r[4][0] for r in socket.getaddrinfo('api.twilio.com',443,socket.AF_INET,socket.SOCK_STREAM)})
     if not addresses or any(not ipaddress.IPv4Address(value).is_global for value in addresses):raise ValueError('Public Twilio addresses required')
     if subprocess.run(['iptables','-S',CHAIN],capture_output=True).returncode:run(['iptables','-N',CHAIN])
-    desired=[['-d',value+'/32','-p','tcp','--dport','443','-j','ACCEPT'] for value in addresses]
+    # iptables -S normalises the implicit protocol match to '-m tcp'. Keep
+    # that canonical form, otherwise refresh would delete its own ACCEPT rule.
+    desired=[['-d',value+'/32','-p','tcp','-m','tcp','--dport','443','-j','ACCEPT'] for value in addresses]
     for rule in desired:
         if subprocess.run(['iptables','-C',CHAIN,*rule],capture_output=True).returncode:run(['iptables','-I',CHAIN,'1',*rule])
     import shlex

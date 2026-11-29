@@ -78,6 +78,20 @@ slot while keeping their audit history. Reporting recognises shared readiness.
   [181 controller/installed-SDK tests pass](evidence/pool-runtime-sdk-sound-final.json).
   The broad failed run is retained in [metadata](evidence/pool-runtime-legacy-browser-prepared.json).
 
+- The first real installation correctly refused shared activation when its TLS
+  probe failed, then restored normal calling. Linux `iptables -S` expands the
+  implicit TCP match to `-m tcp`; the refresh comparison deleted its own HTTPS
+  ACCEPT rule. [Regression reproduces the failure](evidence/pool-runtime-egress-normalization-before.json).
+  Keeping the canonical explicit match fixes it; [47 host tests pass](evidence/pool-runtime-egress-normalization-after.json).
+  [Actual certificate-verified TLS to Twilio from the private scheduler passes](evidence/pool-runtime-real-twilio-tls.json),
+  with zero calls created. Only root release tooling changed; the already tested
+  API/media application images retain revision `1b4af137ee2abb87b105876e70e95c07fad1ca83`.
+- The two reused-laboratory calendar/callback failures are resolved with clean
+  fixture isolation: [all eight real identity/import/campaign/calendar/callback/
+  export browser scenarios pass](evidence/pool-runtime-clean-identity-browser.json).
+- Exact-main application and observer CI/publication both passed: [receipt and
+  executed job/step conclusions](evidence/pool-runtime-exact-main-ci.json).
+
 ## Release controls
 
 Only immutable attested exact-main images with successful Foundation and observer
