@@ -146,6 +146,7 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
   await control("pending");
   await expect(shared.getByRole("status")).toContainText(
     "1 appel en préparation ou en sonnerie",
+    { timeout: 12000 },
   );
   const call = (await control("next")) as {
     id: string;

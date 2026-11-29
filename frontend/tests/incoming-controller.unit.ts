@@ -17,6 +17,37 @@ function deferred<T>() {
 }
 const turn = () => new Promise<void>((r) => setImmediate(r));
 
+test("shared activity refreshes after four seconds without re-registering media", async (t) => {
+  let now = 100_000;
+  t.mock.method(performance, "now", () => now);
+  const f = fixture();
+  t.after(() => f.controller.dispose());
+  const heartbeat = f.transport.heartbeat;
+  let checks = 0;
+  f.transport.heartbeat = async (...args) => {
+    checks++;
+    return {
+      ...(await heartbeat(...args)),
+      pool: {
+        mode: "ready",
+        campaign_id: "campaign",
+        campaign_name: "Campaign",
+        after_call_until: null,
+      },
+    };
+  };
+  await f.controller.start();
+  await turn();
+  const initial = checks;
+  now += 3999;
+  await f.controller.tick();
+  assert.equal(checks, initial);
+  now++;
+  await f.controller.tick();
+  assert.equal(checks, initial + 1);
+  assert.equal(f.stats().registrations, 1);
+});
+
 test("pool offers auto-answer only after authenticated metadata verification", async (t) => {
   const f = fixture();
   t.after(() => f.controller.dispose());

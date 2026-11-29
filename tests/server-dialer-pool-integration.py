@@ -7,6 +7,7 @@ import os
 import queue
 import subprocess
 import tempfile
+import shutil
 import time
 import urllib.request
 import urllib.error
@@ -281,12 +282,15 @@ with engine.connect() as db:
 
 # Real HTTP API compatibility against the expanded disposable schema. This is
 # the frozen e666b02 preceding application source, not today's implementation.
-api_env=os.environ|{'DB_USER':'ut_staging_runtime','DB_PASSWORD_FILE':'/run/secrets/runtime_password','PYTHONPATH':'/previous'}
+previous='/tmp/preceding-pool'
+shutil.copytree('/previous/app',previous+'/app',ignore=shutil.ignore_patterns('__pycache__'))
+shutil.copytree('/app/web',previous+'/web')
+api_env=os.environ|{'DB_USER':'ut_staging_runtime','DB_PASSWORD_FILE':'/run/secrets/runtime_password','PYTHONPATH':previous}
 loaded=subprocess.check_output(['python','-c','import app.telephony.pool.runtime as m;print(m.__file__)'],
     env=api_env,cwd='/tmp',text=True).strip()
-assert loaded=='/previous/app/telephony/pool/runtime.py',loaded
+assert loaded==previous+'/app/telephony/pool/runtime.py',loaded
 with tempfile.TemporaryFile(mode='w+t') as api_log:
-    process=subprocess.Popen(['uvicorn','app.main:app','--app-dir','/previous','--host','127.0.0.1','--port','8110',
+    process=subprocess.Popen(['uvicorn','app.main:app','--app-dir',previous,'--host','127.0.0.1','--port','8110',
                               '--no-access-log','--no-proxy-headers'],env=api_env,
                              stdout=api_log,stderr=subprocess.STDOUT)
     try:

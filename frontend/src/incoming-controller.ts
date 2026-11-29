@@ -495,7 +495,11 @@ export class IncomingController {
         generation !== this.generation
       )
         return;
-      if (performance.now() - this.lastHeartbeat >= 10000) await this.beat();
+      // Shared work is intentionally inaudible before handoff. Refresh its
+      // activity every two polling ticks so the agent can see calls progress.
+      // Ordinary incoming reception retains its existing ten-second cadence.
+      const interval = this.state.pool?.mode === "ready" ? 4000 : 10000;
+      if (performance.now() - this.lastHeartbeat >= interval) await this.beat();
       if (
         this.closed ||
         lifecycle !== this.requests ||
