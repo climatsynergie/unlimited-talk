@@ -1,7 +1,7 @@
 """Shared progressive scheduling and the explicit PSTN-parent/SDK-child bridge."""
 from dataclasses import replace
 from datetime import timedelta
-from itertools import chain
+from itertools import chain,islice
 import json
 from uuid import UUID,uuid4
 from fastapi import HTTPException
@@ -39,47 +39,65 @@ def expire_reservations(db,actor):
         WHERE actor_id=:actor AND state='reserved' AND expires_at<=clock_timestamp() RETURNING id""",actor=actor).scalars():
         service.event(db,identifier,'expired',{})
 
+class SkipProposal(Exception):pass
+class SkipAgent(Exception):pass
+
 def plan_once(db,profile):
     if not config.enabled() or not config.installed(db):return None
     allowed=config.campaigns()
     if not allowed:return None
-    # All actor locks precede campaign/contact/account locks. SKIP LOCKED leaves
-    # incoming/manual operations free to proceed instead of building a wait queue.
-    free=[dict(a) for a in presence.eligible(db,lock=True,planning=True) if a['campaign_id'] in allowed]
+    # Discover prospects without the actor lock used by authenticated browser
+    # requests and by live handoff. A large/rejected queue must not freeze the
+    # receiver heartbeat or make SKIP LOCKED handoff overlook a ready agent.
+    free=[dict(a) for a in presence.eligible(db,planning=True) if a['campaign_id'] in allowed]
     if not free:return None
+    pending={r['campaign_id']:r['n'] for r in query(db,"""SELECT campaign_id,count(*) AS n FROM staging.pool_attempts
+        WHERE account_sid=:account AND actor_id IS NULL AND state<>'finished' GROUP BY campaign_id""",account=profile.account_sid).mappings()}
+    credits={}
+    for agent in free:credits[agent['campaign_id']]=credits.get(agent['campaign_id'],0)+1
     for selected in free:
-        expire_reservations(db,selected['id'])
-        query(db,'UPDATE staging.pool_agents SET last_planned_at=clock_timestamp() WHERE actor_id=:id',id=selected['id'])
-        actor=query(db,'SELECT * FROM staging.identity_users WHERE id=:id',id=selected['id']).mappings().one()
-        actor=dict(actor,session_hash=selected['session_hash'])
-        automatic=dict(generation=selected['generation'],browser_id=selected['browser_id'])
-        values=dict(actor=actor['id'],admin=actor['role']=='admin',account=profile.account_sid)
-        for candidate in chain(dialer_service.candidates(db,values),dialer_service.candidates(db,values,selected['campaign_id'])):
+        if credits.get(selected['campaign_id'],0)<=pending.get(selected['campaign_id'],0):continue
+        values=dict(actor=selected['id'],admin=selected['role']=='admin',account=profile.account_sid)
+        # Twenty materialised proposals keep all cursor/page SQL outside the
+        # short locked admission transaction, using the tested keyset pages.
+        proposals=list(islice(chain(dialer_service.candidates(db,values),
+            dialer_service.candidates(db,values,selected['campaign_id'])),20))
+        for candidate in proposals:
             if candidate['campaign_id'] not in allowed:continue
             try:
                 with db.begin_nested():
+                    actor=query(db,'SELECT * FROM staging.identity_users WHERE id=:id FOR UPDATE SKIP LOCKED',id=selected['id']).mappings().first()
+                    if actor is None:raise SkipAgent()
+                    fresh=next((a for a in presence.eligible(db,candidate['campaign_id']) if a['id']==actor['id']),None)
+                    if fresh is None:raise SkipAgent()
+                    actor=dict(actor,session_hash=fresh['session_hash'])
+                    automatic=dict(generation=fresh['generation'],browser_id=fresh['browser_id'])
                     details=dialer_policy.prepare_context(db,actor,profile,candidate['phone'],candidate['campaign_id'],automatic)
                     stamp=now(db)
                     if not dialer_policy.requested_callback_attempt(db,details['callback_id'],details['callback_version'],profile.account_sid,candidate['phone']):
-                        if dialer_policy.attempt_limits(db,profile,candidate['phone'],details['attempt_timezone'],stamp,candidate['campaign_id'])[1]:continue
+                        if dialer_policy.attempt_limits(db,profile,candidate['phone'],details['attempt_timezone'],stamp,candidate['campaign_id'])[1]:raise SkipProposal()
                     ledger.lock_account(db,profile.account_sid)
+                    expire_reservations(db,actor['id'])
                     rows=query(db,"SELECT snapshot FROM staging.pool_attempts WHERE account_sid=:account AND state<>'finished'",account=profile.account_sid).scalars().all()
                     attempts=[ledger.decode(r) for r in rows]
-                    if any(a.destination==candidate['phone'] for a in attempts):continue
-                    if query(db,"SELECT 1 FROM staging.voice_intents WHERE account_sid=:account AND destination=:phone AND state IN ('reserved','authorized','ringing','answered') AND (state<>'reserved' OR expires_at>clock_timestamp())",account=profile.account_sid,phone=candidate['phone']).first():continue
+                    if any(a.destination==candidate['phone'] for a in attempts):raise SkipProposal()
+                    if query(db,"SELECT 1 FROM staging.voice_intents WHERE account_sid=:account AND destination=:phone AND state IN ('reserved','authorized','ringing','answered') AND (state<>'reserved' OR expires_at>clock_timestamp())",account=profile.account_sid,phone=candidate['phone']).first():raise SkipProposal()
                     # Recheck availability after all locks, not a stale roster.
                     available=[a for a in presence.eligible(db,candidate['campaign_id'])]
                     unassigned=sum(a.actor_id is None for a in attempts)
-                    if details['callback_id'] and not any(a['id']==actor['id'] for a in available):continue
+                    if details['callback_id'] and not any(a['id']==actor['id'] for a in available):raise SkipProposal()
                     if len(available)<=unassigned:return None
                     occupied=query(db,"SELECT count(*) FROM staging.voice_intents WHERE account_sid=:account AND state IN ('reserved','authorized','ringing','answered') AND (state<>'reserved' OR expires_at>clock_timestamp())",account=profile.account_sid).scalar_one()
                     inbound=query(db,"SELECT count(*) FROM staging.inbound_offers o JOIN staging.inbound_calls c ON c.id=o.call_id WHERE c.account_sid=:account AND o.state<>'finished'",account=profile.account_sid).scalar_one()
                     unprojected=query(db,"SELECT count(*) FROM staging.pool_attempts WHERE account_sid=:account AND state<>'finished' AND intent_id IS NULL",account=profile.account_sid).scalar_one()
                     if occupied+inbound+unprojected>=profile.max_concurrent_calls:return None
+                    query(db,'UPDATE staging.pool_agents SET last_planned_at=clock_timestamp() WHERE actor_id=:id',id=actor['id'])
                     row=core.Attempt(uuid4(),profile.account_sid,candidate['campaign_id'],candidate['contact_id'],candidate['phone'],details['caller_number'],stamp)
                     ledger.save(db,core.Effect(row),expected_revision=None)
                     update_context(db,row.id,dict(details,planned_by=str(actor['id']),profile_hash=service.profile_hash(profile)))
                     return save(db,core.dispatch(row),row)
+            except SkipAgent:break
+            except SkipProposal:continue
             except HTTPException as error:
                 if error.status_code not in {400,403,404,409}:raise
     return None
@@ -145,8 +163,8 @@ def assign_once(db,profile,identifier):
     free=presence.eligible(db,initial.campaign_id,lock=True,owner=owner)
     for candidate in free:
         if owner and candidate['id']!=owner:continue
-        expire_reservations(db,candidate['id'])
         row=locked(db,identifier)
+        expire_reservations(db,candidate['id'])
         if row.state!=core.State.SCREENING or row.decision!='pass':return row
         available={a['id']:a for a in presence.eligible(db,row.campaign_id)}
         if candidate['id'] not in available:continue

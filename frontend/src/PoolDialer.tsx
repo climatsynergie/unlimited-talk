@@ -10,6 +10,7 @@ export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const campaignId = phone.campaignId || incoming.pool?.campaign_id || "";
   useEffect(() => {
     const abort = new AbortController();
     api<{ campaigns: Campaign[] }>("/telephony/pool/session", {
@@ -38,7 +39,7 @@ export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
         body: {
           action: value,
           registration_id: receiver.state.registrationId,
-          campaign_id: phone.campaignId || incoming.pool?.campaign_id || null,
+          campaign_id: campaignId || null,
         },
       });
       await receiver.prepare();
@@ -67,7 +68,7 @@ export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
       <label className="automatic-campaign">
         Campagne d’appel
         <select
-          value={phone.campaignId || incoming.pool?.campaign_id || ""}
+          value={campaignId}
           disabled={ready || busy || incoming.local}
           onChange={(event) => controller.setCampaignId(event.target.value)}
         >
@@ -85,7 +86,7 @@ export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
           disabled={
             busy ||
             ready ||
-            !campaigns.some((c) => c.id === phone.campaignId) ||
+            !campaigns.some((c) => c.id === campaignId) ||
             phone.automaticRunning ||
             incoming.local
           }

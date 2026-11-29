@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "e8982e00a47189a635af1de708eda9912b1aae065587a0b72be1f51306491e65",
+  "check": "pool-live-refresh-button-after",
+  "command": [
+    "env",
+    "SERVER_POOL_TEST_IMAGE=unlimited-talk-pool:qa",
+    "python3",
+    "tests/verify_server_dialer_pool.py",
+    "--browser"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "582eda8e517123ec36e9c5441d72b4d0cce0e6ca",
+  "started_at": "2026-11-29T20:35:02.867391+00:00",
+  "finished_at": "2026-11-29T20:35:38.397615+00:00",
+  "duration_seconds": 35.53,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/pool-live-refresh-button-after.log",
+  "log_sha256": "1ea8cc734cb7907a0cf0f0e34808e3bff67ff933e7402291c9bad802cc43bee2"
+}

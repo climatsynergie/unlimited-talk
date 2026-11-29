@@ -188,6 +188,10 @@ export class IncomingController {
         enabled: data.enabled,
         queues: data.queues,
         pool: data.pool,
+        ...(this.state.error ===
+        "La réception n’a pas pu être vérifiée. Réessayez."
+          ? { error: "" }
+          : {}),
       });
       this.device?.setIncomingSound?.(data.pool?.mode !== "ready");
       if (

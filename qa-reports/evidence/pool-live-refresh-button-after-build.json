@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "e04ddc1002cd4d220eeb9e1d937c989ea964f339e0ef0b08c813a8dd1b966f71",
+  "check": "pool-live-refresh-button-after-build",
+  "command": [
+    "npm",
+    "run",
+    "--prefix",
+    "frontend",
+    "build"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "582eda8e517123ec36e9c5441d72b4d0cce0e6ca",
+  "started_at": "2026-11-29T20:35:00.865884+00:00",
+  "finished_at": "2026-11-29T20:35:02.815222+00:00",
+  "duration_seconds": 1.949,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/pool-live-refresh-button-after-build.log",
+  "log_sha256": "470e4a7b748d4bb668185d82447b8648b9068ffd548318ef45f6875d75ca3972"
+}

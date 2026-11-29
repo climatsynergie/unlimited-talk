@@ -4,6 +4,7 @@ from dataclasses import replace
 import logging
 import os
 import signal
+import threading
 from pathlib import Path
 from uuid import UUID
 import aiohttp
@@ -26,9 +27,20 @@ class Worker:
         self.recovery_tasks={}
         self.last_probe=0
         self.observer_revision='unavailable'
+        self._db_lock=threading.Lock()
 
     def db(self,fn,*args):
-        with self.engine.begin() as db:return fn(db,*args)
+        # The process deliberately owns one PG connection. Queue its thread
+        # jobs before checkout rather than timing healthy work out behind a
+        # query that is already using that one connection.
+        with self._db_lock:
+            with self.engine.begin() as db:return fn(db,*args)
+
+    def completed(self,task):
+        self.tasks.discard(task)
+        if not task.cancelled():
+            error=task.exception()
+            if error:log.error('pool_task_failed type=%s',type(error).__name__)
 
     async def execute(self,job):
         identifier=job['attempt_id'];action=job['action'];certain=False
@@ -162,7 +174,7 @@ class Worker:
                 allow_originate=may_originate))
             if not job:break
             task=asyncio.create_task(self.execute(job));self.tasks.add(task)
-            task.add_done_callback(self.tasks.discard)
+            task.add_done_callback(self.completed)
         if asyncio.get_running_loop().time()-self.last_recovery>=5:
             self.last_recovery=asyncio.get_running_loop().time()
             def pending(db):

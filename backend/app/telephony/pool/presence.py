@@ -97,7 +97,7 @@ def control(db,actor,profile,registration,campaign,action):
     else:raise HTTPException(400,'Action invalide.')
     audit(db,actor['id'],'pool.'+action,campaign or (old['campaign_id'] if old else None))
 
-ELIGIBLE='''SELECT u.id,r.id AS registration_id,r.session_hash,r.browser_id,pa.campaign_id,pa.generation,
+ELIGIBLE='''SELECT u.id,u.role,r.id AS registration_id,r.session_hash,r.browser_id,pa.campaign_id,pa.generation,
     greatest(pa.ready_since,r.ready_since,coalesce((SELECT max(i.finished_at) FROM staging.voice_intents i WHERE i.actor_id=u.id),pa.ready_since)) AS idle_since
     FROM staging.pool_agents pa JOIN staging.identity_users u ON u.id=pa.actor_id AND u.is_active
     JOIN staging.inbound_registrations r ON r.id=pa.registration_id AND r.actor_id=u.id AND r.session_hash=pa.session_hash
@@ -117,6 +117,10 @@ ELIGIBLE='''SELECT u.id,r.id AS registration_id,r.session_hash,r.browser_id,pa.c
     ORDER BY idle_since,u.id'''
 
 def eligible(db,campaign=None,*,lock=False,planning=False,owner=None):
+    # The legacy dialer already disables JIT for these latency-sensitive OLTP
+    # selectors. Avoid seconds of compilation on the managed one-vCPU database;
+    # LOCAL confines the setting to this transaction, including queue discovery.
+    query(db,'SET LOCAL jit=off')
     order='ORDER BY idle_since,u.id'
     statement=ELIGIBLE.replace(order,
         'AND ca.id=ANY(CAST(:allowed AS uuid[])) AND (:all_agents OR u.id=ANY(CAST(:agent_ids AS uuid[]))) AND (CAST(:owner AS uuid) IS NULL OR u.id=CAST(:owner AS uuid)) '+

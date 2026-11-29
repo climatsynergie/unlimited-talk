@@ -113,14 +113,37 @@ with engine.begin() as db:
         application=profile.twiml_app_sid,caller=profile.caller_number)
 for agent in agents:agent.ready()
 with engine.begin() as db:
+    query(db,'SET LOCAL jit=on')
     assert len(presence.eligible(db,campaign))==3
+    assert query(db,'SHOW jit').scalar_one()=='off'
     from app.reporting.service import live
     assert sum(r['status']=='dialing' for r in live(db)['items'])==3
 def plan():
     with engine.begin() as db:return runtime.plan_once(db,profile)
+# Slow prospect discovery must never hold the authentication actor lock.
+# Real HTTP GETs still authenticate under FOR UPDATE; reproduce the production
+# contention using a deterministic barrier, not an arbitrary sleep.
+with engine.connect() as db:
+    selected=presence.eligible(db,campaign,planning=True)[0]['id']
+selected_browser=next(a for a in agents if a.id==selected)
+entered=threading.Event();release_search=threading.Event()
+def slow_candidates(*args,**kwargs):
+    entered.set()
+    assert release_search.wait(8),'discovery barrier was never released'
+    return iter(())
+with ThreadPoolExecutor(max_workers=1) as pool:
+    with patch.object(runtime.dialer_service,'candidates',side_effect=slow_candidates):
+        pending=pool.submit(plan)
+        assert entered.wait(3),'discovery did not reach the barrier'
+        try:
+            selected_browser.request('GET','/api/inbound/reception')
+        finally:
+            release_search.set()
+            assert pending.result(timeout=10) is None
 with ThreadPoolExecutor(max_workers=3) as pool:plans=list(pool.map(lambda _:plan(),range(3)))
 assert len([p for p in plans if p])==3,'Three ready agents must allow three shared attempts'
-assert plan() is None,'Progressive scheduling over-dialled available agents'
+with patch.object(runtime.dialer_service,'candidates',side_effect=AssertionError('queue search while every progressive credit is occupied')):
+    assert plan() is None,'Progressive scheduling over-dialled available agents'
 with engine.connect() as db:
     assert query(db,'SELECT state FROM staging.voice_intents WHERE id=:id',id=expired).scalar_one()=='expired'
     assert query(db,"SELECT 1 FROM staging.voice_events WHERE intent_id=:id AND kind='expired'",id=expired).first()
@@ -269,5 +292,5 @@ print(json.dumps(dict(status='PASS',real_http=True,postgres=True,real_pstn_calls
     aftercall_wait=True,explicit_pause=True,unsigned_webhook_denied=True,
     voicemail_filtered_before_agent=True,machine_updates_pipeline=True,initial_silence_passes=True,
     wrong_child_rejected=True,pause_preserves_conversation=True,resume_during_call=True,durable_hangup=True,expired_reservation_recovered=True,reporting_live_modes=True,
-    provider_refusal_no_pause=True,preconnect_failure_no_pause=True,no_answer_no_pause=True,ambiguous_create_never_retried=True)),flush=True)
+    slow_discovery_does_not_block_reception=True,no_discovery_without_capacity=True,local_jit_disabled=True,provider_refusal_no_pause=True,preconnect_failure_no_pause=True,no_answer_no_pause=True,ambiguous_create_never_retried=True)),flush=True)
 server.should_exit=True;thread.join(timeout=10);engine.dispose();policy_patch.stop()

@@ -184,6 +184,29 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
       (s: { contact_id: string }) => s.contact_id === call.contact,
     ).kind,
   ).toBe("appointment");
+  await page.reload();
+  await page
+    .getByRole("button", {
+      name: "Partagé · appels en arrière-plan",
+      exact: true,
+    })
+    .click();
+  const restored = page.getByLabel("Composeur partagé", { exact: true });
+  await expect(
+    restored.getByRole("combobox", { name: "Campagne d’appel", exact: true }),
+  ).toHaveValue(fixture.campaign);
+  await expect(
+    restored.getByRole("button", {
+      name: "Démarrer les appels partagés",
+      exact: true,
+    }),
+  ).toBeEnabled();
+  await restored
+    .getByRole("button", { name: "Démarrer les appels partagés", exact: true })
+    .click();
+  await expect.poll(async () => (await state()).mode).toBe("ready");
+  await page.getByRole("button", { name: "Attendre", exact: true }).click();
+  await expect.poll(async () => (await state()).mode).toBe("paused");
   expect(exceptions).toEqual([]);
   expect(external).toEqual([]);
   await page.screenshot({

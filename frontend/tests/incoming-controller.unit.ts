@@ -772,3 +772,26 @@ test("incoming acceptance failure closes local media and retains the canonical o
   assert.equal(f.controller.state.offer, null);
   assert.equal(f.stats().busy, false);
 });
+
+test("successful reception verification clears its stale lookup error while preserving SDK errors", async (t) => {
+  const f = fixture();
+  t.after(() => f.controller.dispose());
+  const session = f.transport.session;
+  f.transport.session = async () => {
+    throw new Error("synthetic database timeout");
+  };
+  await f.controller.prepare();
+  assert.equal(
+    f.controller.state.error,
+    "La réception n’a pas pu être vérifiée. Réessayez.",
+  );
+  f.transport.session = session;
+  await f.controller.prepare();
+  assert.equal(f.controller.state.error, "");
+  await f.controller.start();
+  f.handlers.error();
+  const sdkError = f.controller.state.error;
+  assert.ok(sdkError);
+  await f.controller.prepare();
+  assert.equal(f.controller.state.error, sdkError);
+});

@@ -1,0 +1,20 @@
+
+> unlimited-talk-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 170 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/unlimited-talks-DT4jyI19.svg    0.60 kB │ gzip:   0.35 kB
+dist/index.html                             0.77 kB │ gzip:   0.42 kB
+dist/assets/VisualCalendar-CdeBeND_.css    19.67 kB │ gzip:   4.34 kB
+dist/assets/index-Dn9j-Xxa.css             70.93 kB │ gzip:  15.12 kB
+dist/assets/rolldown-runtime-XKyaHtl9.js    0.72 kB │ gzip:   0.42 kB
+dist/assets/browser-DfYHeeW3.js            23.46 kB │ gzip:   8.86 kB
+dist/assets/twilio-DPmhtngf.js            178.11 kB │ gzip:  45.48 kB
+dist/assets/VisualCalendar-BDMRGeAw.js    277.71 kB │ gzip:  77.60 kB
+dist/assets/index-8eeyjFqa.js             488.64 kB │ gzip: 137.77 kB
+
+✓ built in 373ms

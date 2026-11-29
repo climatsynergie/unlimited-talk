@@ -1,0 +1,18 @@
+{
+  "working_diff_sha256": "d6671f8e03bc1acd0df82b987e6b833049f30fc04cbcfe650c8e7fe5762b90c4",
+  "check": "pool-live-reception-controller",
+  "command": [
+    "npm",
+    "run",
+    "test:phone"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer/frontend",
+  "revision": "582eda8e517123ec36e9c5441d72b4d0cce0e6ca",
+  "started_at": "2026-11-29T20:28:16.225156+00:00",
+  "finished_at": "2026-11-29T20:28:17.239186+00:00",
+  "duration_seconds": 1.014,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/pool-live-reception-controller.log",
+  "log_sha256": "74fdddf2ba27e4bc36b23aa85e7684e1a20fb77b78f1954bfa0d475fc278ef1e"
+}
