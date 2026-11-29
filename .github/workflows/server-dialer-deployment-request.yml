@@ -1,5 +1,5 @@
-# User-authorized adaptive shared dialer, through the normal protected release.
-name: Request verified adaptive shared dialer deployment
+# User-authorized two-line shared dialer, through the normal protected release.
+name: Request verified two-line shared dialer deployment
 on:
   push:
     branches: [ops/server-dialer-deployment-20261129]
@@ -16,7 +16,7 @@ jobs:
       - name: Dispatch normal protected deployment after both exact-source checks
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REQUESTED_REVISION: a0a13646ddcd723db51116b48b61dbddce703acd
+          REQUESTED_REVISION: 927bf8798c8c102166a5e4fea1aabecc3789366a
         run: |
           python3 - <<'PYCODE'
           import json,os,subprocess
