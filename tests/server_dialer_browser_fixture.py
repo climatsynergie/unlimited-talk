@@ -49,6 +49,8 @@ def serve(f):
         guard(request)
         with engine.begin() as db:
             row=runtime.plan_once(db,profile);assert row
+        with engine.begin() as db:
+            spare=runtime.plan_once(db,profile);assert spare
         with engine.begin() as db:pacing.refresh(db,profile)
         return {'ok':True}
     @app.post('/api/__qa/pool/{identifier}/connect')
@@ -56,6 +58,7 @@ def serve(f):
         guard(request);value=calls[str(identifier)];row=value['row']
         params=dict(CallSid=value['child'],ParentCallSid=row.call_sid,From=row.caller_number,To='client:'+incoming_identity(row.registration_id))
         signed('pool-agent-answer',identifier,params)
+        with engine.begin() as db:runtime.trim(db,profile)
         return {'ok':True}
     @app.post('/api/__qa/pool/{identifier}/finish')
     def finish(identifier:UUID,request:Request):

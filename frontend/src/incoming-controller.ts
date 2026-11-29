@@ -29,6 +29,7 @@ export type IncomingSession = {
       target_calls: number;
       reason: string;
       samples: number;
+      quality_warning?: boolean;
       search?: string | null;
       updated_at: string;
     } | null;

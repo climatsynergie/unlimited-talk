@@ -66,8 +66,8 @@ export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
         </span>
       </div>
       <p className="automatic-description">
-        Les appels sont préparés en arrière-plan. Les conversations vous sont
-        transmises avec la fiche du client.
+        Jusqu’à deux numéros sont appelés en arrière-plan par agent disponible.
+        Les conversations vous sont transmises avec la fiche du client.
       </p>
       {error || incoming.error ? (
         <Notice error>{error || incoming.error}</Notice>
@@ -75,6 +75,12 @@ export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
       <p role="status" className="automatic-description">
         {poolActivityText(incoming.pool)}
       </p>
+      {incoming.pool?.activity?.quality_warning ? (
+        <p className="muted">
+          Certaines mises en relation récentes ont été lentes ou incomplètes. Le
+          responsable peut consulter les résultats de la campagne.
+        </p>
+      ) : null}
       <label className="automatic-campaign">
         Campagne d’appel
         <select

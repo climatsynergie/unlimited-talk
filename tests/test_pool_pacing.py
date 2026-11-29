@@ -4,7 +4,7 @@ from app.telephony.pool.pacing import decide,overflow_probability
 
 class PacingTests(unittest.TestCase):
     def decision(self,**changes):
-        return decide(**(dict(ready=10,participants=12,pending=0,samples=100,humans=5,verified_handoffs=5)|changes))
+        return decide(**(dict(ready=10,participants=12,pending=0,samples=100,humans=5,verified_handoffs=5,mode='adaptive')|changes))
 
     def test_low_human_rate_permits_two_calls_per_free_agent(self):
         self.assertEqual(self.decision().target,20)
@@ -69,3 +69,45 @@ class PacingTests(unittest.TestCase):
                 self.assertLessEqual(value.target,min(2*ready,20))
                 if value.target>ready:
                     self.assertLessEqual(overflow_probability(value.target,value.human_probability_upper,ready),.005)
+
+class TwoLineTests(unittest.TestCase):
+    def decision(self,**changes):
+        return decide(**(dict(ready=1,participants=1,pending=0)|changes))
+
+    def test_solo_starts_with_two_without_history(self):
+        self.assertEqual(self.decision().target,2)
+
+    def test_two_agents_allow_four_attempts(self):
+        self.assertEqual(self.decision(ready=2,participants=2).target,4)
+
+    def test_ten_agents_still_cannot_exceed_account_twenty(self):
+        self.assertEqual(self.decision(ready=15,participants=15).target,20)
+
+    def test_known_answer_stops_the_second_speculative_credit(self):
+        self.assertEqual(self.decision(pending=1,certain_answers=1).target,1)
+
+    def test_unclassified_answer_does_not_cancel_the_other_line(self):
+        self.assertEqual(self.decision(pending=1,certain_answers=1,confirmed_humans=0).target,2)
+
+    def test_confirmed_humans_cannot_exceed_answered_calls(self):
+        with self.assertRaises(ValueError):self.decision(confirmed_humans=1)
+
+    def test_group_subtracts_confirmed_answers_before_second_credits(self):
+        self.assertEqual(self.decision(ready=3,participants=3,pending=1,certain_answers=1).target,5)
+
+    def test_zero_available_agents_never_originates(self):
+        self.assertEqual(self.decision(ready=0).target,0)
+
+    def test_quality_warning_does_not_silently_reimpose_solo_one_line(self):
+        value=self.decision(quality_backoff=True)
+        self.assertEqual(value.target,2)
+        self.assertTrue(value.quality_warning)
+
+    def test_callback_owner_gets_only_the_requested_callback(self):
+        self.assertEqual(self.decision(callback_pending=True).target,1)
+
+    def test_other_account_calls_limit_remaining_slots(self):
+        self.assertEqual(self.decision(account_slots=1).target,1)
+
+    def test_existing_pending_calls_are_part_of_total_target(self):
+        self.assertEqual(self.decision(pending=2).target,2)

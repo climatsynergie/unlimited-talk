@@ -1,8 +1,8 @@
 """Bounded, campaign-wide power pacing; never predicts a busy agent's release.
 
-The statistical tail is a conservative independent-answer heuristic, not a
-promise that people cannot answer together. Real unserved/slow answers suspend
-overdialling. Carrier/account admission and live eligibility remain mandatory.
+Two-line mode is the explicit operational default, including for a solo agent.
+The previous adaptive policy remains available to internal callers. Neither
+policy promises that people cannot answer together. Live capacity is mandatory.
 """
 from dataclasses import dataclass
 from datetime import timedelta
@@ -17,6 +17,7 @@ class Decision:
     reason: str
     samples: int = 0
     human_probability_upper: float = 1.0
+    quality_warning: bool = False
 
 
 def overflow_probability(trials, probability, available):
@@ -28,10 +29,13 @@ def overflow_probability(trials, probability, available):
 
 
 def decide(*,ready,participants,pending,certain_answers=0,samples=0,humans=0,
-           verified_handoffs=0,quality_backoff=False,callback_pending=False,account_slots=20):
+           verified_handoffs=0,quality_backoff=False,callback_pending=False,account_slots=20,mode='two_lines',
+           confirmed_humans=None):
     """Target TOTAL unassigned calls, including every uncertain/ending attempt.
 
-    Overdialling starts only with ten participating agents, three FREE agents,
+    Two-line mode needs no warm-up/team-size gate. Certain answers consume one
+    real agent slot, so only still-free slots gain a second speculative call.
+    The optional adaptive policy starts with ten participating agents, three FREE agents,
     fifty settled observations, five <=2s handoffs and no recent quality fault. Wilson's upper
     95% bound avoids treating a small/zero observed human rate as certainty.
     Additional calls are capped at 2x free agents and a 0.5% answer-overflow
@@ -41,7 +45,18 @@ def decide(*,ready,participants,pending,certain_answers=0,samples=0,humans=0,
         if type(value) is not int or value<0:raise ValueError('Invalid pacing count')
     if ready>20 or certain_answers>pending or humans>samples or verified_handoffs>humans:
         raise ValueError('Invalid pacing snapshot')
+    if mode not in {'two_lines','adaptive'}:raise ValueError('Invalid pacing mode')
+    if confirmed_humans is not None and (type(confirmed_humans) is not int or not 0<=confirmed_humans<=certain_answers):
+        raise ValueError('Invalid confirmed human count')
     base=min(ready,account_slots)
+    if mode=='two_lines':
+        known=certain_answers if confirmed_humans is None else confirmed_humans
+        target=min(ready+max(0,ready-known),account_slots,20)
+        reason=('no_ready_agents' if not ready else 'callback_priority' if callback_pending else
+                'answers_waiting' if known>=ready else
+                'account_capacity' if target<2*ready-known else 'two_lines')
+        if callback_pending:target=base
+        return Decision(target,reason,samples,quality_warning=bool(quality_backoff))
     reason=('no_ready_agents' if not ready else 'account_capacity' if account_slots<ready else
             'quality_backoff' if quality_backoff else
             'callback_priority' if callback_pending else 'small_team' if participants<10 or ready<3 else
@@ -133,7 +148,8 @@ def budget(db,profile,campaign,free,attempts,*,stamp=None):
         AND campaign_id=:campaign AND actor_id IS NULL AND state<>'finished'
         AND context->>'callback_id' IS NOT NULL LIMIT 1""",account=profile.account_sid,campaign=campaign).first())
     return decide(ready=ready,participants=participants(db,campaign),pending=len(pending),
-                  certain_answers=certain,callback_pending=callback,account_slots=account_slots,**stats)
+                  certain_answers=certain,confirmed_humans=sum(r.decision=='pass' for r in pending),
+                  callback_pending=callback,account_slots=account_slots,**stats)
 
 
 def publish(db,profile,campaign,free,attempts,decision,*,search=None):
@@ -147,6 +163,7 @@ def publish(db,profile,campaign,free,attempts,decision,*,search=None):
         connecting_calls=sum(r.state.value=='offered' for r in rows),
         conversations=sum(r.state.value=='connected' for r in rows),
         target_calls=decision.target,reason=decision.reason,samples=decision.samples,
+        quality_warning=decision.quality_warning,
         revision=os.environ.get('APP_REVISION','development'))
     if search is not None:snapshot['search']=search
     query(db,"""INSERT INTO staging.pool_pacing(account_sid,campaign_id,snapshot)

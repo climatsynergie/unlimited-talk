@@ -210,6 +210,10 @@ def parent_status(row: Attempt, *, account_sid: str, call_sid: str,
         complete = row.assignment_id is None or row.child_terminal is not None
         return change(row, state=State.FINISHED if complete else State.ENDING,
                       parent_terminal=status, finished_at=now if complete else None, **common)
+    if row.state==State.ENDING and status=='in-progress':
+        # A person can answer while cancellation is travelling to the carrier.
+        # Retain that answer for loss accounting, without reopening/assigning it.
+        return change(row,answered_at=row.answered_at or now,**common)
     if row.state in {State.OFFERED, State.CONNECTED, State.ENDING}:
         return change(row, **common)
     if status == 'in-progress':

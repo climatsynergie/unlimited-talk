@@ -113,7 +113,7 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
     "Appels partagés arrêtés",
   );
   await page.screenshot({
-    path: "../qa-reports/evidence/pool-adaptive-stopped.png",
+    path: "../qa-reports/evidence/pool-two-line-stopped.png",
     fullPage: true,
   });
   // A failed control-plane request must be visible and leave the start action
@@ -149,7 +149,7 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
   await expect.poll(async () => (await state()).mode).toBe("ready");
   await control("pending");
   await expect(shared.getByRole("status")).toContainText(
-    "1 appel en préparation ou en sonnerie",
+    "2 appels en préparation ou en sonnerie",
     { timeout: 12000 },
   );
   const call = (await control("next")) as {
@@ -249,7 +249,7 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
   expect(exceptions).toEqual([]);
   expect(external).toEqual([]);
   await page.screenshot({
-    path: "../qa-reports/evidence/pool-adaptive-booking.png",
+    path: "../qa-reports/evidence/pool-two-line-booking.png",
     fullPage: true,
   });
 });

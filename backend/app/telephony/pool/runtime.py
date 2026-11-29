@@ -154,6 +154,9 @@ def parent(db,profile,identifier,params,*,answer=False):
     status='in-progress' if answer else params.get('CallStatus')
     effect=core.parent_status(row,account_sid=profile.account_sid,call_sid=params['CallSid'],status=status,sequence=seq,now=now(db))
     result=save(db,effect,row)
+    if (row.state==core.State.ENDING and row.actor_id is None and row.answered_at is None
+            and result.answered_at is not None):
+        update_context(db,row.id,dict(outcome='answered_after_cancel'))
     project_state(db,result)
     return result
 

@@ -102,9 +102,21 @@ if os.environ.get('POOL_BROWSER_FIXTURE')=='1':
     serve(globals())
     raise SystemExit(0)
 start_server()
+if os.environ.get('POOL_TWO_LINE_FIXTURE')=='1':
+    from two_line_runtime_fixture import run
+    try:run(globals())
+    finally:
+        server.should_exit=True;thread.join(timeout=10);engine.dispose();policy_patch.stop()
+    raise SystemExit(0)
 if os.environ.get('POOL_PACING_FIXTURE')=='1':
     from pacing_runtime_fixture import run
-    try:run(globals())
+    from app.telephony.pool import pacing
+    choose=pacing.decide
+    # Keep executing the previous adaptive policy as a compatibility scenario;
+    # the separate solo fixture exercises the production two-line default.
+    try:
+        with patch.object(pacing,'decide',side_effect=lambda **kw:choose(mode='adaptive',**kw)):
+            run(globals())
     finally:
         server.should_exit=True;thread.join(timeout=10);engine.dispose();policy_patch.stop()
     raise SystemExit(0)
@@ -147,9 +159,17 @@ with ThreadPoolExecutor(max_workers=1) as pool:
             release_search.set()
             assert pending.result(timeout=10) is None
 with ThreadPoolExecutor(max_workers=3) as pool:plans=list(pool.map(lambda _:plan(),range(3)))
-assert len([p for p in plans if p])==3,'Three ready agents must allow three shared attempts'
-with patch.object(runtime.dialer_service,'candidates',side_effect=AssertionError('queue search while every progressive credit is occupied')):
-    assert plan() is None,'Progressive scheduling over-dialled available agents'
+assert len([p for p in plans if p])==3,'Concurrent planning did not admit three initial attempts'
+plans.extend(plan() for _ in range(3))
+assert len(plans)==6 and all(plans),'Three free agents must allow six total attempts'
+with patch.object(runtime.dialer_service,'candidates',side_effect=AssertionError('queue search while every two-line credit is occupied')):
+    assert plan() is None,'Two-line scheduling exceeded six credits'
+# Keep the three additional, unlaunched credits in history, then release them
+# before the existing three-call provider/recovery scenario below.
+plans=sorted(plans,key=lambda r:r.created_at)
+with engine.begin() as db:
+    for spare in plans[3:]:runtime.reject_before_send(db,spare.id,'unused_fixture_credit')
+plans=plans[:3]
 with engine.connect() as db:
     assert query(db,'SELECT state FROM staging.voice_intents WHERE id=:id',id=expired).scalar_one()=='expired'
     assert query(db,"SELECT 1 FROM staging.voice_events WHERE intent_id=:id AND kind='expired'",id=expired).first()
@@ -293,7 +313,7 @@ assert read(value.id).state.value=='uncertain'
 with engine.begin() as db:
     assert not query(db,"SELECT 1 FROM staging.pool_commands WHERE attempt_id=:id AND action='originate' AND state='pending'",id=value.id).first()
 print(json.dumps(dict(status='PASS',real_http=True,postgres=True,real_pstn_calls=0,concurrent_agents=3,
-    progressive_capacity=True,pool_analysis_admitted=True,human_routed=True,offer_ownership=True,
+    six_credits_for_three_agents=True,pool_analysis_admitted=True,human_routed=True,offer_ownership=True,
     contact_context=True,dual_recording=True,terminal_leg_order=True,crm_completion=True,
     aftercall_wait=True,explicit_pause=True,unsigned_webhook_denied=True,
     voicemail_filtered_before_agent=True,machine_updates_pipeline=True,initial_silence_passes=True,
