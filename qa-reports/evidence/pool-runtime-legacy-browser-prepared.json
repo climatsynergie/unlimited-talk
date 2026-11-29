@@ -1,0 +1,22 @@
+{
+  "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "check": "pool-runtime-legacy-browser-prepared",
+  "command": [
+    "env",
+    "FOUNDATION_COMPOSE_ARGS=-f /tmp/ut-pool-release-lab.json",
+    "FOUNDATION_TEST_URL=http://127.0.0.1:18512",
+    "GITHUB_SHA=e210383a5c8773076cafa275b13333203e5524de",
+    "QA_EVIDENCE_MODE=pool-legacy-release-prepared",
+    "python3",
+    "tests/verify_browser.py"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "ae9828fbf9f0313f476d43a977a68a2d0c7a675b",
+  "started_at": "2026-11-29T18:45:14.209373+00:00",
+  "finished_at": "2026-11-29T18:55:20.793135+00:00",
+  "duration_seconds": 606.584,
+  "exit_code": 1,
+  "status": "FAIL",
+  "log": "qa-reports/evidence/pool-runtime-legacy-browser-prepared.log",
+  "log_sha256": "141f04c9d172b608685ed940feb1cea8aa9a5a8947e95253b0b268e2344668c0"
+}

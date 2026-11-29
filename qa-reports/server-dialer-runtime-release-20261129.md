@@ -68,6 +68,16 @@ slot while keeping their audit history. Reporting recognises shared readiness.
   restores calling last. [46 host tests, including successful activation and
   failed-start rollback ordering, pass](evidence/pool-runtime-admission-through-restarts.json).
 
+- The broad local browser run on a reused laboratory recorded **120 PASS, 6
+  FAIL, 4 SKIPPED**. Two calendar/callback scenarios selected an empty campaign
+  left by the earlier missing-bucket run; these require the clean CI database.
+  Four receiver-recovery tests had incomplete SDK doubles without the installed
+  SDK’s `AudioHelper.incoming()` method. The real SDK contract was verified,
+  the doubles were completed without removing assertions, and all seven focused
+  incoming browser scenarios now pass: [focused browser evidence](evidence/pool-runtime-incoming-browser-sound-contract.json).
+  [181 controller/installed-SDK tests pass](evidence/pool-runtime-sdk-sound-final.json).
+  The broad failed run is retained in [metadata](evidence/pool-runtime-legacy-browser-prepared.json).
+
 ## Release controls
 
 Only immutable attested exact-main images with successful Foundation and observer

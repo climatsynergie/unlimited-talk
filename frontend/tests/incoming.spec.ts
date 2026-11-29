@@ -130,7 +130,7 @@ test("réception globale : réponse explicite, navigation, pause sans couper et 
       body: `
   window.incomingProof={disconnected:0,destroyed:0};
   export class Device {
-   state='unregistered'; handlers=new Map(); audio={setInputDevice:async()=>{},unsetInputDevice:async()=>{}};
+   state='unregistered'; handlers=new Map(); audio={incoming:()=>true,setInputDevice:async()=>{},unsetInputDevice:async()=>{}};
    constructor(){window.incomingProof.device=this;}
    on(e,f){this.handlers.set(e,f);}
    async register(){this.state='registered';this.handlers.get('registered')?.();}

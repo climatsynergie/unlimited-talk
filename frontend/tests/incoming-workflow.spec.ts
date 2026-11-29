@@ -86,7 +86,7 @@ test("API réelle : recevoir, répondre, naviguer, raccrocher et retrouver un ap
       body: `
     window.incomingWorkflowProof={created:0,disconnected:0};
     export class Device {
-      state='unregistered'; handlers=new Map(); audio={setInputDevice:async()=>{},unsetInputDevice:async()=>{}};
+      state='unregistered'; handlers=new Map(); audio={incoming:()=>true,setInputDevice:async()=>{},unsetInputDevice:async()=>{}};
       constructor(){window.incomingWorkflowProof.created++;window.incomingWorkflowDevice=this;}
       on(event,callback){this.handlers.set(event,callback);}
       async register(){this.state='registered';this.handlers.get('registered')?.();}

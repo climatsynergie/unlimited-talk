@@ -206,7 +206,7 @@ async function setup(page: Page) {
     window.incomingSessionProof={disconnected:0,destroyed:0,created:0,registrations:0,updatedTokens:0,tokenRefreshMs:0};
     window.incomingSessionHangRegisters=${fixture.startupHangs};
     export class Device {
-      state='unregistered'; handlers=new Map(); audio={setInputDevice:async()=>{},unsetInputDevice:async()=>{}};
+      state='unregistered'; handlers=new Map(); audio={incoming:()=>true,setInputDevice:async()=>{},unsetInputDevice:async()=>{}};
       constructor(token,options){window.incomingSessionProof.created++;window.incomingSessionProof.device=this;window.incomingSessionProof.tokenRefreshMs=options.tokenRefreshMs;}
       on(event,callback){this.handlers.set(event,callback);}
       async register(){window.incomingSessionProof.registrations++;if(window.incomingSessionHangRegisters>0){window.incomingSessionHangRegisters--;this.state='registering';return new Promise(()=>{});}this.state='registered';this.handlers.get('registered')?.();}

@@ -416,3 +416,20 @@ test(
     assert.equal(f.nextCount, 1);
   },
 );
+
+test("installed SDK exposes a reversible incoming ringtone switch", () => {
+  const AudioHelper = require(
+    path.resolve(
+      path.dirname(require.resolve("@twilio/voice-sdk")),
+      "twilio/audiohelper.js",
+    ),
+  ).default;
+  const receiver = {
+    _log: { debug() {} },
+    _enabledSounds: {},
+    _maybeEnableSound: AudioHelper.prototype._maybeEnableSound,
+  };
+  assert.equal(AudioHelper.prototype.incoming.call(receiver, false), false);
+  assert.equal(AudioHelper.prototype.incoming.call(receiver), false);
+  assert.equal(AudioHelper.prototype.incoming.call(receiver, true), true);
+});

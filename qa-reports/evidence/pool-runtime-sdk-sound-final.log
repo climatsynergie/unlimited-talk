@@ -1,0 +1,1104 @@
+
+> unlimited-talk-web@0.1.0 test:phone
+> node --experimental-strip-types --test tests/phone-controller.unit.ts tests/incoming-controller.unit.ts tests/phone-sdk.unit.cjs
+
+TAP version 13
+# Subtest: pool offers auto-answer only after authenticated metadata verification
+ok 1 - pool offers auto-answer only after authenticated metadata verification
+  ---
+  duration_ms: 23.175491
+  type: 'test'
+  ...
+# Subtest: ordinary incoming offers keep explicit agent acceptance
+ok 2 - ordinary incoming offers keep explicit agent acceptance
+  ---
+  duration_ms: 10.650077
+  type: 'test'
+  ...
+# Subtest: pool metadata for another login cannot auto-answer
+ok 3 - pool metadata for another login cannot auto-answer
+  ---
+  duration_ms: 10.070186
+  type: 'test'
+  ...
+# Subtest: transient receiver signaling errors recover automatically without another reception click
+ok 4 - transient receiver signaling errors recover automatically without another reception click
+  ---
+  duration_ms: 2.503104
+  type: 'test'
+  ...
+# Subtest: repeated control-plane outages retain reception intent and recover without user intervention
+ok 5 - repeated control-plane outages retain reception intent and recover without user intervention
+  ---
+  duration_ms: 2.20639
+  type: 'test'
+  ...
+# Subtest: reception retry backoff is bounded and a manual pause cancels pending recovery
+ok 6 - reception retry backoff is bounded and a manual pause cancels pending recovery
+  ---
+  duration_ms: 5.13597
+  type: 'test'
+  ...
+# Subtest: idle reception refreshes credentials before expiry even if the SDK warning was missed
+ok 7 - idle reception refreshes credentials before expiry even if the SDK warning was missed
+  ---
+  duration_ms: 1.734013
+  type: 'test'
+  ...
+# Subtest: reception recovery stops on application access failure 401
+ok 8 - reception recovery stops on application access failure 401
+  ---
+  duration_ms: 1.355528
+  type: 'test'
+  ...
+# Subtest: reception recovery stops on application access failure 403
+ok 9 - reception recovery stops on application access failure 403
+  ---
+  duration_ms: 1.340318
+  type: 'test'
+  ...
+# Subtest: reception recovery stops on application access failure 404
+ok 10 - reception recovery stops on application access failure 404
+  ---
+  duration_ms: 1.153152
+  type: 'test'
+  ...
+# Subtest: reception recovery stops on application access failure 409
+ok 11 - reception recovery stops on application access failure 409
+  ---
+  duration_ms: 0.572603
+  type: 'test'
+  ...
+# Subtest: expired SDK token 20104 is refreshed without requiring another click
+ok 12 - expired SDK token 20104 is refreshed without requiring another click
+  ---
+  duration_ms: 1.058637
+  type: 'test'
+  ...
+# Subtest: expired SDK token 31205 is refreshed without requiring another click
+ok 13 - expired SDK token 31205 is refreshed without requiring another click
+  ---
+  duration_ms: 0.94362
+  type: 'test'
+  ...
+# Subtest: invalid configuration or microphone denial 31202 requires intervention
+ok 14 - invalid configuration or microphone denial 31202 requires intervention
+  ---
+  duration_ms: 0.874355
+  type: 'test'
+  ...
+# Subtest: invalid configuration or microphone denial 31401 requires intervention
+ok 15 - invalid configuration or microphone denial 31401 requires intervention
+  ---
+  duration_ms: 10.931916
+  type: 'test'
+  ...
+# Subtest: a delayed token cannot re-register a receiver after the agent manually paused it
+ok 16 - a delayed token cannot re-register a receiver after the agent manually paused it
+  ---
+  duration_ms: 38.248185
+  type: 'test'
+  ...
+# Subtest: expired reception credentials recover after the call without resetting active audio
+ok 17 - expired reception credentials recover after the call without resetting active audio
+  ---
+  duration_ms: 3.948426
+  type: 'test'
+  ...
+# Subtest: a delayed pause acknowledgement cannot close a newly resumed idle receiver
+ok 18 - a delayed pause acknowledgement cannot close a newly resumed idle receiver
+  ---
+  duration_ms: 6.021406
+  type: 'test'
+  ...
+# Subtest: incoming accept is bound to canonical offer and media disconnect never frees provider occupancy
+ok 19 - incoming accept is bound to canonical offer and media disconnect never frees provider occupancy
+  ---
+  duration_ms: 1.563733
+  type: 'test'
+  ...
+# Subtest: caller cancellation while identity is loading cannot leave stale audio or ring afterwards
+ok 20 - caller cancellation while identity is loading cannot leave stale audio or ring afterwards
+  ---
+  duration_ms: 7.157865
+  type: 'test'
+  ...
+# Subtest: heartbeat started before a new ring cannot clear that new offer
+ok 21 - heartbeat started before a new ring cannot clear that new offer
+  ---
+  duration_ms: 0.981448
+  type: 'test'
+  ...
+# Subtest: credential renewal waits for end of audio; reception pause preserves current call
+ok 22 - credential renewal waits for end of audio; reception pause preserves current call
+  ---
+  duration_ms: 1.357799
+  type: 'test'
+  ...
+# Subtest: logout during setup destroys a late device and ignores its callbacks
+ok 23 - logout during setup destroys a late device and ignores its callbacks
+  ---
+  duration_ms: 4.966897
+  type: 'test'
+  ...
+# Subtest: repeated network failures recover reception without dropping existing audio
+ok 24 - repeated network failures recover reception without dropping existing audio
+  ---
+  duration_ms: 2.712492
+  type: 'test'
+  ...
+# Subtest: a late initial heartbeat failure cannot destroy an accepted incoming call
+ok 25 - a late initial heartbeat failure cannot destroy an accepted incoming call
+  ---
+  duration_ms: 1.667606
+  type: 'test'
+  ...
+# Subtest: a session response begun before a newer call cannot clear its uncertain offer
+ok 26 - a session response begun before a newer call cannot clear its uncertain offer
+  ---
+  duration_ms: 1.422015
+  type: 'test'
+  ...
+# Subtest: idle incoming token renewal updates the existing device and restores lost registration
+ok 27 - idle incoming token renewal updates the existing device and restores lost registration
+  ---
+  duration_ms: 0.803522
+  type: 'test'
+  ...
+# Subtest: idle token network failures back off and renew automatically without replacing media
+ok 28 - idle token network failures back off and renew automatically without replacing media
+  ---
+  duration_ms: 1.082979
+  type: 'test'
+  ...
+# Subtest: a deferred incoming token after disposal cannot update the destroyed receiver
+ok 29 - a deferred incoming token after disposal cannot update the destroyed receiver
+  ---
+  duration_ms: 7.03216
+  type: 'test'
+  ...
+# Subtest: a deferred incoming token after disposal cannot update a new receiver
+ok 30 - a deferred incoming token after disposal cannot update a new receiver
+  ---
+  duration_ms: 2.220699
+  type: 'test'
+  ...
+# Subtest: explicit incoming rejection with a lost acknowledgement retains occupancy until durable terminal proof
+ok 31 - explicit incoming rejection with a lost acknowledgement retains occupancy until durable terminal proof
+  ---
+  duration_ms: 1.243928
+  type: 'test'
+  ...
+# Subtest: incoming acceptance failure closes local media and retains the canonical offer until terminal proof
+ok 32 - incoming acceptance failure closes local media and retains the canonical offer until terminal proof
+  ---
+  duration_ms: 1.241168
+  type: 'test'
+  ...
+# Subtest: aucun jeton ni média avant activation et clic explicite
+ok 33 - aucun jeton ni média avant activation et clic explicite
+  ---
+  duration_ms: 17.049649
+  type: 'test'
+  ...
+# Subtest: double clic : une réservation, un SDK, transitions et fin serveur obligatoires
+ok 34 - double clic : une réservation, un SDK, transitions et fin serveur obligatoires
+  ---
+  duration_ms: 46.700718
+  type: 'test'
+  ...
+# Subtest: rechargement avec appel actif : lecture seule, aucune reconnexion ni relance
+ok 35 - rechargement avec appel actif : lecture seule, aucune reconnexion ni relance
+  ---
+  duration_ms: 2.43468
+  type: 'test'
+  ...
+# Subtest: annulation d’une préparation récupérée et liée à la session
+ok 36 - annulation d’une préparation récupérée et liée à la session
+  ---
+  duration_ms: 0.903372
+  type: 'test'
+  ...
+# Subtest: raccrochage pendant le chargement SDK : fermeture tardive, aucune connexion
+ok 37 - raccrochage pendant le chargement SDK : fermeture tardive, aucune connexion
+  ---
+  duration_ms: 3.236725
+  type: 'test'
+  ...
+# Subtest: raccrochage avant résolution de connect : le média tardif est immédiatement fermé
+ok 38 - raccrochage avant résolution de connect : le média tardif est immédiatement fermé
+  ---
+  duration_ms: 1.723467
+  type: 'test'
+  ...
+# Subtest: déconnexion de session pendant une réservation : aucun SDK même après réponse tardive
+ok 39 - déconnexion de session pendant une réservation : aucun SDK même après réponse tardive
+  ---
+  duration_ms: 0.472114
+  type: 'test'
+  ...
+# Subtest: perte réseau après connexion : résultat inconnu conserve le blocage
+ok 40 - perte réseau après connexion : résultat inconnu conserve le blocage
+  ---
+  duration_ms: 5.062095
+  type: 'test'
+  ...
+# (node:1891653) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: fin serveur avant résolution de connect et appel suivant : ancien résultat sans effet
+ok 41 - fin serveur avant résolution de connect et appel suivant : ancien résultat sans effet
+  ---
+  duration_ms: 6.517621
+  type: 'test'
+  ...
+# Subtest: échec avant connect : annulation confirmée, pas de fuite de message fournisseur
+ok 42 - échec avant connect : annulation confirmée, pas de fuite de message fournisseur
+  ---
+  duration_ms: 2.287504
+  type: 'test'
+  ...
+# Subtest: plafond de préparation : annulation atomique puis fermeture du média tardif
+ok 43 - plafond de préparation : annulation atomique puis fermeture du média tardif
+  ---
+  duration_ms: 7.176738
+  type: 'test'
+  ...
+# Subtest: restauration de page après fermeture média : état relu sans nouvel appel
+ok 44 - restauration de page après fermeture média : état relu sans nouvel appel
+  ---
+  duration_ms: 0.923034
+  type: 'test'
+  ...
+# Subtest: un autre onglet réserve entre la vérification et le clic : récupération de son appel
+ok 45 - un autre onglet réserve entre la vérification et le clic : récupération de son appel
+  ---
+  duration_ms: 0.747273
+  type: 'test'
+  ...
+# Subtest: numéro saisi : normalisation avant réservation et brouillon conservé
+ok 46 - numéro saisi : normalisation avant réservation et brouillon conservé
+  ---
+  duration_ms: 0.624048
+  type: 'test'
+  ...
+# Subtest: numéro absent ou ambigu : aucune réservation ni autorisation microphone
+ok 47 - numéro absent ou ambigu : aucune réservation ni autorisation microphone
+  ---
+  duration_ms: 0.518561
+  type: 'test'
+  ...
+# Subtest: numéro refusé par le serveur : correction immédiate, aucune substitution
+ok 48 - numéro refusé par le serveur : correction immédiate, aucune substitution
+  ---
+  duration_ms: 0.811246
+  type: 'test'
+  ...
+# Subtest: refus de réservation : message exact, aucune annulation fictive et tentative suivante possible
+ok 49 - refus de réservation : message exact, aucune annulation fictive et tentative suivante possible
+  ---
+  duration_ms: 1.16803
+  type: 'test'
+  ...
+# Subtest: saisie libre : la campagne automatique sélectionnée ne modifie pas l’appel manuel
+ok 50 - saisie libre : la campagne automatique sélectionnée ne modifie pas l’appel manuel
+  ---
+  duration_ms: 0.646595
+  type: 'test'
+  ...
+# Subtest: durée normale et microphone conservé : aucun raccrochage après le plafond du mode de validation
+ok 51 - durée normale et microphone conservé : aucun raccrochage après le plafond du mode de validation
+  ---
+  duration_ms: 1.539213
+  type: 'test'
+  ...
+# Subtest: appel normal : trente minutes autorisées, dix minutes ne coupent pas
+ok 52 - appel normal : trente minutes autorisées, dix minutes ne coupent pas
+  ---
+  duration_ms: 0.633124
+  type: 'test'
+  ...
+# Subtest: fin du média pendant une actualisation : résultat serveur repris sans prochain sondage
+ok 53 - fin du média pendant une actualisation : résultat serveur repris sans prochain sondage
+  ---
+  duration_ms: 4.974666
+  type: 'test'
+  ...
+# Subtest: composeur : erreur call, résultat serveur no-answer, poursuit après dix secondes
+ok 54 - composeur : erreur call, résultat serveur no-answer, poursuit après dix secondes
+  ---
+  duration_ms: 7.993014
+  type: 'test'
+  ...
+# Subtest: composeur : erreur call, résultat serveur busy, poursuit après dix secondes
+ok 55 - composeur : erreur call, résultat serveur busy, poursuit après dix secondes
+  ---
+  duration_ms: 5.527369
+  type: 'test'
+  ...
+# Subtest: composeur : erreur call, résultat serveur failed, poursuit après dix secondes
+ok 56 - composeur : erreur call, résultat serveur failed, poursuit après dix secondes
+  ---
+  duration_ms: 6.627894
+  type: 'test'
+  ...
+# Subtest: composeur : erreur call, résultat serveur completed, poursuit après dix secondes
+ok 57 - composeur : erreur call, résultat serveur completed, poursuit après dix secondes
+  ---
+  duration_ms: 7.877038
+  type: 'test'
+  ...
+# Subtest: composeur : erreur device-call, résultat serveur no-answer, poursuit après dix secondes
+ok 58 - composeur : erreur device-call, résultat serveur no-answer, poursuit après dix secondes
+  ---
+  duration_ms: 1.396765
+  type: 'test'
+  ...
+# Subtest: composeur : erreur device-call, résultat serveur busy, poursuit après dix secondes
+ok 59 - composeur : erreur device-call, résultat serveur busy, poursuit après dix secondes
+  ---
+  duration_ms: 1.12167
+  type: 'test'
+  ...
+# Subtest: composeur : erreur device-call, résultat serveur failed, poursuit après dix secondes
+ok 60 - composeur : erreur device-call, résultat serveur failed, poursuit après dix secondes
+  ---
+  duration_ms: 1.031769
+  type: 'test'
+  ...
+# Subtest: composeur : erreur device-call, résultat serveur completed, poursuit après dix secondes
+ok 61 - composeur : erreur device-call, résultat serveur completed, poursuit après dix secondes
+  ---
+  duration_ms: 1.251477
+  type: 'test'
+  ...
+# Subtest: composeur : résultat opérateur 31404 sans référence Call poursuit après confirmation serveur
+ok 62 - composeur : résultat opérateur 31404 sans référence Call poursuit après confirmation serveur
+  ---
+  duration_ms: 1.677084
+  type: 'test'
+  ...
+# Subtest: composeur : résultat opérateur 31480 sans référence Call poursuit après confirmation serveur
+ok 63 - composeur : résultat opérateur 31480 sans référence Call poursuit après confirmation serveur
+  ---
+  duration_ms: 1.024056
+  type: 'test'
+  ...
+# Subtest: composeur : résultat opérateur 31486 sans référence Call poursuit après confirmation serveur
+ok 64 - composeur : résultat opérateur 31486 sans référence Call poursuit après confirmation serveur
+  ---
+  duration_ms: 1.075352
+  type: 'test'
+  ...
+# Subtest: composeur : résultat opérateur 31603 sans référence Call poursuit après confirmation serveur
+ok 65 - composeur : résultat opérateur 31603 sans référence Call poursuit après confirmation serveur
+  ---
+  duration_ms: 0.915957
+  type: 'test'
+  ...
+# Subtest: composeur : erreur inconnue {"code":"13224"} ne devient pas un rejet de numéro
+ok 66 - composeur : erreur inconnue {"code":"13224"} ne devient pas un rejet de numéro
+  ---
+  duration_ms: 1.391591
+  type: 'test'
+  ...
+# Subtest: composeur : erreur inconnue {"code":21212} ne devient pas un rejet de numéro
+ok 67 - composeur : erreur inconnue {"code":21212} ne devient pas un rejet de numéro
+  ---
+  duration_ms: 0.821813
+  type: 'test'
+  ...
+# Subtest: composeur : erreur inconnue {"code":53000} ne devient pas un rejet de numéro
+ok 68 - composeur : erreur inconnue {"code":53000} ne devient pas un rejet de numéro
+  ---
+  duration_ms: 0.961574
+  type: 'test'
+  ...
+# Subtest: composeur : erreur inconnue {"message":"invalid number"} ne devient pas un rejet de numéro
+ok 69 - composeur : erreur inconnue {"message":"invalid number"} ne devient pas un rejet de numéro
+  ---
+  duration_ms: 1.597191
+  type: 'test'
+  ...
+# Subtest: composeur : destination rejetée puis préparation expirée, pause diagnostiquée sans données privées
+ok 70 - composeur : destination rejetée puis préparation expirée, pause diagnostiquée sans données privées
+  ---
+  duration_ms: 1.137986
+  type: 'test'
+  ...
+# Subtest: composeur : introuvable call puis expired sans appel terminé conserve la pause
+ok 71 - composeur : introuvable call puis expired sans appel terminé conserve la pause
+  ---
+  duration_ms: 3.741563
+  type: 'test'
+  ...
+# Subtest: composeur : introuvable device puis expired sans appel terminé conserve la pause
+ok 72 - composeur : introuvable device puis expired sans appel terminé conserve la pause
+  ---
+  duration_ms: 0.904058
+  type: 'test'
+  ...
+# Subtest: composeur : introuvable call puis cancelled sans appel terminé conserve la pause
+ok 73 - composeur : introuvable call puis cancelled sans appel terminé conserve la pause
+  ---
+  duration_ms: 2.606128
+  type: 'test'
+  ...
+# Subtest: composeur : introuvable device puis cancelled sans appel terminé conserve la pause
+ok 74 - composeur : introuvable device puis cancelled sans appel terminé conserve la pause
+  ---
+  duration_ms: 1.010823
+  type: 'test'
+  ...
+# Subtest: composeur : stop reste prioritaire après introuvable et expiration
+ok 75 - composeur : stop reste prioritaire après introuvable et expiration
+  ---
+  duration_ms: 0.665134
+  type: 'test'
+  ...
+# Subtest: composeur : hold reste prioritaire après introuvable et expiration
+ok 76 - composeur : hold reste prioritaire après introuvable et expiration
+  ---
+  duration_ms: 0.7456
+  type: 'test'
+  ...
+# Subtest: composeur : échec temporaire next 0, nouvelle tentative avec le même identifiant
+ok 77 - composeur : échec temporaire next 0, nouvelle tentative avec le même identifiant
+  ---
+  duration_ms: 1.091302
+  type: 'test'
+  ...
+# Subtest: composeur : échec temporaire next 429, nouvelle tentative avec le même identifiant
+ok 78 - composeur : échec temporaire next 429, nouvelle tentative avec le même identifiant
+  ---
+  duration_ms: 0.961565
+  type: 'test'
+  ...
+# Subtest: composeur : échec temporaire next 500, nouvelle tentative avec le même identifiant
+ok 79 - composeur : échec temporaire next 500, nouvelle tentative avec le même identifiant
+  ---
+  duration_ms: 0.804566
+  type: 'test'
+  ...
+# Subtest: composeur : échec temporaire next 502, nouvelle tentative avec le même identifiant
+ok 80 - composeur : échec temporaire next 502, nouvelle tentative avec le même identifiant
+  ---
+  duration_ms: 1.023259
+  type: 'test'
+  ...
+# Subtest: composeur : échec temporaire next 503, nouvelle tentative avec le même identifiant
+ok 81 - composeur : échec temporaire next 503, nouvelle tentative avec le même identifiant
+  ---
+  duration_ms: 0.806694
+  type: 'test'
+  ...
+# Subtest: composeur : échec temporaire next 504, nouvelle tentative avec le même identifiant
+ok 82 - composeur : échec temporaire next 504, nouvelle tentative avec le même identifiant
+  ---
+  duration_ms: 0.79287
+  type: 'test'
+  ...
+# Subtest: composeur : réponse perdue après réservation, réutilise la même réservation une seule fois
+ok 83 - composeur : réponse perdue après réservation, réutilise la même réservation une seule fois
+  ---
+  duration_ms: 1.088365
+  type: 'test'
+  ...
+# Subtest: composeur : échec serveur persistant, trois demandes identiques puis pause sans média
+ok 84 - composeur : échec serveur persistant, trois demandes identiques puis pause sans média
+  ---
+  duration_ms: 1.579224
+  type: 'test'
+  ...
+# Subtest: composeur : refus next 400, aucune répétition ni création média
+ok 85 - composeur : refus next 400, aucune répétition ni création média
+  ---
+  duration_ms: 0.685682
+  type: 'test'
+  ...
+# Subtest: composeur : refus next 401, aucune répétition ni création média
+ok 86 - composeur : refus next 401, aucune répétition ni création média
+  ---
+  duration_ms: 0.430124
+  type: 'test'
+  ...
+# Subtest: composeur : refus next 403, aucune répétition ni création média
+ok 87 - composeur : refus next 403, aucune répétition ni création média
+  ---
+  duration_ms: 0.458985
+  type: 'test'
+  ...
+# Subtest: composeur : refus next 404, aucune répétition ni création média
+ok 88 - composeur : refus next 404, aucune répétition ni création média
+  ---
+  duration_ms: 0.420472
+  type: 'test'
+  ...
+# Subtest: composeur : refus next 409, aucune répétition ni création média
+ok 89 - composeur : refus next 409, aucune répétition ni création média
+  ---
+  duration_ms: 0.422935
+  type: 'test'
+  ...
+# Subtest: composeur : refus next 422, aucune répétition ni création média
+ok 90 - composeur : refus next 422, aucune répétition ni création média
+  ---
+  duration_ms: 0.460749
+  type: 'test'
+  ...
+# Subtest: composeur : pause pendant une récupération interdit la répétition tardive
+ok 91 - composeur : pause pendant une récupération interdit la répétition tardive
+  ---
+  duration_ms: 14.424246
+  type: 'test'
+  ...
+# Subtest: composeur : stop pendant une récupération interdit la répétition tardive
+ok 92 - composeur : stop pendant une récupération interdit la répétition tardive
+  ---
+  duration_ms: 1.081871
+  type: 'test'
+  ...
+# Subtest: composeur : hold pendant une récupération interdit la répétition tardive
+ok 93 - composeur : hold pendant une récupération interdit la répétition tardive
+  ---
+  duration_ms: 1.148922
+  type: 'test'
+  ...
+# Subtest: composeur : dispose pendant une récupération interdit la répétition tardive
+ok 94 - composeur : dispose pendant une récupération interdit la répétition tardive
+  ---
+  duration_ms: 0.890765
+  type: 'test'
+  ...
+# Subtest: composeur : refus tardif next ne remplace pas pause
+ok 95 - composeur : refus tardif next ne remplace pas pause
+  ---
+  duration_ms: 1.342004
+  type: 'test'
+  ...
+# Subtest: composeur : refus tardif next ne remplace pas stop
+ok 96 - composeur : refus tardif next ne remplace pas stop
+  ---
+  duration_ms: 0.77746
+  type: 'test'
+  ...
+# Subtest: composeur : refus tardif next ne remplace pas hold
+ok 97 - composeur : refus tardif next ne remplace pas hold
+  ---
+  duration_ms: 0.942494
+  type: 'test'
+  ...
+# Subtest: composeur : erreur globale ambiguë 31000 conserve la pause
+ok 98 - composeur : erreur globale ambiguë 31000 conserve la pause
+  ---
+  duration_ms: 0.92463
+  type: 'test'
+  ...
+# Subtest: composeur : erreur globale ambiguë 31005 conserve la pause
+ok 99 - composeur : erreur globale ambiguë 31005 conserve la pause
+  ---
+  duration_ms: 0.828558
+  type: 'test'
+  ...
+# Subtest: composeur : erreur globale ambiguë 31009 conserve la pause
+ok 100 - composeur : erreur globale ambiguë 31009 conserve la pause
+  ---
+  duration_ms: 0.884342
+  type: 'test'
+  ...
+# Subtest: composeur : erreur globale ambiguë 53000 conserve la pause
+ok 101 - composeur : erreur globale ambiguë 53000 conserve la pause
+  ---
+  duration_ms: 1.122347
+  type: 'test'
+  ...
+# Subtest: composeur : erreur globale ambiguë 53405 conserve la pause
+ok 102 - composeur : erreur globale ambiguë 53405 conserve la pause
+  ---
+  duration_ms: 0.833412
+  type: 'test'
+  ...
+# Subtest: composeur : diagnostic SDK borné sans texte privé, pause manuelle sans cause inventée
+ok 103 - composeur : diagnostic SDK borné sans texte privé, pause manuelle sans cause inventée
+  ---
+  duration_ms: 1.086151
+  type: 'test'
+  ...
+# Subtest: composeur : retour à une ancienne API sans diagnostic, pause toujours confirmée
+ok 104 - composeur : retour à une ancienne API sans diagnostic, pause toujours confirmée
+  ---
+  duration_ms: 1.178188
+  type: 'test'
+  ...
+# Subtest: composeur : une validation ancienne tardive ne remplace pas un nouvel arrêt
+ok 105 - composeur : une validation ancienne tardive ne remplace pas un nouvel arrêt
+  ---
+  duration_ms: 1.205518
+  type: 'test'
+  ...
+# Subtest: composeur : erreurs d’appel dupliquées et ancien téléphone ne perturbent pas l’appel suivant
+ok 106 - composeur : erreurs d’appel dupliquées et ancien téléphone ne perturbent pas l’appel suivant
+  ---
+  duration_ms: 0.710505
+  type: 'test'
+  ...
+# Subtest: composeur : erreur d’appel puis serveur indisponible interdit un départ sans résultat vérifié
+ok 107 - composeur : erreur d’appel puis serveur indisponible interdit un départ sans résultat vérifié
+  ---
+  duration_ms: 0.90068
+  type: 'test'
+  ...
+# Subtest: composeur : erreur d’appel puis pause, un résultat tardif ne réarme jamais
+ok 108 - composeur : erreur d’appel puis pause, un résultat tardif ne réarme jamais
+  ---
+  duration_ms: 0.933922
+  type: 'test'
+  ...
+# Subtest: composeur : erreur d’appel puis stop, un résultat tardif ne réarme jamais
+ok 109 - composeur : erreur d’appel puis stop, un résultat tardif ne réarme jamais
+  ---
+  duration_ms: 0.617407
+  type: 'test'
+  ...
+# Subtest: composeur : erreur d’appel puis hold, un résultat tardif ne réarme jamais
+ok 110 - composeur : erreur d’appel puis hold, un résultat tardif ne réarme jamais
+  ---
+  duration_ms: 0.65885
+  type: 'test'
+  ...
+# Subtest: composeur : erreur d’appel puis presence-loss, un résultat tardif ne réarme jamais
+ok 111 - composeur : erreur d’appel puis presence-loss, un résultat tardif ne réarme jamais
+  ---
+  duration_ms: 0.842429
+  type: 'test'
+  ...
+# Subtest: composeur : erreur audio tardive préserve pause et ne réarme pas après libération
+ok 112 - composeur : erreur audio tardive préserve pause et ne réarme pas après libération
+  ---
+  duration_ms: 1.057612
+  type: 'test'
+  ...
+# Subtest: composeur : erreur audio tardive préserve stop et ne réarme pas après libération
+ok 113 - composeur : erreur audio tardive préserve stop et ne réarme pas après libération
+  ---
+  duration_ms: 0.847214
+  type: 'test'
+  ...
+# Subtest: composeur : erreur audio tardive préserve hold et ne réarme pas après libération
+ok 114 - composeur : erreur audio tardive préserve hold et ne réarme pas après libération
+  ---
+  duration_ms: 1.00905
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 20101 sur call conserve la pause
+ok 115 - composeur : erreur persistante 20101 sur call conserve la pause
+  ---
+  duration_ms: 0.935458
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 20104 sur call conserve la pause
+ok 116 - composeur : erreur persistante 20104 sur call conserve la pause
+  ---
+  duration_ms: 1.01123
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 20151 sur call conserve la pause
+ok 117 - composeur : erreur persistante 20151 sur call conserve la pause
+  ---
+  duration_ms: 0.943405
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31001 sur call conserve la pause
+ok 118 - composeur : erreur persistante 31001 sur call conserve la pause
+  ---
+  duration_ms: 1.398853
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31102 sur call conserve la pause
+ok 119 - composeur : erreur persistante 31102 sur call conserve la pause
+  ---
+  duration_ms: 2.710152
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31201 sur call conserve la pause
+ok 120 - composeur : erreur persistante 31201 sur call conserve la pause
+  ---
+  duration_ms: 1.12063
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31202 sur call conserve la pause
+ok 121 - composeur : erreur persistante 31202 sur call conserve la pause
+  ---
+  duration_ms: 5.971052
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31204 sur call conserve la pause
+ok 122 - composeur : erreur persistante 31204 sur call conserve la pause
+  ---
+  duration_ms: 0.632416
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31205 sur call conserve la pause
+ok 123 - composeur : erreur persistante 31205 sur call conserve la pause
+  ---
+  duration_ms: 0.774051
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31206 sur call conserve la pause
+ok 124 - composeur : erreur persistante 31206 sur call conserve la pause
+  ---
+  duration_ms: 0.641129
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31401 sur call conserve la pause
+ok 125 - composeur : erreur persistante 31401 sur call conserve la pause
+  ---
+  duration_ms: 0.507077
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31402 sur call conserve la pause
+ok 126 - composeur : erreur persistante 31402 sur call conserve la pause
+  ---
+  duration_ms: 0.838031
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 53000 sur call conserve la pause
+ok 127 - composeur : erreur persistante 53000 sur call conserve la pause
+  ---
+  duration_ms: 1.688875
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 53001 sur call conserve la pause
+ok 128 - composeur : erreur persistante 53001 sur call conserve la pause
+  ---
+  duration_ms: 7.554966
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 53405 sur call conserve la pause
+ok 129 - composeur : erreur persistante 53405 sur call conserve la pause
+  ---
+  duration_ms: 4.626019
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 20101 sur device-call conserve la pause
+ok 130 - composeur : erreur persistante 20101 sur device-call conserve la pause
+  ---
+  duration_ms: 0.919916
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 20104 sur device-call conserve la pause
+ok 131 - composeur : erreur persistante 20104 sur device-call conserve la pause
+  ---
+  duration_ms: 0.80912
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 20151 sur device-call conserve la pause
+ok 132 - composeur : erreur persistante 20151 sur device-call conserve la pause
+  ---
+  duration_ms: 2.918816
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31001 sur device-call conserve la pause
+ok 133 - composeur : erreur persistante 31001 sur device-call conserve la pause
+  ---
+  duration_ms: 1.138298
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31102 sur device-call conserve la pause
+ok 134 - composeur : erreur persistante 31102 sur device-call conserve la pause
+  ---
+  duration_ms: 0.666378
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31201 sur device-call conserve la pause
+ok 135 - composeur : erreur persistante 31201 sur device-call conserve la pause
+  ---
+  duration_ms: 0.890698
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31202 sur device-call conserve la pause
+ok 136 - composeur : erreur persistante 31202 sur device-call conserve la pause
+  ---
+  duration_ms: 1.043764
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31204 sur device-call conserve la pause
+ok 137 - composeur : erreur persistante 31204 sur device-call conserve la pause
+  ---
+  duration_ms: 1.047134
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31205 sur device-call conserve la pause
+ok 138 - composeur : erreur persistante 31205 sur device-call conserve la pause
+  ---
+  duration_ms: 3.665072
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31206 sur device-call conserve la pause
+ok 139 - composeur : erreur persistante 31206 sur device-call conserve la pause
+  ---
+  duration_ms: 1.044542
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31401 sur device-call conserve la pause
+ok 140 - composeur : erreur persistante 31401 sur device-call conserve la pause
+  ---
+  duration_ms: 2.382897
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 31402 sur device-call conserve la pause
+ok 141 - composeur : erreur persistante 31402 sur device-call conserve la pause
+  ---
+  duration_ms: 0.838088
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 53000 sur device-call conserve la pause
+ok 142 - composeur : erreur persistante 53000 sur device-call conserve la pause
+  ---
+  duration_ms: 0.788831
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 53001 sur device-call conserve la pause
+ok 143 - composeur : erreur persistante 53001 sur device-call conserve la pause
+  ---
+  duration_ms: 1.733681
+  type: 'test'
+  ...
+# Subtest: composeur : erreur persistante 53405 sur device-call conserve la pause
+ok 144 - composeur : erreur persistante 53405 sur device-call conserve la pause
+  ---
+  duration_ms: 0.579985
+  type: 'test'
+  ...
+# Subtest: composeur : une erreur fatale émise par Call et Device ne demande qu’une seule pause
+ok 145 - composeur : une erreur fatale émise par Call et Device ne demande qu’une seule pause
+  ---
+  duration_ms: 0.876778
+  type: 'test'
+  ...
+# Subtest: composeur : un ancien téléphone détruit ne modifie pas la session réactivée
+ok 146 - composeur : un ancien téléphone détruit ne modifie pas la session réactivée
+  ---
+  duration_ms: 2.683546
+  type: 'test'
+  ...
+# Subtest: composeur : déconnexion puis erreur audio call du même appel conserve la pause
+ok 147 - composeur : déconnexion puis erreur audio call du même appel conserve la pause
+  ---
+  duration_ms: 2.394337
+  type: 'test'
+  ...
+# Subtest: composeur : déconnexion puis erreur audio device-call du même appel conserve la pause
+ok 148 - composeur : déconnexion puis erreur audio device-call du même appel conserve la pause
+  ---
+  duration_ms: 1.436287
+  type: 'test'
+  ...
+# Subtest: composeur : erreur globale du téléphone conserve la pause même avec un résultat sans réponse
+ok 149 - composeur : erreur globale du téléphone conserve la pause même avec un résultat sans réponse
+  ---
+  duration_ms: 1.207351
+  type: 'test'
+  ...
+# Subtest: composeur : dix secondes complètes après la fin serveur, jamais après le seul média
+ok 150 - composeur : dix secondes complètes après la fin serveur, jamais après le seul média
+  ---
+  duration_ms: 1.40244
+  type: 'test'
+  ...
+# Subtest: composeur : Attendre annule le départ suivant, permet un appel manuel et exige une reprise
+ok 151 - composeur : Attendre annule le départ suivant, permet un appel manuel et exige une reprise
+  ---
+  duration_ms: 0.579149
+  type: 'test'
+  ...
+# Subtest: composeur : perte de présence pendant les dix secondes interdit tout départ tardif
+ok 152 - composeur : perte de présence pendant les dix secondes interdit tout départ tardif
+  ---
+  duration_ms: 0.419192
+  type: 'test'
+  ...
+# Subtest: composeur : un RDV pendant le décompte conserve le délai, une restauration exige une reprise
+ok 153 - composeur : un RDV pendant le décompte conserve le délai, une restauration exige une reprise
+  ---
+  duration_ms: 0.482871
+  type: 'test'
+  ...
+# Subtest: composeur : pause pendant une réponse de réservation perdue, aucun SDK ni appel tardif
+ok 154 - composeur : pause pendant une réponse de réservation perdue, aucun SDK ni appel tardif
+  ---
+  duration_ms: 10.057962
+  type: 'test'
+  ...
+# Subtest: composeur : pause ne raccroche pas une conversation déjà connectée
+ok 155 - composeur : pause ne raccroche pas une conversation déjà connectée
+  ---
+  duration_ms: 0.618124
+  type: 'test'
+  ...
+# Subtest: composeur : perte de présence suspend l’enchaînement sans inventer la fin de l’appel
+ok 156 - composeur : perte de présence suspend l’enchaînement sans inventer la fin de l’appel
+  ---
+  duration_ms: 0.541662
+  type: 'test'
+  ...
+# Subtest: composeur : une microcoupure ne lance aucun appel, puis la vérification réussie permet de continuer
+ok 157 - composeur : une microcoupure ne lance aucun appel, puis la vérification réussie permet de continuer
+  ---
+  duration_ms: 0.626222
+  type: 'test'
+  ...
+# Subtest: composeur : une autorisation révoquée suspend dès le premier refus
+ok 158 - composeur : une autorisation révoquée suspend dès le premier refus
+  ---
+  duration_ms: 0.645778
+  type: 'test'
+  ...
+# Subtest: composeur : la saisie RDV suspend, puis reprend seulement si aucune pause n’a été demandée
+ok 159 - composeur : la saisie RDV suspend, puis reprend seulement si aucune pause n’a été demandée
+  ---
+  duration_ms: 0.600547
+  type: 'test'
+  ...
+# Subtest: composeur : une perte de présence pendant le RDV exige une reprise explicite
+ok 160 - composeur : une perte de présence pendant le RDV exige une reprise explicite
+  ---
+  duration_ms: 0.514808
+  type: 'test'
+  ...
+# Subtest: composeur : après rechargement, une reprise explicite utilise la génération fraîche sans démarrage implicite
+ok 161 - composeur : après rechargement, une reprise explicite utilise la génération fraîche sans démarrage implicite
+  ---
+  duration_ms: 1.135888
+  type: 'test'
+  ...
+# Subtest: composeur : une pause pendant la lecture de reprise empêche tout changement de propriétaire
+ok 162 - composeur : une pause pendant la lecture de reprise empêche tout changement de propriétaire
+  ---
+  duration_ms: 0.725183
+  type: 'test'
+  ...
+# Subtest: composeur : un autre navigateur ou une restauration ne redémarre jamais les appels seul
+ok 163 - composeur : un autre navigateur ou une restauration ne redémarre jamais les appels seul
+  ---
+  duration_ms: 0.497151
+  type: 'test'
+  ...
+# Subtest: composeur : une file vide ne crée ni réservation, ni SDK, ni faux historique
+ok 164 - composeur : une file vide ne crée ni réservation, ni SDK, ni faux historique
+  ---
+  duration_ms: 0.495664
+  type: 'test'
+  ...
+# Subtest: boîte vocale : raccroche immédiatement et enregistre le bon appel malgré le suivant
+ok 165 - boîte vocale : raccroche immédiatement et enregistre le bon appel malgré le suivant
+  ---
+  duration_ms: 3.341137
+  type: 'test'
+  ...
+# Subtest: boîte vocale : une réponse perdue est reprise sans perdre le contexte après réactivation
+ok 166 - boîte vocale : une réponse perdue est reprise sans perdre le contexte après réactivation
+  ---
+  duration_ms: 3.75221
+  type: 'test'
+  ...
+# Subtest: un appel entrant suspend les départs sortants, garde la présence et laisse dix secondes après sa fin
+ok 167 - un appel entrant suspend les départs sortants, garde la présence et laisse dix secondes après sa fin
+  ---
+  duration_ms: 0.580827
+  type: 'test'
+  ...
+# Subtest: boîte vocale : une ancienne réponse après réactivation ne supprime pas la nouvelle tentative
+ok 168 - boîte vocale : une ancienne réponse après réactivation ne supprime pas la nouvelle tentative
+  ---
+  duration_ms: 0.755929
+  type: 'test'
+  ...
+# (node:1891654) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: actual incoming SDK expiry stops presence renewal while Device.state still says registered
+ok 169 - actual incoming SDK expiry stops presence renewal while Device.state still says registered
+  ---
+  duration_ms: 43.724759
+  type: 'test'
+  ...
+# Subtest: SDK 2.18.5 outgoing errors lack a Call association; actual incoming offers use the calls list
+ok 170 - SDK 2.18.5 outgoing errors lack a Call association; actual incoming offers use the calls list
+  ---
+  duration_ms: 52.545143
+  type: 'test'
+  ...
+# Subtest: SDK preserves nested WebSocket 53000 under outer 31005 and detaches errors before stream destruction
+ok 171 - SDK preserves nested WebSocket 53000 under outer 31005 and detaches errors before stream destruction
+  ---
+  duration_ms: 3.469773
+  type: 'test'
+  ...
+# Subtest: actual SDK unassociated result 31404 reconciles without pausing and waits for terminal state plus ten seconds
+ok 172 - actual SDK unassociated result 31404 reconciles without pausing and waits for terminal state plus ten seconds
+  ---
+  duration_ms: 189.82788
+  type: 'test'
+  ...
+# Subtest: actual SDK unassociated result 31480 reconciles without pausing and waits for terminal state plus ten seconds
+ok 173 - actual SDK unassociated result 31480 reconciles without pausing and waits for terminal state plus ten seconds
+  ---
+  duration_ms: 5.308944
+  type: 'test'
+  ...
+# Subtest: actual SDK unassociated result 31486 reconciles without pausing and waits for terminal state plus ten seconds
+ok 174 - actual SDK unassociated result 31486 reconciles without pausing and waits for terminal state plus ten seconds
+  ---
+  duration_ms: 12.92341
+  type: 'test'
+  ...
+# Subtest: actual SDK unassociated result 31603 reconciles without pausing and waits for terminal state plus ten seconds
+ok 175 - actual SDK unassociated result 31603 reconciles without pausing and waits for terminal state plus ten seconds
+  ---
+  duration_ms: 8.586652
+  type: 'test'
+  ...
+# Subtest: actual SDK unassociated result 13223 reconciles without pausing and waits for terminal state plus ten seconds
+ok 176 - actual SDK unassociated result 13223 reconciles without pausing and waits for terminal state plus ten seconds
+  ---
+  duration_ms: 8.263376
+  type: 'test'
+  ...
+# Subtest: actual SDK unassociated result 13224 reconciles without pausing and waits for terminal state plus ten seconds
+ok 177 - actual SDK unassociated result 13224 reconciles without pausing and waits for terminal state plus ten seconds
+  ---
+  duration_ms: 4.879361
+  type: 'test'
+  ...
+# Subtest: actual SDK unassociated result 13226 reconciles without pausing and waits for terminal state plus ten seconds
+ok 178 - actual SDK unassociated result 13226 reconciles without pausing and waits for terminal state plus ten seconds
+  ---
+  duration_ms: 6.285067
+  type: 'test'
+  ...
+# Subtest: actual SDK unassociated result 21211 reconciles without pausing and waits for terminal state plus ten seconds
+ok 179 - actual SDK unassociated result 21211 reconciles without pausing and waits for terminal state plus ten seconds
+  ---
+  duration_ms: 3.456711
+  type: 'test'
+  ...
+# Subtest: actual SDK mapped WebSocket failure keeps automatic dialing paused after a terminal no-answer
+ok 180 - actual SDK mapped WebSocket failure keeps automatic dialing paused after a terminal no-answer
+  ---
+  duration_ms: 4.424319
+  type: 'test'
+  ...
+# Subtest: installed SDK exposes a reversible incoming ringtone switch
+ok 181 - installed SDK exposes a reversible incoming ringtone switch
+  ---
+  duration_ms: 1.062433
+  type: 'test'
+  ...
+1..181
+# tests 181
+# suites 0
+# pass 181
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 692.24974

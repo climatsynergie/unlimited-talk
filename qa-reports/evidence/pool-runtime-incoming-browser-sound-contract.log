@@ -1,0 +1,31 @@
+ Container ut-pool-release-20261129-api-1  Recreate
+ Container ut-pool-release-20261129-api-1  Recreated
+ Container ut-pool-release-20261129-api-1  Starting
+ Container ut-pool-release-20261129-api-1  Started
+ Container ut-pool-release-20261129-api-1  Waiting
+ Container ut-pool-release-20261129-api-1  Healthy
+
+> unlimited-talk-web@0.1.0 test:browser
+> playwright test incoming-session.spec.ts incoming.spec.ts
+
+
+Running 7 tests using 1 worker
+
+(node:1884512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/7] tests/incoming-session.spec.ts:227:1 › réception : inscription SDK bloquée puis reprise automatique avec un téléphone neuf
+[2/7] tests/incoming-session.spec.ts:248:1 › réception : erreur SDK sans événement de déconnexion puis nouvel appel sans deuxième clic
+[3/7] tests/incoming-session.spec.ts:302:1 › réception : renouvellement après trois indisponibilités sans pause et pause volontaire respectée
+[4/7] tests/incoming-session.spec.ts:384:1 › déconnexion entrante : microphone fermé avant la réponse, échec récupéré sans reconnexion automatique
+[5/7] tests/incoming-session.spec.ts:433:1 › changement de mot de passe : ancienne réception détruite même lorsque le compte reste le même
+[6/7] tests/incoming-session.spec.ts:467:1 › appel entrant actif : ouvrir et fermer la qualification conserve le média
+[7/7] tests/incoming.spec.ts:7:1 › réception globale : réponse explicite, navigation, pause sans couper et confirmation serveur
+  7 passed (53.3s)
+ Container ut-pool-release-20261129-api-1  Recreate
+ Container ut-pool-release-20261129-api-1  Recreated
+ Container ut-pool-release-20261129-api-1  Starting
+ Container ut-pool-release-20261129-api-1  Started
+ Container ut-pool-release-20261129-api-1  Waiting
+ Container ut-pool-release-20261129-api-1  Healthy

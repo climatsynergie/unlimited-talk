@@ -1,0 +1,407 @@
+ Container ut-pool-release-20261129-api-1  Running
+ Container ut-pool-release-20261129-api-1  Waiting
+ Container ut-pool-release-20261129-api-1  Healthy
+
+> unlimited-talk-web@0.1.0 test:browser
+> playwright test
+
+
+Running 130 tests using 1 worker
+
+(node:1825403) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/130] tests/agent-workflow.spec.ts:5:3 › API réelle : fin d’appel automatique, Non intéressé et client suivant
+[2/130] tests/agent-workflow.spec.ts:5:3 › API réelle : modification concurrente préservée, Non intéressé et client suivant
+[3/130] tests/calendar-boundaries.spec.ts:5:1 › une fin à minuit appartient seulement au jour précédent
+[4/130] tests/calendar-reconfirmation.spec.ts:110:5 › reconfirmation completed : qualification vide acceptée
+[5/130] tests/calendar-reconfirmation.spec.ts:110:5 › reconfirmation completed : qualification renseignée acceptée
+[6/130] tests/calendar-reconfirmation.spec.ts:110:5 › reconfirmation no_show : qualification vide acceptée
+[7/130] tests/calendar-reconfirmation.spec.ts:110:5 › reconfirmation no_show : qualification renseignée acceptée
+[8/130] tests/calendar-reconfirmation.spec.ts:110:5 › reconfirmation cancelled : qualification vide acceptée
+[9/130] tests/calendar-reconfirmation.spec.ts:110:5 › reconfirmation cancelled : qualification renseignée acceptée
+[10/130] tests/calendar-reconfirmation.spec.ts:170:3 › phase Confirmé : enregistrement et couleur de la fenêtre
+[11/130] tests/calendar-reconfirmation.spec.ts:170:3 › phase Vendu : enregistrement et couleur de la fenêtre
+[12/130] tests/calendar-reconfirmation.spec.ts:170:3 › phase Annulé : enregistrement et couleur de la fenêtre
+[13/130] tests/calendar-reconfirmation.spec.ts:170:3 › phase Non Valide : enregistrement et couleur de la fenêtre
+[14/130] tests/calendar-reconfirmation.spec.ts:170:3 › phase Non Conforme : enregistrement et couleur de la fenêtre
+[15/130] tests/call-history.spec.ts:37:1 › archive en attente, actualisation et lecture privée sans préchargement
+[16/130] tests/call-history.spec.ts:114:1 › échec de lecture et reprise explicite avec la même archive
+[17/130] tests/call-history.spec.ts:170:1 › plus de 200 appels : pages bornées, recherche et accès à la conversation
+[18/130] tests/call-history.spec.ts:273:1 › filtre de durée : seuil envoyé au serveur, pagination remise à zéro et réinitialisation
+[19/130] tests/dashboard.spec.ts:219:1 › dashboard réservé à l’admin : direct, 22 onglets et navigation clavier
+[20/130] tests/dashboard.spec.ts:272:1 › rapport par agent : 90 jours, pagination, heure doublée et export daté
+[21/130] tests/dashboard.spec.ts:313:1 › dashboard : refus agent et périodes invalides, affichage mobile accessible
+[22/130] tests/dashboard.spec.ts:328:1 › dashboard administrateur : filtres explicites, lisibilité et accessibilité
+[23/130] tests/dashboard.spec.ts:370:1 › dashboard : entrants séparés des sortants dans les indicateurs, agents, jours et heures
+[24/130] tests/dashboard.spec.ts:424:1 › dashboard : ancien rapport sans compteurs entrants conserve les sortants et affiche zéro
+[25/130] tests/dashboard.spec.ts:442:1 › couverture de réception : aucun agent puis poste disponible
+[26/130] tests/identity.spec.ts:85:1 › connexion, accessibilité, sécurité des routes et écran mobile
+[27/130] tests/identity.spec.ts:133:1 › admin invite un agent, réinitialise son mot de passe et révoque son accès
+[28/130] tests/identity.spec.ts:294:1 › invitation admin, QR code MFA, codes de récupération et expiration de session
+[29/130] tests/identity.spec.ts:384:1 › import CSV privé, aperçu, confirmation et contacts en français
+[30/130] tests/identity.spec.ts:498:1 › campagne, pipeline, agent attribué et notes partagées
+[31/130] tests/identity.spec.ts:664:1 › calendrier partagé, réservation, modification et annulation
+  1) tests/identity.spec.ts:664:1 › calendrier partagé, réservation, modification et annulation ────
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for locator('.pipeline-card').filter({ hasText: 'Émilie' }).first()
+
+
+      678 |     .filter({ hasText: "Émilie" })
+      679 |     .first()
+    > 680 |     .click();
+          |      ^
+      681 |   await page
+      682 |     .getByRole("button", { name: "Prendre rendez-vous", exact: true })
+      683 |     .click();
+        at /home/codexdev/unlimited-talk-server-dialer/frontend/tests/identity.spec.ts:680:6
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/identity-calendrier-partag-e31a7--modification-et-annulation/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/identity-calendrier-partag-e31a7--modification-et-annulation/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/identity-calendrier-partag-e31a7--modification-et-annulation/trace.zip
+    Usage:
+
+        npx playwright show-trace ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/identity-calendrier-partag-e31a7--modification-et-annulation/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:1839941) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[32/130] tests/identity.spec.ts:762:1 › rappel programmé, sauvegarde interrompue, reprogrammation et historique
+  2) tests/identity.spec.ts:762:1 › rappel programmé, sauvegarde interrompue, reprogrammation et historique 
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for locator('.pipeline-card').filter({ hasText: 'Émilie' }).first()
+
+
+      775 |     .filter({ hasText: "Émilie" })
+      776 |     .first()
+    > 777 |     .click();
+          |      ^
+      778 |   await page
+      779 |     .getByRole("button", { name: "Programmer un rappel", exact: true })
+      780 |     .click();
+        at /home/codexdev/unlimited-talk-server-dialer/frontend/tests/identity.spec.ts:777:6
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/identity-rappel-programmé--ebf51-programmation-et-historique/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/identity-rappel-programmé--ebf51-programmation-et-historique/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/identity-rappel-programmé--ebf51-programmation-et-historique/trace.zip
+    Usage:
+
+        npx playwright show-trace ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/identity-rappel-programmé--ebf51-programmation-et-historique/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:1842171) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[33/130] tests/identity.spec.ts:885:1 › conversations et agenda : filtre et TXT avec le vrai serveur et PostgreSQL
+[34/130] tests/inbound-callback.spec.ts:229:1 › entrant : la fiche affiche les coordonnées et appelle le client sans quitter la page
+[35/130] tests/inbound-callback.spec.ts:270:3 › entrant : Non intéressé reste appelable en manuel, Ne pas contacter=false
+[36/130] tests/inbound-callback.spec.ts:270:3 › entrant : Non intéressé reste appelable en manuel, Ne pas contacter=true
+[37/130] tests/inbound-callback.spec.ts:291:1 › entrant : numéro masqué, aucune tentative d’appel
+[38/130] tests/inbound-callback.spec.ts:307:1 › entrant : refus de réservation visible et nouvelle tentative possible
+[39/130] tests/inbound-callback.spec.ts:331:3 › historique entrant : fiche et rappel depuis un appel avec suivi=true
+[40/130] tests/inbound-callback.spec.ts:331:3 › historique entrant : fiche et rappel depuis un appel avec suivi=false
+[41/130] tests/inbound-callback.spec.ts:352:1 › fiche entrante : mobile et accessibilité
+[42/130] tests/inbound-callback.spec.ts:373:1 › entrant : un appelant non importé peut être rappelé sans créer de contact
+[43/130] tests/inbound-callback.spec.ts:391:1 › historique sans suivi : Ne pas contacter interdit le rappel
+[44/130] tests/inbound-callback.spec.ts:412:3 › rappel direct entrant depuis Liste : une seule réservation et fiche client ouverte
+[45/130] tests/inbound-callback.spec.ts:412:3 › rappel direct entrant depuis Pipeline : une seule réservation et fiche client ouverte
+[46/130] tests/inbound-callback.spec.ts:412:3 › rappel direct entrant depuis Historique : une seule réservation et fiche client ouverte
+[47/130] tests/inbound-callback.spec.ts:474:1 › conversation : rappeler un appel manuel sans campagne, puis raccrocher depuis la conversation
+[48/130] tests/inbound-callback.spec.ts:499:1 › conversation : Ne pas contacter reste refusé par le serveur
+[49/130] tests/inbound-callback.spec.ts:513:1 › conversation : erreur visible, nouvelle tentative possible et affichage mobile accessible
+[50/130] tests/inbound-callback.spec.ts:548:3 › rappel direct : numéro indisponible sans réservation {"dnc":true}
+[51/130] tests/inbound-callback.spec.ts:548:3 › rappel direct : numéro indisponible sans réservation {"hidden":true}
+[52/130] tests/inbound-callback.spec.ts:563:1 › historique entrant sans suivi : rappeler ouvre les coordonnées disponibles
+[53/130] tests/inbound-callback.spec.ts:586:1 › liste entrante : actions visibles et accessibles sur mobile
+[54/130] tests/inbound-callback.spec.ts:616:3 › qualification et RDV dans un suivi entrant connu
+[55/130] tests/inbound-callback.spec.ts:616:3 › qualification et RDV dans un suivi entrant inconnu
+[56/130] tests/inbound-callback.spec.ts:767:1 › appel reçu sans suivi : ouvrir la qualification depuis l’historique
+[57/130] tests/inbound-callback.spec.ts:824:3 › entrant : accès explicite à la fiche depuis Liste, sans ouvrir l’historique
+[58/130] tests/inbound-callback.spec.ts:824:3 › entrant : accès explicite à la fiche depuis Pipeline, sans ouvrir l’historique
+[59/130] tests/inbound-callback.spec.ts:851:1 › entrant : enregistrement, rendez-vous confirmé et sa fiche complète sur mobile
+[60/130] tests/inbound-callback.spec.ts:951:1 › conversations : le dernier rendez-vous annulé reste distinct de l’appel et de son audio
+[61/130] tests/inbound.spec.ts:107:1 › réception : réglages admin, prise en charge, rappel et historique partagés en PostgreSQL
+[62/130] tests/inbound.spec.ts:311:1 › erreur de chargement : aucune fausse liste vide ni création annoncée
+[63/130] tests/incoming-session.spec.ts:227:1 › réception : inscription SDK bloquée puis reprise automatique avec un téléphone neuf
+  3) tests/incoming-session.spec.ts:227:1 › réception : inscription SDK bloquée puis reprise automatique avec un téléphone neuf 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Réception ouverte', { exact: true })
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Réception ouverte', { exact: true }) with timeout 20000ms
+      - waiting for getByText('Réception ouverte', { exact: true })
+
+
+      239 |   await expect(
+      240 |     page.getByText("Réception ouverte", { exact: true }),
+    > 241 |   ).toBeVisible({ timeout: 20_000 });
+          |     ^
+      242 |   expect(f.tokenRequests).toBe(1);
+      243 |   expect((await proof(page)).created).toBe(2);
+      244 |   expect((await proof(page)).destroyed).toBe(1);
+        at /home/codexdev/unlimited-talk-server-dialer/frontend/tests/incoming-session.spec.ts:241:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-session-réception-72442-ique-avec-un-téléphone-neuf/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-session-réception-72442-ique-avec-un-téléphone-neuf/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-session-réception-72442-ique-avec-un-téléphone-neuf/trace.zip
+    Usage:
+
+        npx playwright show-trace ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-session-réception-72442-ique-avec-un-téléphone-neuf/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:1855175) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[64/130] tests/incoming-session.spec.ts:248:1 › réception : erreur SDK sans événement de déconnexion puis nouvel appel sans deuxième clic
+  4) tests/incoming-session.spec.ts:248:1 › réception : erreur SDK sans événement de déconnexion puis nouvel appel sans deuxième clic 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Réception ouverte', { exact: true })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Réception ouverte', { exact: true }) with timeout 10000ms
+      - waiting for getByText('Réception ouverte', { exact: true })
+
+
+      280 |   await expect(
+      281 |     page.getByText("Réception ouverte", { exact: true }),
+    > 282 |   ).toBeVisible({ timeout: 10_000 });
+          |     ^
+      283 |   expect(f.tokenRequests).toBe(1);
+      284 |   expect((await proof(page)).registrations).toBe(2);
+      285 |   expect((await proof(page)).created).toBe(2);
+        at /home/codexdev/unlimited-talk-server-dialer/frontend/tests/incoming-session.spec.ts:282:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-session-réception-b2b38-el-appel-sans-deuxième-clic/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-session-réception-b2b38-el-appel-sans-deuxième-clic/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-session-réception-b2b38-el-appel-sans-deuxième-clic/trace.zip
+    Usage:
+
+        npx playwright show-trace ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-session-réception-b2b38-el-appel-sans-deuxième-clic/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:1856202) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[65/130] tests/incoming-session.spec.ts:302:1 › réception : renouvellement après trois indisponibilités sans pause et pause volontaire respectée
+  5) tests/incoming-session.spec.ts:302:1 › réception : renouvellement après trois indisponibilités sans pause et pause volontaire respectée 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 4
+    Received: 3
+
+    Call Log:
+    - Timeout 25000ms exceeded while waiting on the predicate
+
+      320 |     device.handlers.get("tokenWillExpire")?.();
+      321 |   });
+    > 322 |   await expect.poll(() => f.tokenRequests, { timeout: 25_000 }).toBe(4);
+          |                                                                 ^
+      323 |   await expect(
+      324 |     page.getByText("Réception ouverte", { exact: true }),
+      325 |   ).toBeVisible();
+        at /home/codexdev/unlimited-talk-server-dialer/frontend/tests/incoming-session.spec.ts:322:65
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-session-réception-a8d8b--pause-volontaire-respectée/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-session-réception-a8d8b--pause-volontaire-respectée/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-session-réception-a8d8b--pause-volontaire-respectée/trace.zip
+    Usage:
+
+        npx playwright show-trace ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-session-réception-a8d8b--pause-volontaire-respectée/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:1858314) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[66/130] tests/incoming-session.spec.ts:384:1 › déconnexion entrante : microphone fermé avant la réponse, échec récupéré sans reconnexion automatique
+[67/130] tests/incoming-session.spec.ts:433:1 › changement de mot de passe : ancienne réception détruite même lorsque le compte reste le même
+[68/130] tests/incoming-session.spec.ts:467:1 › appel entrant actif : ouvrir et fermer la qualification conserve le média
+[69/130] tests/incoming-workflow.spec.ts:27:1 › API réelle : recevoir, répondre, naviguer, raccrocher et retrouver un appel manqué
+[70/130] tests/incoming.spec.ts:7:1 › réception globale : réponse explicite, navigation, pause sans couper et confirmation serveur
+  6) tests/incoming.spec.ts:7:1 › réception globale : réponse explicite, navigation, pause sans couper et confirmation serveur 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Réception ouverte', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Réception ouverte', { exact: true }) with timeout 5000ms
+      - waiting for getByText('Réception ouverte', { exact: true })
+
+
+      169 |   await expect(
+      170 |     page.getByText("Réception ouverte", { exact: true }),
+    > 171 |   ).toBeVisible();
+          |     ^
+      172 |   active = true;
+      173 |   await page.evaluate(() =>
+      174 |     (window as unknown as { ringIncoming: () => void }).ringIncoming(),
+        at /home/codexdev/unlimited-talk-server-dialer/frontend/tests/incoming.spec.ts:171:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-réception-globale-4f907-per-et-confirmation-serveur/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-réception-globale-4f907-per-et-confirmation-serveur/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-réception-globale-4f907-per-et-confirmation-serveur/trace.zip
+    Usage:
+
+        npx playwright show-trace ../qa-reports/evidence/browser-artifacts/pool-legacy-release-prepared/incoming-réception-globale-4f907-per-et-confirmation-serveur/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:1859817) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[71/130] tests/phone.spec.ts:149:1 › un compte agent dispose du téléphone et garde la conversation pendant la consultation du calendrier
+[72/130] tests/phone.spec.ts:204:1 › appel désactivé : commandes visibles, aucun SDK chargé ni jeton demandé
+[73/130] tests/phone.spec.ts:229:1 › conversation persistante pendant la navigation et confirmation serveur du raccrochage
+[74/130] tests/phone.spec.ts:293:1 › rechargement : réservation restaurée, aucune relance automatique
+[75/130] tests/phone.spec.ts:322:1 › raccrochage pendant connect : le média tardif est fermé sans nouvel appel
+[76/130] tests/phone.spec.ts:355:1 › déconnexion pendant la réservation : aucune activation tardive du SDK
+[77/130] tests/phone.spec.ts:404:1 › la lecture d’une archive est arrêtée avant de connecter l’appel
+[78/130] tests/phone.spec.ts:456:1 › révocation de session : média fermé avant le prochain rendu
+[79/130] tests/phone.spec.ts:481:1 › échec de déconnexion : session conservée et média fermé sans relance
+[80/130] tests/phone.spec.ts:520:1 › saisie libre conservée pendant la navigation, numéro invalide sans appel
+[81/130] tests/phone.spec.ts:561:1 › numéro non autorisé : refus lisible et aucun chargement du SDK
+[82/130] tests/phone.spec.ts:584:1 › refus manuel 409 et 404 : raison visible, saisie disponible et nouvel appel possible
+[83/130] tests/phone.spec.ts:632:1 › appel normal long : aucune coupure après dix minutes
+[84/130] tests/phone.spec.ts:671:1 › Boîte vocale raccroche immédiatement et classe une seule fois le bon appel
+[85/130] tests/pool-workflow.spec.ts:3:1 › API réelle : composeur partagé, réponse automatique, qualification et rendez-vous
+[86/130] tests/sidebar.spec.ts:54:1 › menu administrateur : petit écran, molette et clavier atteignent tous les liens
+[87/130] tests/sidebar.spec.ts:104:1 › menu mobile et tablette : aucune sortie horizontale, même entre 700 et 760 pixels
+[88/130] tests/team-calendar.spec.ts:222:1 › équipe : recherche, sélection entre pages et enregistrement atomique
+[89/130] tests/team-calendar.spec.ts:284:1 › équipe : sélectionner une page respecte les agents désactivés
+[90/130] tests/team-calendar.spec.ts:316:1 › calendrier : vues visuelles, couleurs, fuseaux et fiche du rendez-vous
+[91/130] tests/team-calendar.spec.ts:382:1 › calendrier : charge toutes les pages et respecte la semaine du changement d’heure
+[92/130] tests/team-calendar.spec.ts:406:1 › agenda : téléchargement TXT par journée, filtres conservés et reprise après erreur
+(node:1863645) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[93/130] tests/autodialer.spec.ts:500:1 › composeur : actualisation puis reprise ici sans faux conflit de navigateur
+[94/130] tests/autodialer.spec.ts:530:1 › agent : rappel prioritaire, pause sans raccrochage puis reprise explicite
+[95/130] tests/autodialer.spec.ts:572:3 › agent : erreur temporaire beforeCommit, même demande et un seul appel sans Reprendre
+[96/130] tests/autodialer.spec.ts:572:3 › agent : erreur temporaire afterCommit, même demande et un seul appel sans Reprendre
+[97/130] tests/autodialer.spec.ts:610:1 › agent : Arrêter pendant la récupération empêche toute répétition tardive
+[98/130] tests/autodialer.spec.ts:641:1 › agent : boîte vocale filtrée avant connexion, puis appel suivant sans pause
+[99/130] tests/autodialer.spec.ts:674:3 › agent : erreur call sans réponse, dix secondes puis prochain contact sans Reprendre
+[100/130] tests/autodialer.spec.ts:674:3 › agent : erreur device-call sans réponse, dix secondes puis prochain contact sans Reprendre
+[101/130] tests/autodialer.spec.ts:674:3 › agent : erreur device-outbound sans réponse, dix secondes puis prochain contact sans Reprendre
+[102/130] tests/autodialer.spec.ts:674:3 › agent : erreur device-not-found sans réponse, dix secondes puis prochain contact sans Reprendre
+[103/130] tests/autodialer.spec.ts:717:3 › agent : erreur microphone, pause conservée après la fin serveur
+[104/130] tests/autodialer.spec.ts:717:3 › agent : erreur device-global, pause conservée après la fin serveur
+[105/130] tests/autodialer.spec.ts:717:3 › agent : erreur disconnect-media, pause conservée après la fin serveur
+[106/130] tests/autodialer.spec.ts:746:1 › agent : après la fin serveur, aucun appel avant dix secondes puis reprise automatique
+[107/130] tests/autodialer.spec.ts:776:1 › agent : Attendre reste visible pendant la navigation et bloque jusqu’à Reprendre les appels
+[108/130] tests/autodialer.spec.ts:845:1 › fiche pendant l’appel : conserve la saisie sur le bon client lorsque l’enchaînement continue
+[109/130] tests/autodialer.spec.ts:971:1 › fin d’appel : une confirmation Non intéressé périmée se recharge et reste liée au bon contact
+[110/130] tests/autodialer.spec.ts:1033:1 › fiche courante : une ancienne confirmation ne masque pas le client suivant
+[111/130] tests/autodialer.spec.ts:1068:1 › qualification : sans RDV, la fiche passe directement au prochain contact
+[112/130] tests/autodialer.spec.ts:1139:1 › qualification : une nouvelle tentative sur le même contact repart de sa fiche enregistrée
+[113/130] tests/autodialer.spec.ts:1169:1 › qualification : conflit de réservation conserve les réponses jusqu’au rechargement explicite
+[114/130] tests/autodialer.spec.ts:1233:1 › fiche pendant l’appel : réservation sans fenêtre bloquante et passage à RDV booké
+[115/130] tests/autodialer.spec.ts:1302:1 › administrateur : un numéro suffit, sans horaires ni règles régionales
+[116/130] tests/autodialer.spec.ts:1367:1 › agent : changement d’avis confirmé rétablit RDV et rappel, sans action pour Ne pas contacter
+[117/130] tests/autodialer.spec.ts:1425:1 › refus du microphone : aucun composeur serveur ni appel
+[118/130] tests/autodialer.spec.ts:1448:1 › qualification : refus temporaire, texte postal conservé et nouvelle confirmation possible
+[119/130] tests/autodialer.spec.ts:1514:1 › qualification : présences, isolation et Hydro enregistrés avec le RDV
+[120/130] tests/autodialer.spec.ts:1594:3 › qualification : année de construction texte facultatif Vers 1970, conservée avec le RDV
+[121/130] tests/autodialer.spec.ts:1594:3 › qualification : année de construction texte facultatif vide, conservée avec le RDV
+[122/130] tests/autodialer.spec.ts:1639:1 › qualification : fiche v2 ouverte en v3 sans modifier l’ancienne réponse
+[123/130] tests/autodialer.spec.ts:1684:1 › qualification : ancien commentaire conservé sans deviner le choix isolation
+[124/130] tests/autodialer.spec.ts:1722:1 › qualification libre : rendez-vous accepté sans aucune réponse
+[125/130] tests/autodialer.spec.ts:1761:1 › qualification libre : sauvegarde partielle pendant l’appel, mots exacts et texte long
+(node:1873274) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[126/130] tests/workstation.spec.ts:79:1 › agent : vrai microphone simulé, indicateur, son, arrêt et navigation
+[127/130] tests/workstation.spec.ts:192:1 › refus d’autorisation lisible, puis nouvelle tentative
+[128/130] tests/workstation.spec.ts:244:1 › autorisation tardive après annulation : aucune capture persistante
+[129/130] tests/workstation.spec.ts:294:1 › arrêt automatique et déconnexion du périphérique
+[130/130] tests/workstation.spec.ts:361:1 › écran mobile accessible et accès avec une vraie session d’agent
+  6 failed
+    tests/identity.spec.ts:664:1 › calendrier partagé, réservation, modification et annulation ─────
+    tests/identity.spec.ts:762:1 › rappel programmé, sauvegarde interrompue, reprogrammation et historique 
+    tests/incoming-session.spec.ts:227:1 › réception : inscription SDK bloquée puis reprise automatique avec un téléphone neuf 
+    tests/incoming-session.spec.ts:248:1 › réception : erreur SDK sans événement de déconnexion puis nouvel appel sans deuxième clic 
+    tests/incoming-session.spec.ts:302:1 › réception : renouvellement après trois indisponibilités sans pause et pause volontaire respectée 
+    tests/incoming.spec.ts:7:1 › réception globale : réponse explicite, navigation, pause sans couper et confirmation serveur 
+  4 skipped
+  120 passed (9.7m)
+ Container ut-pool-release-20261129-api-1  Recreate
+ Container ut-pool-release-20261129-api-1  Recreated
+ Container ut-pool-release-20261129-api-1  Starting
+ Container ut-pool-release-20261129-api-1  Started
+ Container ut-pool-release-20261129-api-1  Waiting
+ Container ut-pool-release-20261129-api-1  Healthy
+Traceback (most recent call last):
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/verify_browser.py", line 79, in <module>
+    subprocess.run(['npm','run','test:browser',*(['--',*sys.argv[1:]] if len(sys.argv)>1 else [])],cwd=root/'frontend',env=env,check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['npm', 'run', 'test:browser']' returned non-zero exit status 1.

@@ -19,7 +19,11 @@ class FakeCall {
   }
 }
 export class Device {
-  audio = { setInputDevice: async () => {}, unsetInputDevice: async () => {} };
+  audio = {
+    incoming: () => true,
+    setInputDevice: async () => {},
+    unsetInputDevice: async () => {},
+  };
   constructor() {
     proof.created += 1;
   }

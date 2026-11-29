@@ -1,0 +1,18 @@
+{
+  "working_diff_sha256": "c38947128f6af117ef2c659f7017d63035e7e0115f9cd0d23925f376e6103b18",
+  "check": "pool-runtime-sdk-sound-final",
+  "command": [
+    "npm",
+    "run",
+    "test:phone"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer/frontend",
+  "revision": "81be4f3bada60876503ffc12281cf36a146c3efa",
+  "started_at": "2026-11-29T18:58:32.208171+00:00",
+  "finished_at": "2026-11-29T18:58:33.150490+00:00",
+  "duration_seconds": 0.942,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/pool-runtime-sdk-sound-final.log",
+  "log_sha256": "1c7c8fd03888485703ca732b2ef6092c777fce1ee1020a8606452321a12dcf01"
+}
