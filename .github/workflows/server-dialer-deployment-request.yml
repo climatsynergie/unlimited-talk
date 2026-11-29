@@ -15,7 +15,7 @@ jobs:
       - name: Dispatch normal protected deployment after both exact-source checks
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REQUESTED_REVISION: 81be4f3bada60876503ffc12281cf36a146c3efa
+          REQUESTED_REVISION: 1b4af137ee2abb87b105876e70e95c07fad1ca83
         run: |
           python3 - <<'PYCODE'
           import json,os,subprocess
