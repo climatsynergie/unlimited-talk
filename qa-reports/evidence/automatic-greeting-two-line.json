@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "a48636e84bfb6ca563387937e0db182c7468389285a5a193aaea4714f81a4a26",
+  "check": "automatic-greeting-two-line",
+  "command": [
+    "env",
+    "SERVER_POOL_TEST_IMAGE=unlimited-talk-pool:qa",
+    "python3",
+    "tests/verify_server_dialer_pool.py",
+    "server-dialer-two-line-integration.py"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "978c5b89bda4cf9a9e2c21e2a7b1a85a794ed519",
+  "started_at": "2026-11-30T16:00:10.820923+00:00",
+  "finished_at": "2026-11-30T16:00:54.856538+00:00",
+  "duration_seconds": 44.036,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/automatic-greeting-two-line.log",
+  "log_sha256": "e0e6314b550bdeb83b68470b1a426553ec0c403e65fce19ceae6d54e90135ccc"
+}

@@ -8,6 +8,7 @@ from twilio.twiml.voice_response import VoiceResponse
 from app.identity.service import query
 from app.telephony.routes import signed_form
 from app.telephony.twilio_voice import webhook_url,incoming_identity
+from app.telephony.vmhunter_screen import GREETING
 from app.telephony.pool import core,ledger,runtime
 
 router=APIRouter(prefix='/api/telephony/twilio')
@@ -33,6 +34,19 @@ def render(db,profile,row):
         response.redirect(webhook_url(profile,'pool-wait',row.id),method='POST')
     return str(response)
 
+def greeting(db,profile,row):
+    # The root answer fetch owns this announcement. A durable claim prevents
+    # retries from replaying it; it is not evidence the recipient heard it.
+    # Never inject audio after Dial has been emitted or into a terminal call.
+    if row.state not in {core.State.SCREENING,core.State.OFFERED}:return None
+    if runtime.context(db,row.id).get('greeting_emitted_at'):return None
+    if query(db,'SELECT bridge_emitted_at FROM staging.pool_attempts WHERE id=:id',id=row.id).scalar_one() is not None:return None
+    runtime.update_context(db,row.id,dict(greeting_emitted_at=runtime.now(db)))
+    response=VoiceResponse()
+    response.say(GREETING,language='fr-CA',voice='Polly.Chantal')
+    response.redirect(webhook_url(profile,'pool-wait',row.id),method='POST')
+    return str(response)
+
 def step(request,profile,identifier,params,*,answer=False):
     with request.app.state.engine.begin() as db:
         row=runtime.parent(db,profile,identifier,params,answer=answer)
@@ -43,7 +57,7 @@ def step(request,profile,identifier,params,*,answer=False):
         with request.app.state.engine.begin() as db:row=runtime.assign_once(db,profile,identifier)
     with request.app.state.engine.begin() as db:
         row=runtime.locked(db,identifier)
-        return row,render(db,profile,row)
+        return row,(greeting(db,profile,row) if answer else None) or render(db,profile,row)
 
 def apply(request,profile,kind,identifier,params):
     with request.app.state.engine.begin() as db:
@@ -57,10 +71,11 @@ async def callback(request,kind,identifier):
     profile,params=await signed_form(request,kind,identifier)
     if kind in {'pool-answer','pool-wait'}:
         if kind=='pool-answer':
-            # There is no campaign-level evidence of express consent for a
-            # recorded hold message. Do not insert Say/Play or a minute queue.
-            await run_in_threadpool(apply,request,profile,kind,identifier,params)
-        # Hold this initial TwiML fetch, not a media participant. No DB connection
+            # Respond immediately with the opening, while the worker continues
+            # callee-only classification and reserves a real agent if eligible.
+            _,xml=await run_in_threadpool(step,request,profile,identifier,params,answer=True)
+            return Response(xml,media_type='application/xml')
+        # Hold the wait fetch, not a media participant. No DB connection
         # is held across sleeps or provider I/O; the worker handles analysis.
         end=asyncio.get_running_loop().time()+1.8
         while True:

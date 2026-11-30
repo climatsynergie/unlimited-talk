@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "a48636e84bfb6ca563387937e0db182c7468389285a5a193aaea4714f81a4a26",
+  "check": "automatic-greeting-build",
+  "command": [
+    "npm",
+    "--prefix",
+    "frontend",
+    "run",
+    "build"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "978c5b89bda4cf9a9e2c21e2a7b1a85a794ed519",
+  "started_at": "2026-11-30T15:59:51.443439+00:00",
+  "finished_at": "2026-11-30T15:59:54.736477+00:00",
+  "duration_seconds": 3.293,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/automatic-greeting-build.log",
+  "log_sha256": "d1e2d8aa235ac48e82220b995808bcc0f2108a98c35b96f8f570717cbf8882b1"
+}

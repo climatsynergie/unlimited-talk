@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "a48636e84bfb6ca563387937e0db182c7468389285a5a193aaea4714f81a4a26",
+  "check": "automatic-greeting-phone",
+  "command": [
+    "npm",
+    "--prefix",
+    "frontend",
+    "run",
+    "test:phone"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "978c5b89bda4cf9a9e2c21e2a7b1a85a794ed519",
+  "started_at": "2026-11-30T16:00:10.856362+00:00",
+  "finished_at": "2026-11-30T16:00:13.295769+00:00",
+  "duration_seconds": 2.439,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/automatic-greeting-phone.log",
+  "log_sha256": "843a23c9f4998dd46bee6704b53c29c6bbff4d4de9cf2b29758f4c5e499f9317"
+}

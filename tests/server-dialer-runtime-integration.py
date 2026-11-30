@@ -17,7 +17,7 @@ from app.identity.security import COOKIE,CSRF_COOKIE,new_token,digest
 from app.main import app,lifespan
 from app.telephony import vmhunter as vm,completion
 from app.telephony.twilio_voice import ManualVoiceProfile,webhook_url,incoming_identity
-from app.telephony.pool import runtime,ledger,config,presence
+from app.telephony.pool import runtime,ledger,config,presence,hooks
 from app.telephony.pool.worker import Worker
 from app.telephony.pool.observer import Composite
 from app.telephony.vmhunter_observer import Store,ProviderQuota
@@ -195,6 +195,21 @@ def read(identifier):
     with engine.connect() as db:return ledger.read(db,identifier)
 first=read(plans[0].id)
 params=dict(CallSid=first.call_sid,From=first.caller_number,To=first.destination,Direction='outbound-api',CallStatus='in-progress')
+# The announcement uses additive context, not a new schema/snapshot. A failed
+# transaction must roll back the claim and leave this call eligible to greet.
+class RollbackGreeting(Exception):pass
+try:
+    with engine.begin() as db:
+        pending=runtime.parent(db,profile,first.id,params|dict(AccountSid=profile.account_sid),answer=True)
+        snapshot=ledger.encode(pending)
+        assert ET.fromstring(hooks.greeting(db,profile,pending)).find('Say') is not None
+        assert runtime.context(db,first.id).get('greeting_emitted_at')
+        assert ledger.encode(ledger.read(db,first.id))==snapshot
+        raise RollbackGreeting()
+except RollbackGreeting:pass
+with engine.connect() as db:
+    assert not runtime.context(db,first.id).get('greeting_emitted_at')
+    assert ledger.read(db,first.id).answered_at is None
 store=Composite(Store(engine,profile,pilot,provider_quota=ProviderQuota(100000)))
 def analyse(verdict='HUMAN',reason='HUMAN'):
     deadline=time.monotonic()+5
@@ -208,10 +223,16 @@ def analyse(verdict='HUMAN',reason='HUMAN'):
 with ThreadPoolExecutor(max_workers=1) as pool:
     analysis=pool.submit(analyse)
     xml=signed('pool-answer',first.id,params)
-    assert xml.find('Say') is None,'Shared cold calls must not insert a recorded hold announcement'
+    assert xml.find('Say').text=='Bonjour, ici Maisonverte Québec. Un conseiller vous répond dans un instant.'
+    assert xml.find('Say').attrib==dict(language='fr-CA',voice='Polly.Chantal')
+    assert xml.find('Dial') is None and xml.find('Redirect') is not None
     analysis.result(timeout=10)
+    with ThreadPoolExecutor(max_workers=4) as retries:
+        duplicates=list(retries.map(lambda _:signed('pool-answer',first.id,params),range(4)))
+    assert all(xml.find('Say') is None for xml in duplicates),'Concurrent answer retries replayed speech'
     xml=signed('pool-wait',first.id,params)
 assert xml.find('Dial/Client') is not None,'Human answer was not routed to a real pool agent'
+assert xml.find('Say') is None,'Wait callback replayed the opening'
 current=read(first.id)
 winner=next(a for a in agents if a.id==current.actor_id)
 assert current.registration_id==winner.registration
@@ -224,6 +245,7 @@ child='CA'+uuid4().hex
 child_fields=dict(CallSid=child,ParentCallSid=first.call_sid,From=first.caller_number,To='client:'+incoming_identity(winner.registration))
 signed('pool-agent-answer',first.id,child_fields)
 assert read(first.id).state.value=='connected'
+assert signed('pool-answer',first.id,params).find('Say') is None,'Answer retry injected speech into a conversation'
 with engine.connect() as db:
     assert query(db,'SELECT state FROM staging.voice_intents WHERE id=:id',id=first.id).scalar_one()=='answered'
     assert not config.occupancy(db,profile.account_sid)['total']>3,'Projected calls were double-counted'
@@ -254,7 +276,7 @@ claim=store.claim(dict(intent_id=str(second.id),call_sid=second.call_sid,pilot_i
 assert claim
 store.result(claim,vm.Result('MACHINE','MACHINE'),stop_confirmed=True)
 xml=signed('pool-answer',second.id,second_fields)
-assert xml.find('Hangup') is not None and xml.find('Dial') is None
+assert xml.find('Hangup') is not None and xml.find('Dial') is None and xml.find('Say') is None
 signed('pool-status',second.id,{**second_fields,'CallStatus':'completed','SequenceNumber':'3'})
 with engine.begin() as db:
     runtime.settle_unassigned(db,second.id)
@@ -266,6 +288,8 @@ signed('pool-status',third.id,{**third_fields,'SequenceNumber':'1'})
 claim=store.claim(dict(intent_id=str(third.id),call_sid=third.call_sid,pilot_id=str(pilot.identifier)));assert claim
 store.result(claim,vm.Result('MACHINE','INITIALSILENCE'),stop_confirmed=True)
 xml=signed('pool-answer',third.id,third_fields)
+assert xml.find('Say') is not None and xml.find('Dial') is None
+xml=signed('pool-wait',third.id,third_fields)
 assert xml.find('Dial/Client') is not None,'Silence was incorrectly discarded as voicemail'
 active=read(third.id)
 recipient=next(a for a in agents if a.id==active.actor_id)
@@ -325,6 +349,6 @@ print(json.dumps(dict(status='PASS',real_http=True,postgres=True,real_pstn_calls
     voicemail_filtered_before_agent=True,machine_updates_pipeline=True,initial_silence_passes=True,
     wrong_child_rejected=True,pause_preserves_conversation=True,resume_during_call=True,durable_hangup=True,expired_reservation_recovered=True,reporting_live_modes=True,
     slow_discovery_does_not_block_reception=True,no_discovery_without_capacity=True,local_jit_disabled=True,
-    shared_hold_announcement_absent=True,screening_deadline_ms=runtime.POLICY.screen_deadline_ms,
+    shared_french_opening_once=True,screening_deadline_ms=runtime.POLICY.screen_deadline_ms,
     provider_refusal_no_pause=True,preconnect_failure_no_pause=True,no_answer_no_pause=True,ambiguous_create_never_retried=True)),flush=True)
 server.should_exit=True;thread.join(timeout=10);engine.dispose();policy_patch.stop()

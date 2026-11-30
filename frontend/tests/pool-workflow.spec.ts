@@ -114,7 +114,7 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
     .selectOption(fixture.campaign);
   await expect(shared.getByRole("status")).toContainText("Prêt à démarrer");
   await page.screenshot({
-    path: "../qa-reports/evidence/workstation-default-stopped.png",
+    path: `../qa-reports/evidence/${process.env.QA_SCREENSHOT_PREFIX ?? "workstation-default"}-stopped.png`,
     fullPage: true,
   });
   // A failed control-plane request must be visible and leave the start action
@@ -281,14 +281,14 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
     ),
   ).toBe(true);
   await page.screenshot({
-    path: "../qa-reports/evidence/workstation-default-mobile.png",
+    path: `../qa-reports/evidence/${process.env.QA_SCREENSHOT_PREFIX ?? "workstation-default"}-mobile.png`,
     fullPage: true,
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
   expect(exceptions).toEqual([]);
   expect(external).toEqual([]);
   await page.screenshot({
-    path: "../qa-reports/evidence/workstation-default-booking.png",
+    path: `../qa-reports/evidence/${process.env.QA_SCREENSHOT_PREFIX ?? "workstation-default"}-booking.png`,
     fullPage: true,
   });
 });

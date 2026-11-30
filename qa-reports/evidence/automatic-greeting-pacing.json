@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "a48636e84bfb6ca563387937e0db182c7468389285a5a193aaea4714f81a4a26",
+  "check": "automatic-greeting-pacing",
+  "command": [
+    "env",
+    "SERVER_POOL_TEST_IMAGE=unlimited-talk-pool:qa",
+    "python3",
+    "tests/verify_server_dialer_pool.py",
+    "server-dialer-pacing-integration.py"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "978c5b89bda4cf9a9e2c21e2a7b1a85a794ed519",
+  "started_at": "2026-11-30T16:01:00.974265+00:00",
+  "finished_at": "2026-11-30T16:01:32.468022+00:00",
+  "duration_seconds": 31.494,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/automatic-greeting-pacing.log",
+  "log_sha256": "30b4a235cf6a16c0b6f8cf60bee0d9b9816a56ec3d74f6544327e6df12f70a68"
+}

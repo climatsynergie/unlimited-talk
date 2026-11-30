@@ -37,6 +37,6 @@ def run(root,folder,token):
     server.socket=context.wrap_socket(server.socket,server_side=True)
     threading.Thread(target=server.serve_forever,daemon=True).start()
     try:
-        env=os.environ|dict(UI_TEST_URL='https://localhost:18443',QA_FIXTURE_TOKEN=token,QA_REAL_POOL_WORKFLOW='1',QA_EVIDENCE_MODE='pool-real')
+        env=os.environ|dict(UI_TEST_URL='https://localhost:18443',QA_FIXTURE_TOKEN=token,QA_REAL_POOL_WORKFLOW='1',QA_EVIDENCE_MODE=os.environ.get('QA_EVIDENCE_MODE','pool-real'))
         subprocess.run(['npx','playwright','test','pool-workflow.spec.ts'],cwd=root/'frontend',env=env,check=True,timeout=200)
     finally:server.shutdown();server.server_close()

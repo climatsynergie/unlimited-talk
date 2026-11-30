@@ -58,6 +58,9 @@ def run(f):
         with engine.begin() as db:runtime.decide(db,row.id)
     def connect(row):
         xml=f['signed']('pool-answer',row.id,fields(row))
+        assert xml.find('Say') is not None and xml.find('Dial') is None
+        xml=f['signed']('pool-wait',row.id,fields(row))
+        assert xml.find('Say') is None
         assert xml.find('Dial/Client') is not None
         assigned=read(row.id);assert assigned.actor_id==agent.id
         agent.request('POST','/api/inbound/reception/offers/'+str(row.id),dict(registration_id=str(agent.registration),accept=True))

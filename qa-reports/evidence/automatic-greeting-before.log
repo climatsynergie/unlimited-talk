@@ -1,0 +1,38 @@
+test_automatic_answer_opens_with_french_greeting_then_signed_wait (test_pool_greeting.AutomaticGreetingTests.test_automatic_answer_opens_with_french_greeting_then_signed_wait) ... FAIL
+test_confirmed_machine_or_ending_call_is_hung_up_without_speech (test_pool_greeting.AutomaticGreetingTests.test_confirmed_machine_or_ending_call_is_hung_up_without_speech) ... ok
+test_duplicate_answer_and_wait_never_repeat_greeting (test_pool_greeting.AutomaticGreetingTests.test_duplicate_answer_and_wait_never_repeat_greeting) ... FAIL
+test_emitted_agent_bridge_must_not_be_interrupted_by_speech (test_pool_greeting.AutomaticGreetingTests.test_emitted_agent_bridge_must_not_be_interrupted_by_speech) ... ok
+test_finished_call_never_plays_greeting (test_pool_greeting.AutomaticGreetingTests.test_finished_call_never_plays_greeting) ... ok
+test_wait_alone_never_adds_an_announcement (test_pool_greeting.AutomaticGreetingTests.test_wait_alone_never_adds_an_announcement) ... ok
+
+======================================================================
+FAIL: test_automatic_answer_opens_with_french_greeting_then_signed_wait (test_pool_greeting.AutomaticGreetingTests.test_automatic_answer_opens_with_french_greeting_then_signed_wait)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tests/test_pool_greeting.py", line 47, in test_automatic_answer_opens_with_french_greeting_then_signed_wait
+    self.assertEqual([item.tag for item in xml], ['Say', 'Redirect'])
+AssertionError: Lists differ: ['Pause', 'Redirect'] != ['Say', 'Redirect']
+
+First differing element 0:
+'Pause'
+'Say'
+
+- ['Pause', 'Redirect']
+?   ^ ^^^
+
++ ['Say', 'Redirect']
+?   ^ ^
+
+
+======================================================================
+FAIL: test_duplicate_answer_and_wait_never_repeat_greeting (test_pool_greeting.AutomaticGreetingTests.test_duplicate_answer_and_wait_never_repeat_greeting)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tests/test_pool_greeting.py", line 54, in test_duplicate_answer_and_wait_never_repeat_greeting
+    self.assertIsNotNone(self.receive().find('Say'))
+AssertionError: unexpectedly None
+
+----------------------------------------------------------------------
+Ran 6 tests in 5.616s
+
+FAILED (failures=2)

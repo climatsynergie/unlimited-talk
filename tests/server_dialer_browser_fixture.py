@@ -39,6 +39,9 @@ def serve(f):
         claim=store.claim(payload);assert claim
         store.result(claim,vm.Result('HUMAN','HUMAN'),stop_confirmed=True)
         xml=signed('pool-answer',row.id,{k:v for k,v in fields.items() if k!='AccountSid'})
+        assert xml.find('Say') is not None and xml.find('Dial') is None
+        xml=signed('pool-wait',row.id,{k:v for k,v in fields.items() if k!='AccountSid'})
+        assert xml.find('Say') is None
         assert xml.find('Dial/Client') is not None
         with engine.connect() as db:actual=ledger.read(db,row.id)
         assert actual.actor_id==agent.id

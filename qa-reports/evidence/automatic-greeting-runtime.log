@@ -1,0 +1,14 @@
+ Network ut-pool-proof-324f104ec312_isolated  Creating
+ Network ut-pool-proof-324f104ec312_isolated  Created
+ Container ut-pool-proof-324f104ec312-db-1  Creating
+ Container ut-pool-proof-324f104ec312-db-1  Created
+ Container ut-pool-proof-324f104ec312-db-1  Starting
+ Container ut-pool-proof-324f104ec312-db-1  Started
+pool_command_uncertain action=originate type=Uncertain
+{"status": "PASS", "real_http": true, "postgres": true, "real_pstn_calls": 0, "concurrent_agents": 3, "six_credits_for_three_agents": true, "pool_analysis_admitted": true, "human_routed": true, "offer_ownership": true, "contact_context": true, "dual_recording": true, "terminal_leg_order": true, "crm_completion": true, "aftercall_wait": true, "explicit_pause": true, "unsigned_webhook_denied": true, "voicemail_filtered_before_agent": true, "machine_updates_pipeline": true, "initial_silence_passes": true, "wrong_child_rejected": true, "pause_preserves_conversation": true, "resume_during_call": true, "durable_hangup": true, "expired_reservation_recovered": true, "reporting_live_modes": true, "slow_discovery_does_not_block_reception": true, "no_discovery_without_capacity": true, "local_jit_disabled": true, "shared_french_opening_once": true, "screening_deadline_ms": 4000, "provider_refusal_no_pause": true, "preconnect_failure_no_pause": true, "no_answer_no_pause": true, "ambiguous_create_never_retried": true}
+ Container ut-pool-proof-324f104ec312-db-1  Stopping
+ Container ut-pool-proof-324f104ec312-db-1  Stopped
+ Container ut-pool-proof-324f104ec312-db-1  Removing
+ Container ut-pool-proof-324f104ec312-db-1  Removed
+ Network ut-pool-proof-324f104ec312_isolated  Removing
+ Network ut-pool-proof-324f104ec312_isolated  Removed
