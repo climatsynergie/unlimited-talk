@@ -200,9 +200,7 @@ test("réception globale : réponse explicite, navigation, pause sans couper et 
   await bar.getByRole("button", { name: "Raccrocher", exact: true }).click();
   await expect(bar).toContainText("Vérification de l’appel");
   finished = true;
-  await bar
-    .getByRole("button", { name: "Actualiser", exact: true })
-    .click();
+  await bar.getByRole("button", { name: "Actualiser", exact: true }).click();
   await expect(bar).toHaveCount(0);
   expect(
     await page.evaluate(
