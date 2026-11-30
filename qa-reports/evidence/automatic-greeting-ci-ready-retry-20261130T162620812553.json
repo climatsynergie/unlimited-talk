@@ -1,0 +1,18 @@
+{
+  "working_diff_sha256": "27f2ec8ac4a2ffa3c891122896cd77f74e304e9628c14fe8cdc6e2802db2ea74",
+  "check": "automatic-greeting-ci-ready-retry-20261130T162620812553",
+  "command": [
+    "python3",
+    "qa-reports/tools/verify_pool_release_ci.py",
+    "77508e35ebceb6cee8f023cc6c0d5b034e23441e"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "77508e35ebceb6cee8f023cc6c0d5b034e23441e",
+  "started_at": "2026-11-30T16:26:20.812584+00:00",
+  "finished_at": "2026-11-30T16:26:21.737848+00:00",
+  "duration_seconds": 0.925,
+  "exit_code": 1,
+  "status": "FAIL",
+  "log": "qa-reports/evidence/automatic-greeting-ci-ready-retry-20261130T162620812553.log",
+  "log_sha256": "7b8ae0017357cfbcea2d77f21a834c70b6e9c1d74150fbc072a987ec393a4cdb"
+}

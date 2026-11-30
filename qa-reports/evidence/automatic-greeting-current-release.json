@@ -1,0 +1,30 @@
+{
+  "working_diff_sha256": "27f2ec8ac4a2ffa3c891122896cd77f74e304e9628c14fe8cdc6e2802db2ea74",
+  "check": "automatic-greeting-current-release",
+  "command": [
+    "ssh",
+    "-i",
+    "/home/codexdev/.ssh/unlimited-talk-staging",
+    "-o",
+    "IdentitiesOnly=yes",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "StrictHostKeyChecking=yes",
+    "-o",
+    "ConnectTimeout=10",
+    "root@143.198.41.24",
+    "readlink",
+    "-f",
+    "/srv/unlimited-talk-staging/current"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "77508e35ebceb6cee8f023cc6c0d5b034e23441e",
+  "started_at": "2026-11-30T16:26:20.805347+00:00",
+  "finished_at": "2026-11-30T16:26:22.843293+00:00",
+  "duration_seconds": 2.038,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/automatic-greeting-current-release.log",
+  "log_sha256": "cebec43b6c3d7a07aa5603a7a1fa8398e3630ce7288daf7aa3f02d8fb74045a6"
+}

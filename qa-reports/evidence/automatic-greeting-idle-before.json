@@ -1,0 +1,17 @@
+{
+  "working_diff_sha256": "0d9f933ad45209fe8cfa728904f1741946ce5a6b579e4ab9a3dc3adb5746f1ec",
+  "check": "automatic-greeting-idle-before",
+  "command": [
+    "python3",
+    "/tmp/ut-greeting-idle.py"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "77508e35ebceb6cee8f023cc6c0d5b034e23441e",
+  "started_at": "2026-11-30T16:03:47.278084+00:00",
+  "finished_at": "2026-11-30T16:04:02.498252+00:00",
+  "duration_seconds": 15.22,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/automatic-greeting-idle-before.log",
+  "log_sha256": "6f664fb38969911aaf5cd20b9c336016d7ef97b4ae3da9a3401c0bb9d5df21dc"
+}
