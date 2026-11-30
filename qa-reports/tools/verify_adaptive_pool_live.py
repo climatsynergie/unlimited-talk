@@ -34,7 +34,7 @@ html=Path('/app/web/index.html').read_text()
 asset=re.search(r'<script[^>]*src="(/assets/[^"<>]+\\.js)"',html).group(1)
 assert '..' not in asset
 digest=hashlib.sha256((Path('/app/web')/asset.lstrip('/')).read_bytes()).hexdigest()
-print(json.dumps(dict(revision=os.environ['APP_REVISION'],read_only=True,screening_deadline_ms=1000,
+print(json.dumps(dict(revision=os.environ['APP_REVISION'],read_only=True,screening_deadline_ms=runtime.POLICY.screen_deadline_ms,
  global_call_cap=20,solo_target_calls=2,indexes_verified=True,campaigns=results,asset=asset,asset_sha256=digest,real_calls_created=0)))
 '''.replace('__EXPECTED__',repr(revision))
 result=subprocess.run(['ssh','-i','/home/codexdev/.ssh/unlimited-talk-staging','-o','IdentitiesOnly=yes',

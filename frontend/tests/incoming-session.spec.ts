@@ -422,7 +422,7 @@ test("déconnexion entrante : microphone fermé avant la réponse, échec récup
       exact: true,
     });
     await bar
-      .getByRole("button", { name: "Vérifier l’appel", exact: true })
+      .getByRole("button", { name: "Actualiser", exact: true })
       .click();
     await expect(bar).toHaveCount(0);
     expect(fixture.unexpected).toEqual([]);
