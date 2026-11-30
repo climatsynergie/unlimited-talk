@@ -1,5 +1,5 @@
-# User-authorized screening and agent workspace update, through the protected release.
-name: Request verified screening and agent workspace deployment
+# User-authorized team availability. No agent start or real acceptance calls.
+name: Request verified automatic default and team availability deployment
 on:
   push:
     branches: [ops/server-dialer-deployment-20261129]
@@ -16,7 +16,7 @@ jobs:
       - name: Dispatch normal protected deployment after both exact-source checks
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REQUESTED_REVISION: ba2951b961ee5ec24383d69ff3cf11739c518c29
+          REQUESTED_REVISION: ae0beb8d09fdae972d5b9edaf44ea1240dc3790b
         run: |
           python3 - <<'PYCODE'
           import json,os,subprocess
