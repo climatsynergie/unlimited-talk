@@ -9,9 +9,10 @@ from app.identity.service import query
 from app.telephony import service,dialer_policy,dialer_service,incoming_presence
 from app.telephony.pool import core,ledger,config,presence,pacing
 
-# Leave a budget for the real provider/browser bridge. Late/uncertain detection
-# passes to a human; it never prolongs an answer with an unsolicited hold ad.
-POLICY=core.Policy(screen_deadline_ms=1000)
+# The pilot measured explicit MACHINE verdicts at 3.7 seconds. Allow that
+# bounded analysis window, but route early human/uncertain results immediately.
+# Real answer-to-agent latency remains a separate acceptance requirement.
+POLICY=core.Policy(screen_deadline_ms=4000)
 
 def now(db):return query(db,'SELECT clock_timestamp()').scalar_one()
 
@@ -163,9 +164,16 @@ def parent(db,profile,identifier,params,*,answer=False):
 def decide(db,identifier):
     row=locked(db,identifier)
     if row.state!=core.State.SCREENING:return row
-    if row.decision=='pass' and row.answered_at<now(db)-timedelta(seconds=2):
-        update_context(db,row.id,dict(outcome='abandoned_no_agent'))
-        return save(db,core.change(row,core.Action.END_CALL,state=core.State.ENDING),row)
+    if row.decision=='pass':
+        # The durable ASSIGN event marks the end of classification. Counting
+        # from answer would expire every slow result before an agent can take
+        # it. Existing ledger rows already contain this event: no schema change.
+        passed_at=query(db,"""SELECT created_at FROM staging.pool_events
+            WHERE attempt_id=:id AND action='assign' ORDER BY revision LIMIT 1""",
+            id=identifier).scalar_one_or_none() or row.answered_at
+        if passed_at<now(db)-timedelta(seconds=2):
+            update_context(db,row.id,dict(outcome='abandoned_no_agent'))
+            return save(db,core.change(row,core.Action.END_CALL,state=core.State.ENDING),row)
     if row.decision is not None:return row
     result=query(db,'SELECT * FROM staging.pool_analyses WHERE attempt_id=:id AND result_at IS NOT NULL',id=identifier).mappings().first()
     stamp=now(db)

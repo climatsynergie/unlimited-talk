@@ -27,15 +27,12 @@ function pool(): NonNullable<IncomingSession["pool"]> {
 test("shared status distinguishes receiver connection from stopped dialer", () => {
   const value = pool();
   value.mode = "stopped";
-  assert.match(poolActivityText(value), /arrêtés.*Démarrer/);
+  assert.match(poolActivityText(value), /Prêt à démarrer/);
   assert.doesNotMatch(poolActivityText(value), /sonnerie/);
 });
 
-test("shared activity reports real parallel work", () => {
-  assert.match(
-    poolActivityText(pool()),
-    /3 agents disponibles.*4 appels.*1 détection/,
-  );
+test("parallel dialing has a short agent-facing status", () => {
+  assert.match(poolActivityText(pool()), /Recherche du prochain contact/);
 });
 
 test("missing, stale and invalid telemetry never claims active dialing", () => {
@@ -56,7 +53,7 @@ test("no available actor is explicit instead of endless conversation search", ()
   const value = pool();
   value.activity!.ready_agents = 0;
   value.activity!.pending_calls = 0;
-  assert.match(poolActivityText(value), /En attente d’un agent/);
+  assert.match(poolActivityText(value), /En attente du téléphone/);
 });
 
 test("pause takes precedence over stale dialing counters", () => {

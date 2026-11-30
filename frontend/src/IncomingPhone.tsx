@@ -175,9 +175,12 @@ export function IncomingPhoneBar() {
   return (
     <>
       {poolOpen && !state.offer && !state.local ? (
-        <aside className="phone-bar" aria-label="État du composeur partagé">
+        <aside
+          className="phone-bar shared-call-bar"
+          aria-label="État des appels automatiques"
+        >
           <div>
-            <strong>Composeur partagé · {state.pool?.campaign_name}</strong>
+            <strong>{state.pool?.campaign_name}</strong>
             <p role="status">
               {state.pool?.mode === "paused"
                 ? "En pause"
@@ -215,7 +218,7 @@ export function IncomingPhoneBar() {
                 disabled={poolBusy || !state.registered}
                 onClick={() => void poolAction("start")}
               >
-                Reprendre les appels
+                Reprendre
               </button>
             )}
             <button
@@ -262,9 +265,7 @@ export function IncomingPhoneBar() {
                     )
                   }
                 >
-                  {state.pool?.mode === "ready"
-                    ? "Attendre"
-                    : "Reprendre les appels"}
+                  {state.pool?.mode === "ready" ? "Attendre" : "Reprendre"}
                 </button>
                 <button
                   className="button secondary"
@@ -350,10 +351,10 @@ export function IncomingPhoneBar() {
               </button>
             ) : null}
             <button
-              className="button secondary"
+              className="text-button"
               onClick={() => void controller.tick()}
             >
-              Vérifier l’appel
+              Actualiser
             </button>
           </div>
           {state.error ? <p role="alert">{state.error}</p> : null}

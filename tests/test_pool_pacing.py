@@ -50,7 +50,7 @@ class PacingTests(unittest.TestCase):
         for values in (dict(ready=21),dict(humans=101),dict(pending=0,certain_answers=1),dict(ready=True)):
             with self.assertRaises(ValueError):self.decision(**values)
 
-    def test_late_machine_result_does_not_hold_a_customer(self):
+    def test_machine_after_configured_deadline_does_not_hold_a_customer(self):
         from datetime import datetime,timedelta,timezone
         from uuid import uuid4
         from app.telephony.pool import core,runtime
@@ -58,9 +58,9 @@ class PacingTests(unittest.TestCase):
         row=core.Attempt(uuid4(),'AC'+'a'*32,uuid4(),uuid4(),'+14165550001','+14165550002',stamp,
             state=core.State.SCREENING,call_sid='CA'+'b'*32,answered_at=stamp)
         effect=core.classify(row,verdict='MACHINE',reason='MACHINE',stop_confirmed=True,
-            now=stamp+timedelta(milliseconds=1100),policy=runtime.POLICY)
+            now=stamp+timedelta(milliseconds=runtime.POLICY.screen_deadline_ms+100),policy=runtime.POLICY)
         self.assertEqual(effect.attempt.decision,'pass')
-        self.assertLessEqual(runtime.POLICY.screen_deadline_ms,1000)
+        self.assertEqual(runtime.POLICY.screen_deadline_ms,4000)
 
     def test_adaptive_targets_respect_risk_and_capacity(self):
         for ready in range(3,21):

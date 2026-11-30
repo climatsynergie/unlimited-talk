@@ -462,7 +462,7 @@ export function PhonePanel({
       className="panel audio-panel audio-call-status"
       aria-labelledby="calls-heading"
     >
-      <h2 id="calls-heading">Appels téléphoniques</h2>
+      <h2 id="calls-heading">Appeler un numéro</h2>
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -489,7 +489,7 @@ export function PhonePanel({
           value={state.dialNumber}
           disabled={busy}
           onChange={(event) => controller.setDialNumber(event.target.value)}
-          hint="Saisissez le numéro avec son indicatif : +1 pour le Canada, +44 pour le Royaume-Uni."
+          hint="Avec l’indicatif du pays, par exemple +1 pour le Canada."
         />
         {!state.loaded ? (
           <p role="status">Vérification du téléphone…</p>
@@ -498,9 +498,8 @@ export function PhonePanel({
         ) : null}
         {state.enabled ? (
           <p className="audio-hint">
-            Durée maximale par appel :{" "}
-            {Math.floor(state.maxDurationSeconds / 60)} minutes. Les
-            conversations sont enregistrées.
+            Appels enregistrés · {Math.floor(state.maxDurationSeconds / 60)} min
+            maximum
           </p>
         ) : null}
         {state.error ? <Notice error>{state.error}</Notice> : null}
@@ -529,10 +528,10 @@ export function PhonePanel({
           </button>
           <button
             type="button"
-            className="button secondary"
+            className="text-button"
             onClick={() => void controller.refresh()}
           >
-            Actualiser le téléphone
+            Actualiser
           </button>
           {state.intent?.state === "reserved" &&
           !state.local &&

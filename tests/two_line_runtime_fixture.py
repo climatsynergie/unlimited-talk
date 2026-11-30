@@ -47,10 +47,15 @@ def run(f):
         assert len(carrier.created)==goal
     def fields(row):
         return dict(CallSid=row.call_sid,From=row.caller_number,To=row.destination,Direction='outbound-api',CallStatus='in-progress')
-    def human(row):
+    def human(row,delay=0):
         f['signed']('pool-status',row.id,fields(row)|dict(SequenceNumber='1'))
         claim=store.claim(dict(intent_id=str(row.id),call_sid=row.call_sid,pilot_id=str(f['pilot'].identifier)))
-        assert claim;store.result(claim,f['vm'].Result('HUMAN','HUMAN'),stop_confirmed=True)
+        assert claim
+        if delay:time.sleep(delay)
+        store.result(claim,f['vm'].Result('HUMAN','HUMAN'),stop_confirmed=True)
+        # Start the durable post-classification handoff window, as the worker
+        # does. The second-human recovery test must time from this decision.
+        with engine.begin() as db:runtime.decide(db,row.id)
     def connect(row):
         xml=f['signed']('pool-answer',row.id,fields(row))
         assert xml.find('Dial/Client') is not None
@@ -72,7 +77,9 @@ def run(f):
         runtime.trim(db,profile)
         assert ledger.read(db,other.id).state==core.State.RINGING,'An unclassified answer cancelled the other line'
     claim=store.claim(dict(intent_id=str(machine.id),call_sid=machine.call_sid,pilot_id=str(f['pilot'].identifier)))
-    assert claim;store.result(claim,f['vm'].Result('MACHINE','MACHINE'),stop_confirmed=True)
+    assert claim
+    time.sleep(3.5)  # Replay the live slow verdict, rather than an instant mock.
+    store.result(claim,f['vm'].Result('MACHINE','MACHINE'),stop_confirmed=True)
     xml=f['signed']('pool-answer',machine.id,fields(machine))
     assert xml.find('Hangup') is not None and xml.find('Dial') is None
     f['signed']('pool-status',machine.id,fields(machine)|dict(CallStatus='completed',SequenceNumber='3'))
@@ -84,7 +91,7 @@ def run(f):
     assert plan() is not None,'Machine filtering did not refill the free second line'
     asyncio.run(launch_two())
     first,spare=active();assert all(r.call_sid for r in (first,spare))
-    human(first);child=connect(first)
+    human(first,delay=3.2);child=connect(first)
     with engine.begin() as db:
         runtime.trim(db,profile)
         assert ledger.read(db,spare.id).state==core.State.ENDING
@@ -142,6 +149,7 @@ def run(f):
     print(json.dumps(dict(status='PASS',real_pstn_calls=0,ready_agents=1,cold_start_attempts=2,
         history_required=False,concurrent_planners=5,third_attempt_denied=True,
         unknown_answer_keeps_other_line=True,machine_filtered_without_agent=True,machine_refills_second_line=True,
+        delayed_machine_filtered=True,delayed_human_connected=True,screening_deadline_ms=runtime.POLICY.screen_deadline_ms,
         spare_cancel_requested=True,main_conversation_preserved=True,late_answer_retained=True,
         no_duplicate_agent_assignment=True,second_answer_retained=True,aftercall_ten_seconds=True,
         two_lines_resume_after_quality_warning=True,explicit_pause_preserved=True,real_creates=0)),flush=True)

@@ -218,45 +218,54 @@ export function AutoDialerPanel({
   return (
     <section
       className="panel audio-panel automatic-panel"
-      aria-labelledby="automatic-heading"
+      aria-label="Appels de campagne"
     >
       {poolAvailable ? (
-        <div className="actions" role="group" aria-label="Mode du composeur">
-          <button
-            className={`button ${shared ? "primary" : "secondary"}`}
-            disabled={busy || state.automaticRunning}
-            aria-pressed={shared}
-            onClick={() => setShared(true)}
-          >
-            Partagé · appels en arrière-plan
-          </button>
-          <button
-            className={`button ${shared ? "secondary" : "primary"}`}
-            disabled={busy || state.automaticRunning}
-            aria-pressed={!shared}
-            onClick={() => {
-              void (async () => {
-                try {
-                  if (reception.pool?.mode === "ready")
-                    await api("/telephony/pool/control", {
-                      method: "POST",
-                      body: { action: "pause" },
-                    });
-                  await receiver.prepare();
-                  setShared(false);
-                } catch (e) {
-                  setError(message(e));
-                }
-              })();
-            }}
-          >
-            Individuel
-          </button>
-        </div>
+        <details className="dialer-options dialer-mode-options">
+          <summary>Options d’appel</summary>
+          <div className="actions" role="group" aria-label="Mode du composeur">
+            <button
+              className={`button ${shared ? "primary" : "secondary"}`}
+              disabled={busy || state.automaticRunning}
+              aria-pressed={shared}
+              onClick={(event) => {
+                setShared(true);
+                event.currentTarget.closest("details")?.removeAttribute("open");
+              }}
+            >
+              Automatique
+            </button>
+            <button
+              className={`button ${shared ? "secondary" : "primary"}`}
+              disabled={busy || state.automaticRunning}
+              aria-pressed={!shared}
+              onClick={(event) => {
+                const options = event.currentTarget.closest("details");
+                void (async () => {
+                  try {
+                    if (reception.pool?.mode === "ready")
+                      await api("/telephony/pool/control", {
+                        method: "POST",
+                        body: { action: "pause" },
+                      });
+                    await receiver.prepare();
+                    setShared(false);
+                    options?.removeAttribute("open");
+                  } catch (e) {
+                    setError(message(e));
+                  }
+                })();
+              }}
+            >
+              Classique
+            </button>
+          </div>
+        </details>
       ) : null}
       {poolAvailable && shared ? (
-        <PoolDialer beforeStart={beforeStart} />
+        <PoolDialer beforeStart={beforeStart} admin={admin} />
       ) : null}
+      {poolAvailable && shared && error ? <Notice error>{error}</Notice> : null}
       <div hidden={shared && poolAvailable}>
         <div className="automatic-title">
           <div>
@@ -267,10 +276,6 @@ export function AutoDialerPanel({
             {labels[mode]}
           </span>
         </div>
-        <p className="automatic-description">
-          Les rappels dus de vos campagnes sont prioritaires. Les autres
-          contacts suivent la file de la campagne choisie.
-        </p>
         {error ? <Notice error>{error}</Notice> : null}
         {state.automaticError ? (
           <Notice error>{state.automaticError}</Notice>
@@ -352,7 +357,7 @@ export function AutoDialerPanel({
           </button>
           <button
             type="button"
-            className="button secondary"
+            className="button danger"
             disabled={
               (!state.automaticRunning && mode !== "booking") ||
               state.automaticBusy
@@ -391,10 +396,6 @@ export function AutoDialerPanel({
             </button>
           ) : null}
         </div>
-        <p className="audio-hint">
-          Pause et arrêt empêchent le prochain appel. Utilisez « Raccrocher »
-          pour terminer la conversation actuelle.
-        </p>
       </div>
       {active ? (
         <div className="confirmation-panel">

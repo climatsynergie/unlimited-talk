@@ -94,26 +94,28 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
     return result.json();
   }
   await page.goto("/poste-appel");
+  await page.getByText("Options d’appel", { exact: true }).click();
   await page
     .getByRole("button", {
-      name: "Partagé · appels en arrière-plan",
+      name: "Automatique",
       exact: true,
     })
     .click();
   // PoolDialer uses a labelled group in the actual page, independently of the
   // existing individual campaign selector which remains mounted but hidden.
-  const shared = page.getByLabel("Composeur partagé", { exact: true });
+  const shared = page.getByRole("group", {
+    name: "Appels automatiques",
+    exact: true,
+  });
   await expect(
-    shared.getByRole("heading", { name: "Composeur partagé" }),
+    shared.getByRole("heading", { name: "Appels automatiques" }),
   ).toBeVisible();
   await shared
     .getByRole("combobox", { name: "Campagne d’appel" })
     .selectOption(fixture.campaign);
-  await expect(shared.getByRole("status")).toContainText(
-    "Appels partagés arrêtés",
-  );
+  await expect(shared.getByRole("status")).toContainText("Prêt à démarrer");
   await page.screenshot({
-    path: "../qa-reports/evidence/pool-two-line-stopped.png",
+    path: "../qa-reports/evidence/pool-agent-stopped.png",
     fullPage: true,
   });
   // A failed control-plane request must be visible and leave the start action
@@ -130,28 +132,30 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
       }),
     { times: 1 },
   );
-  await shared
-    .getByRole("button", { name: "Démarrer les appels partagés", exact: true })
-    .click();
+  await shared.getByRole("button", { name: "Démarrer", exact: true }).click();
   await expect(shared.getByRole("alert")).toContainText(
     "Démarrage indisponible",
   );
   await expect.poll(async () => (await state()).mode).toBe(null);
   await expect(
     shared.getByRole("button", {
-      name: "Démarrer les appels partagés",
+      name: "Démarrer",
       exact: true,
     }),
   ).toBeEnabled();
-  await shared
-    .getByRole("button", { name: "Démarrer les appels partagés", exact: true })
-    .click();
+  await shared.getByRole("button", { name: "Démarrer", exact: true }).click();
   await expect.poll(async () => (await state()).mode).toBe("ready");
   await control("pending");
   await expect(shared.getByRole("status")).toContainText(
-    "2 appels en préparation ou en sonnerie",
+    "Recherche du prochain contact",
     { timeout: 12000 },
   );
+  const pending = await state();
+  expect(
+    pending.calls.filter((c: { state: string }) => c.state !== "finished"),
+  ).toHaveLength(2);
+  await expect(shared).not.toContainText("détection");
+  await expect(shared).not.toContainText("arrière-plan");
   const call = (await control("next")) as {
     id: string;
     number: string;
@@ -213,7 +217,13 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
   await expect
     .poll(async () => (await state()).calls[0].state)
     .toBe("finished");
-  await page.getByRole("button", { name: "Attendre", exact: true }).click();
+  await page
+    .getByRole("complementary", {
+      name: "État des appels automatiques",
+      exact: true,
+    })
+    .getByRole("button", { name: "Attendre", exact: true })
+    .click();
   await expect.poll(async () => (await state()).mode).toBe("paused");
   const proof = await state();
   expect(proof.appointments[0].created_by).toBe(fixture.actor);
@@ -224,32 +234,56 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
     ).kind,
   ).toBe("appointment");
   await page.reload();
+  await page.getByText("Options d’appel", { exact: true }).click();
   await page
     .getByRole("button", {
-      name: "Partagé · appels en arrière-plan",
+      name: "Automatique",
       exact: true,
     })
     .click();
-  const restored = page.getByLabel("Composeur partagé", { exact: true });
+  const restored = page.getByRole("group", {
+    name: "Appels automatiques",
+    exact: true,
+  });
   await expect(
     restored.getByRole("combobox", { name: "Campagne d’appel", exact: true }),
   ).toHaveValue(fixture.campaign);
   await expect(
     restored.getByRole("button", {
-      name: "Démarrer les appels partagés",
+      name: "Reprendre",
       exact: true,
     }),
   ).toBeEnabled();
   await restored
-    .getByRole("button", { name: "Démarrer les appels partagés", exact: true })
+    .getByRole("button", { name: "Reprendre", exact: true })
     .click();
   await expect.poll(async () => (await state()).mode).toBe("ready");
-  await page.getByRole("button", { name: "Attendre", exact: true }).click();
+  await page
+    .getByRole("complementary", {
+      name: "État des appels automatiques",
+      exact: true,
+    })
+    .getByRole("button", { name: "Attendre", exact: true })
+    .click();
   await expect.poll(async () => (await state()).mode).toBe("paused");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(
+    restored.getByRole("button", { name: "Reprendre", exact: true }),
+  ).toBeVisible();
+  expect(
+    await restored.evaluate(
+      (element) => element.scrollWidth <= element.clientWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: "../qa-reports/evidence/pool-agent-mobile.png",
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 1000 });
   expect(exceptions).toEqual([]);
   expect(external).toEqual([]);
   await page.screenshot({
-    path: "../qa-reports/evidence/pool-two-line-booking.png",
+    path: "../qa-reports/evidence/pool-agent-booking.png",
     fullPage: true,
   });
 });

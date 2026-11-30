@@ -278,7 +278,8 @@ test("conversation persistante pendant la navigation et confirmation serveur du 
   state.rows.get(id)!.state = "finished";
   state.rows.get(id)!.outcome = "completed";
   await page
-    .getByRole("button", { name: "Actualiser le téléphone", exact: true })
+    .getByRole("region", { name: "Appeler un numéro", exact: true })
+    .getByRole("button", { name: "Actualiser", exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: "Appeler", exact: true }),
@@ -660,7 +661,7 @@ test("appel normal long : aucune coupure après dix minutes", async ({
   ).toContainText("En conversation");
   expect(await page.evaluate(() => window.phoneProof.disconnected)).toBe(0);
   await expect(
-    page.getByText(/Durée maximale par appel : 30 minutes/),
+    page.getByText(/Appels enregistrés · 30 min maximum/),
   ).toBeVisible();
   await page.getByRole("button", { name: "Raccrocher", exact: true }).click();
   await expect

@@ -1,16 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { api, message } from "./api";
 import { useIncomingPhone, usePhone } from "./Phone";
-import { Notice } from "./ui";
+import { Icon, Notice } from "./ui";
 import { poolActivityText } from "./pool-activity";
 
 type Campaign = { id: string; name: string };
-export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
+export function PoolDialer({
+  beforeStart,
+  admin,
+}: {
+  beforeStart: () => void;
+  admin: boolean;
+}) {
   const { state: incoming, controller: receiver } = useIncomingPhone();
   const { state: phone, controller } = usePhone();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const headingId = useId();
+  const [clock, setClock] = useState(Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   const campaignId = phone.campaignId || incoming.pool?.campaign_id || "";
   useEffect(() => {
     const abort = new AbortController();
@@ -55,31 +67,39 @@ export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
     }
   }
   const ready = incoming.pool?.mode === "ready";
+  const paused = incoming.pool?.mode === "paused";
+  const after = incoming.pool?.after_call_until
+    ? Math.max(
+        0,
+        Math.ceil((Date.parse(incoming.pool.after_call_until) - clock) / 1000),
+      )
+    : 0;
+  const connected = incoming.local && incoming.phase === "connected";
+  const status = connected
+    ? "En conversation"
+    : ready
+      ? "En cours"
+      : paused
+        ? "En pause"
+        : "Arrêté";
   return (
-    <div className="automatic-panel" aria-label="Composeur partagé">
-      <div className="automatic-title">
-        <h2>Composeur partagé</h2>
+    <div className="agent-dialer" role="group" aria-labelledby={headingId}>
+      <div className="agent-dialer-heading">
+        <span className="agent-dialer-icon">
+          <Icon name="headset" />
+        </span>
+        <div>
+          <span className="eyebrow">VOTRE CAMPAGNE</span>
+          <h2 id={headingId}>Appels automatiques</h2>
+        </div>
         <span
           className={`dialer-status dialer-status-${ready ? "running" : "paused"}`}
         >
-          {ready ? "Disponible" : "En pause"}
+          {status}
         </span>
       </div>
-      <p className="automatic-description">
-        Jusqu’à deux numéros sont appelés en arrière-plan par agent disponible.
-        Les conversations vous sont transmises avec la fiche du client.
-      </p>
       {error || incoming.error ? (
         <Notice error>{error || incoming.error}</Notice>
-      ) : null}
-      <p role="status" className="automatic-description">
-        {poolActivityText(incoming.pool)}
-      </p>
-      {incoming.pool?.activity?.quality_warning ? (
-        <p className="muted">
-          Certaines mises en relation récentes ont été lentes ou incomplètes. Le
-          responsable peut consulter les résultats de la campagne.
-        </p>
       ) : null}
       <label className="automatic-campaign">
         Campagne d’appel
@@ -96,40 +116,58 @@ export function PoolDialer({ beforeStart }: { beforeStart: () => void }) {
           ))}
         </select>
       </label>
-      <div className="audio-actions">
-        <button
-          className="button success"
-          disabled={
-            busy ||
-            ready ||
-            !campaigns.some((c) => c.id === campaignId) ||
-            phone.automaticRunning ||
-            incoming.local
-          }
-          onClick={() => void action("start")}
-        >
-          {busy ? "Vérification du téléphone…" : "Démarrer les appels partagés"}
-        </button>
-        <button
-          className="button danger"
-          disabled={busy || !ready}
-          onClick={() => void action("pause")}
-        >
-          Attendre / Mettre en pause
-        </button>
+      <div
+        className={`agent-dialer-activity ${ready ? "is-running" : ""}`}
+        role="status"
+      >
+        <span className="agent-dialer-dot" aria-hidden="true" />
+        {connected
+          ? "En conversation"
+          : after && ready
+            ? `Prochain appel dans ${after} s`
+            : poolActivityText(incoming.pool)}
+      </div>
+      <div className="agent-dialer-actions">
+        {!ready ? (
+          <button
+            className="button success"
+            disabled={
+              busy ||
+              ready ||
+              !campaigns.some((c) => c.id === campaignId) ||
+              phone.automaticRunning ||
+              incoming.local
+            }
+            onClick={() => void action("start")}
+          >
+            {busy ? "Connexion…" : paused ? "Reprendre" : "Démarrer"}
+          </button>
+        ) : (
+          <button
+            className="button danger"
+            disabled={busy || !ready}
+            onClick={() => void action("pause")}
+          >
+            Attendre
+          </button>
+        )}
         <button
           className="button secondary"
-          disabled={busy || incoming.pool?.mode === "stopped"}
+          disabled={busy || !incoming.pool || incoming.pool.mode === "stopped"}
           onClick={() => void action("stop")}
         >
-          Arrêter le composeur partagé
+          Arrêter
         </button>
       </div>
-      <p className="muted">
-        Le bouton Démarrer connecte votre téléphone et lance la campagne. Pause
-        et arrêt empêchent les prochains appels. Utilisez « Raccrocher » pour
-        terminer votre conversation actuelle.
-      </p>
+      {admin && incoming.pool?.activity?.quality_warning ? (
+        <details className="dialer-options">
+          <summary>Suivi de la campagne</summary>
+          <p className="muted">
+            Des mises en relation lentes ou incomplètes ont été enregistrées.
+            Consultez les résultats de la campagne.
+          </p>
+        </details>
+      ) : null}
     </div>
   );
 }

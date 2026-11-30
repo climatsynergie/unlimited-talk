@@ -10,7 +10,7 @@ from app.identity.service import query
 from app.telephony.configuration import load_profile
 from app.telephony.pool import config,pacing,presence,runtime
 assert os.environ['APP_REVISION']==__EXPECTED__
-assert runtime.POLICY.screen_deadline_ms==1000
+assert runtime.POLICY.screen_deadline_ms==4000
 assert pacing.decide(ready=1,participants=1,pending=0).target==2
 profile=load_profile();assert profile.max_concurrent_calls==20
 engine=make_engine(pool_size=1)
