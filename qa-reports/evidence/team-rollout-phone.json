@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "164228ffd3e9b945fa9b63b669b1ff260255ee4056f29635ca739a228b277a76",
+  "check": "team-rollout-phone",
+  "command": [
+    "npm",
+    "--prefix",
+    "frontend",
+    "run",
+    "test:phone"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "dc4475496b18986af864f47ca9350b4be4d507b9",
+  "started_at": "2026-11-30T00:59:44.414914+00:00",
+  "finished_at": "2026-11-30T00:59:46.052530+00:00",
+  "duration_seconds": 1.638,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/team-rollout-phone.log",
+  "log_sha256": "29d8544d4ba35d20e8a5109519819dfadca6ac4697eeb6040851d1d63e4d05cf"
+}

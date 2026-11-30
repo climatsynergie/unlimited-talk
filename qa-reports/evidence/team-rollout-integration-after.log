@@ -1,0 +1,13 @@
+ Network ut-pool-proof-782a6866aa51_isolated  Creating
+ Network ut-pool-proof-782a6866aa51_isolated  Created
+ Container ut-pool-proof-782a6866aa51-db-1  Creating
+ Container ut-pool-proof-782a6866aa51-db-1  Created
+ Container ut-pool-proof-782a6866aa51-db-1  Starting
+ Container ut-pool-proof-782a6866aa51-db-1  Started
+{"status": "PASS", "seventeen_agents_discover_default": true, "future_agents_included": true, "unassigned_agent_denied": true, "classic_active_session_preserved": true, "classic_fallback_pauses_shared": true, "default_does_not_start_calls": true, "ready_agents": 21, "concurrent_planners": 5, "planned_attempts": 20, "global_call_cap_preserved": true, "real_calls_created": 0}
+ Container ut-pool-proof-782a6866aa51-db-1  Stopping
+ Container ut-pool-proof-782a6866aa51-db-1  Stopped
+ Container ut-pool-proof-782a6866aa51-db-1  Removing
+ Container ut-pool-proof-782a6866aa51-db-1  Removed
+ Network ut-pool-proof-782a6866aa51_isolated  Removing
+ Network ut-pool-proof-782a6866aa51_isolated  Removed

@@ -84,3 +84,63 @@ No such tests or real calls are authorized for this work. The pilot's observed
 human-labelled early disconnect and roughly four-second handoff remain acceptance
 risks for tomorrow. Classic remains available. This report does not certify
 regulatory compliance, zero abandoned calls or production-wide perfection.
+
+## Completed controlled release
+
+Installed source: `ae0beb8d09fdae972d5b9edaf44ea1240dc3790b`.
+
+- [Foundation CI — PASS](https://github.com/climatsynergie/unlimited-talk/actions/runs/46332569839).
+- [VM Hunter Worker CI — PASS](https://github.com/climatsynergie/unlimited-talk/actions/runs/46332569840).
+- [Protected deployment — SUCCESS](https://github.com/climatsynergie/unlimited-talk/actions/runs/46334817274).
+
+Both exact-source main CI runs passed before host preparation. Root preparation
+verified the preceding operator digest
+`89c4ceaf2bc892b3740700e9a736099d4b3944c1d96df1672adc2270a07a2492`,
+installed the tested operator digest
+`0084430f6852a969e4db5d8bff664bf6726887d77c8032d908d6d9bcfcbd6577`,
+and stored the previous operator/access document privately at
+`/etc/unlimited-talk-staging/server-dialer-runtime/access-backups/team-20261130T012450324798Z-ae0beb8d09fd`.
+
+Preparation held the existing deployment lock and checked idle calls, validated
+the old access document, wrote version-two all-campaign-agent scope atomically,
+and verified the signed worker. Preparation restarted no container and changed
+no running container environment. The normal protected release then consumed
+the explicit all scope, preserving its idle guards and admission closure.
+
+| Status | Executed command | Evidence |
+| --- | --- | --- |
+| PASS, exit 0 | `python3 qa-reports/tools/prepare_team_scope.py ae0beb8d09fdae972d5b9edaf44ea1240dc3790b` (includes exact-main CI validation) | [Preparation receipt](evidence/team-rollout-scope-preparation.json) |
+| PASS, exit 0 | `python3 qa-reports/tools/verify_pool_deployment.py ae0beb8d09fdae972d5b9edaf44ea1240dc3790b all` | [Health and all-component scope receipt](evidence/team-rollout-live-health.json) |
+| PASS, exit 0 | `python3 qa-reports/tools/verify_adaptive_pool_live.py ae0beb8d09fdae972d5b9edaf44ea1240dc3790b` | [Live code/policy/public asset receipt](evidence/team-rollout-live-policy.json) |
+| PASS, exit 0 | `python3 qa-reports/tools/verify_team_access.py ae0beb8d09fdae972d5b9edaf44ea1240dc3790b` | [Actual agent availability receipt](evidence/team-rollout-live-access.json) |
+
+Read-only checks from 01:34:33 to 01:34:58 UTC on 2026-11-30 confirmed:
+
+- API, observer and shared worker run the same installed revision, are healthy,
+  and all have explicit all-agent scope. Calling is enabled and shared readiness
+  is true. The public frontend bytes match the installed release asset.
+- All **16 active agents** have shared mode available through the actual service
+  membership function. Their returned availability exactly matches the independent
+  active-campaign/assignment/settings query. No assignment was changed.
+- **Zero agents ready; zero calls or registrations created by verification.**
+  Twenty-three existing shared attempts remain in the ledger, including the
+  user's preceding real tests. No live contact queue was reserved or real-list
+  calling acceptance initiated after the user's instruction to defer it.
+- Main schema `0012_incoming_runtime`, optional schema `p0003_pool_pacing`, role
+  privileges and 14-connection limit are preserved. Eight runtime connections
+  were observed. No migration was introduced by this release.
+- The screening deadline remains 4,000 ms, a solo free actor still targets two
+  pending attempts and the global call cap remains 20. Existing Nano quota and
+  private nonroot/read-only worker boundaries remain verified.
+- The stopped shift-monitor and mail-alert units remain inactive.
+
+Desktop/mobile captures: [initial default](evidence/workstation-default-stopped.png),
+[after booking and fallback](evidence/workstation-default-booking.png),
+[mobile](evidence/workstation-default-mobile.png).
+
+**Release result:** deployment and feature availability PASS. Real audio,
+post-change classifier accuracy and real team throughput remain NOT TESTED for
+this rollout, intentionally deferred to tomorrow by the user. Existing Classic
+mode is retained and directly accessible. The prior handoff/accuracy risks above
+remain documented; this is not a claim of perfect real-call performance or
+regulatory certification.

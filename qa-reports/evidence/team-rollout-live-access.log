@@ -1,0 +1,1 @@
+{"status": "PASS", "revision": "ae0beb8d09fdae972d5b9edaf44ea1240dc3790b", "read_only": true, "agent_scope": "all_campaign_agents", "active_agents": 16, "agents_with_available_shared_mode": 16, "agents_without_eligible_campaign": 0, "active_classic_sessions_preserved": 0, "ready_agents": 0, "global_call_cap": 20, "real_calls_created": 0, "registrations_created": 0}

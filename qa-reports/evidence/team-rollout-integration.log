@@ -1,0 +1,56 @@
+ Network ut-pool-proof-757d05cea925_isolated  Creating
+ Network ut-pool-proof-757d05cea925_isolated  Created
+ Container ut-pool-proof-757d05cea925-db-1  Creating
+ Container ut-pool-proof-757d05cea925-db-1  Created
+ Container ut-pool-proof-757d05cea925-db-1  Starting
+ Container ut-pool-proof-757d05cea925-db-1  Started
+Traceback (most recent call last):
+  File "/tests/server-dialer-team-integration.py", line 5, in <module>
+    runpy.run_path('/tests/server-dialer-runtime-integration.py',run_name='__main__')
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tests/server-dialer-runtime-integration.py", line 107, in <module>
+    try:run(globals())
+        ^^^^^^^^^^^^^^
+  File "/tests/team_runtime_fixture.py", line 52, in run
+    with ThreadPoolExecutor(max_workers=5) as workers:list(workers.map(lambda a:a.ready(),team))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/local/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tests/team_runtime_fixture.py", line 52, in <lambda>
+    with ThreadPoolExecutor(max_workers=5) as workers:list(workers.map(lambda a:a.ready(),team))
+                                                                                ^^^^^^^^^
+  File "/tests/server-dialer-runtime-integration.py", line 70, in ready
+    data=self.request('POST','/api/inbound/reception/register',{'browser_id':str(uuid4())},201)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tests/server-dialer-runtime-integration.py", line 67, in request
+    assert status==expected,(method,path,status,expected,raw[:500])
+           ^^^^^^^^^^^^^^^^
+AssertionError: ('POST', '/api/inbound/reception/register', 409, 201, b'{"detail":"Votre r\xc3\xa9ception est d\xc3\xa9j\xc3\xa0 ouverte dans une autre fen\xc3\xaatre. Mettez-la en pause dans cette fen\xc3\xaatre avant de la reprendre ici."}')
+
+ Container ut-pool-proof-757d05cea925-db-1  Stopping
+ Container ut-pool-proof-757d05cea925-db-1  Stopped
+ Container ut-pool-proof-757d05cea925-db-1  Removing
+ Container ut-pool-proof-757d05cea925-db-1  Removed
+ Network ut-pool-proof-757d05cea925_isolated  Removing
+ Network ut-pool-proof-757d05cea925_isolated  Removed
+Traceback (most recent call last):
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/verify_server_dialer_pool.py", line 96, in <module>
+    else:subprocess.run([*command,'run','--rm','proof'],check=True,timeout=180)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['sudo', '-n', 'docker', 'compose', '--env-file', '/dev/null', '--project-directory', '/home/codexdev/unlimited-talk-server-dialer', '-f', '/tmp/ut-pool-proof-04ehziud/compose.json', 'run', '--rm', 'proof']' returned non-zero exit status 1.

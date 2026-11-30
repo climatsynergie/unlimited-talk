@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "baf88ff4e4d393784528eba3a82c5ad81ddafcae79155c1c118ced37277b0a60",
+  "check": "team-rollout-integration",
+  "command": [
+    "env",
+    "SERVER_POOL_TEST_IMAGE=unlimited-talk-pool:qa",
+    "python3",
+    "tests/verify_server_dialer_pool.py",
+    "server-dialer-team-integration.py"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "dc4475496b18986af864f47ca9350b4be4d507b9",
+  "started_at": "2026-11-30T00:58:21.856277+00:00",
+  "finished_at": "2026-11-30T00:58:37.207028+00:00",
+  "duration_seconds": 15.351,
+  "exit_code": 1,
+  "status": "FAIL",
+  "log": "qa-reports/evidence/team-rollout-integration.log",
+  "log_sha256": "bdeca7e73a7e67cc47bf53f1a16832d7078cee633ffab79a0999d306095ff3ee"
+}

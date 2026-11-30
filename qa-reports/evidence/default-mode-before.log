@@ -1,0 +1,92 @@
+ Network ut-pool-proof-7f7f55845724_browser-ingress  Creating
+ Network ut-pool-proof-7f7f55845724_browser-ingress  Created
+ Network ut-pool-proof-7f7f55845724_isolated  Creating
+ Network ut-pool-proof-7f7f55845724_isolated  Created
+ Container ut-pool-proof-7f7f55845724-db-1  Creating
+ Container ut-pool-proof-7f7f55845724-db-1  Created
+ Container ut-pool-proof-7f7f55845724-proof-1  Creating
+ Container ut-pool-proof-7f7f55845724-proof-1  Created
+ Container ut-pool-proof-7f7f55845724-gateway-1  Creating
+ Container ut-pool-proof-7f7f55845724-gateway-1  Created
+ Container ut-pool-proof-7f7f55845724-db-1  Starting
+ Container ut-pool-proof-7f7f55845724-db-1  Started
+ Container ut-pool-proof-7f7f55845724-db-1  Waiting
+ Container ut-pool-proof-7f7f55845724-db-1  Healthy
+ Container ut-pool-proof-7f7f55845724-proof-1  Starting
+ Container ut-pool-proof-7f7f55845724-proof-1  Started
+ Container ut-pool-proof-7f7f55845724-gateway-1  Starting
+ Container ut-pool-proof-7f7f55845724-gateway-1  Started
+
+Running 1 test using 1 worker
+
+(node:3339255) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/1] tests/pool-workflow.spec.ts:3:1 › API réelle : composeur partagé, réponse automatique, qualification et rendez-vous
+  1) tests/pool-workflow.spec.ts:3:1 › API réelle : composeur partagé, réponse automatique, qualification et rendez-vous 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByRole('button', { name: 'Automatique', exact: true })
+    Expected: "true"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByRole('button', { name: 'Automatique', exact: true }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Automatique', exact: true })
+
+
+       97 |   await expect(
+       98 |     page.getByRole("button", { name: "Automatique", exact: true }),
+    >  99 |   ).toHaveAttribute("aria-pressed", "true");
+          |     ^
+      100 |   await expect(
+      101 |     page.getByRole("button", { name: "Classique", exact: true }),
+      102 |   ).toBeVisible();
+        at /home/codexdev/unlimited-talk-server-dialer/frontend/tests/pool-workflow.spec.ts:99:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-real/pool-workflow-API-réelle-c-a9230-ualification-et-rendez-vous/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../qa-reports/evidence/browser-artifacts/pool-real/pool-workflow-API-réelle-c-a9230-ualification-et-rendez-vous/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/pool-real/pool-workflow-API-réelle-c-a9230-ualification-et-rendez-vous/trace.zip
+    Usage:
+
+        npx playwright show-trace ../qa-reports/evidence/browser-artifacts/pool-real/pool-workflow-API-réelle-c-a9230-ualification-et-rendez-vous/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    tests/pool-workflow.spec.ts:3:1 › API réelle : composeur partagé, réponse automatique, qualification et rendez-vous 
+proof-1  | Isolated shared dialer browser fixture ready; external calls disabled.
+ Container ut-pool-proof-7f7f55845724-gateway-1  Stopping
+ Container ut-pool-proof-7f7f55845724-gateway-1  Stopped
+ Container ut-pool-proof-7f7f55845724-gateway-1  Removing
+ Container ut-pool-proof-7f7f55845724-gateway-1  Removed
+ Container ut-pool-proof-7f7f55845724-proof-1  Stopping
+ Container ut-pool-proof-7f7f55845724-proof-1  Stopped
+ Container ut-pool-proof-7f7f55845724-proof-1  Removing
+ Container ut-pool-proof-7f7f55845724-proof-1  Removed
+ Container ut-pool-proof-7f7f55845724-db-1  Stopping
+ Container ut-pool-proof-7f7f55845724-db-1  Stopped
+ Container ut-pool-proof-7f7f55845724-db-1  Removing
+ Container ut-pool-proof-7f7f55845724-db-1  Removed
+ Network ut-pool-proof-7f7f55845724_browser-ingress  Removing
+ Network ut-pool-proof-7f7f55845724_isolated  Removing
+ Network ut-pool-proof-7f7f55845724_browser-ingress  Removed
+ Network ut-pool-proof-7f7f55845724_isolated  Removed
+Traceback (most recent call last):
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/verify_server_dialer_pool.py", line 92, in <module>
+    try:run(ROOT,home,token)
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/pool_browser.py", line 41, in run
+    subprocess.run(['npx','playwright','test','pool-workflow.spec.ts'],cwd=root/'frontend',env=env,check=True,timeout=200)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['npx', 'playwright', 'test', 'pool-workflow.spec.ts']' returned non-zero exit status 1.

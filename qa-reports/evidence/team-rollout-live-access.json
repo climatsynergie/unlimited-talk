@@ -1,0 +1,18 @@
+{
+  "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "check": "team-rollout-live-access",
+  "command": [
+    "python3",
+    "qa-reports/tools/verify_team_access.py",
+    "ae0beb8d09fdae972d5b9edaf44ea1240dc3790b"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "ae0beb8d09fdae972d5b9edaf44ea1240dc3790b",
+  "started_at": "2026-11-30T01:34:33.810430+00:00",
+  "finished_at": "2026-11-30T01:34:58.480304+00:00",
+  "duration_seconds": 24.67,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/team-rollout-live-access.log",
+  "log_sha256": "5af05ea95494c584eab03337b8a291d8cb48a3c675eb1f537aad4fc5724c83d6"
+}
