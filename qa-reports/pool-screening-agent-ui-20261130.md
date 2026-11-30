@@ -50,13 +50,18 @@ Every JSON receipt links its exact command, exit code and immutable raw log.
 | PASS, exit 0 | `npm --prefix frontend run build` | [Final build receipt](evidence/pool-screen-web-final.json) |
 | PASS, exit 0 | `env SERVER_POOL_TEST_IMAGE=unlimited-talk-pool:qa python3 tests/verify_server_dialer_pool.py server-dialer-two-line-integration.py`: actual isolated PG, HTTP and signed callbacks, delayed MACHINE at 3.5 s and HUMAN at 3.2 s | [Solo integration receipt](evidence/pool-screen-solo-integration.json) |
 | PASS, exit 0 | Same wrapper with `server-dialer-runtime-integration.py`: three-agent ownership, signed callbacks, refusal/no-answer/uncertain-create recovery | [Runtime integration receipt](evidence/pool-screen-runtime-integration.json) |
-| PASS, exit 0 | Same wrapper with `--browser`: actual Chromium/HTTPS/API/PG, two pending attempts, start failure/retry, auto-accept, qualification, booking, hangup, pause, refresh and resume; 390px and desktop checks | [Browser receipt](evidence/pool-screen-browser.json) |
+| FAIL then PASS, exits 1 then 0 | Same wrapper with `server-dialer-pacing-integration.py`: retained adaptive policy, 20-call cap, callback ownership and three simultaneous human handoffs; no-agent expiry uses an actual two-second post-decision wait | [Before](evidence/pool-screen-adaptive-before.json), [after](evidence/pool-screen-adaptive-after.json) |
+| PASS, exit 0 | Same wrapper with `--browser`: actual Chromium/HTTPS/API/PG, two pending attempts, start failure/retry, auto-accept, qualification, booking, hangup, pause, refresh and resume; 390px and desktop checks | [Final browser receipt](evidence/pool-screen-browser-final.json) |
 
-The final browser rerun, deployment receipts and source SHA are added after
-completion. The obsolete one-second assertion was updated to the requested
+Deployment receipts and source SHA are added after completion. The obsolete one-second assertion was updated to the requested
 four-second contract; its after-deadline fail-open assertion remains. The new
 regression explicitly rejects both a result after four seconds and unsafe
-MAXWORD/INITIALSILENCE filtering. No failing test was removed.
+MAXWORD/INITIALSILENCE filtering. The retained adaptive fixture had backdated
+the fake answer and reducer time without backdating the actual database ASSIGN
+event. Its first run failed the no-agent hangup assertion. It now waits a real
+2.05 seconds after the event; the same hangup/no-announcement/outcome assertions
+pass, without modifying production behavior or weakening the deadline.
+No failing test was removed.
 
 ## Important acceptance limits
 

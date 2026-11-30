@@ -5,7 +5,7 @@ Every carrier SID/media stimulus is synthetic. No provider network is reachable.
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import timedelta
-import asyncio,json
+import asyncio,json,time
 from uuid import uuid4
 from unittest.mock import patch
 from app.identity.service import query
@@ -156,6 +156,9 @@ def run(f):
         runtime.save(db,core.classify(orphan,verdict='HUMAN',reason='HUMAN',stop_confirmed=True,
             now=stamp-timedelta(seconds=2.8),policy=runtime.POLICY),orphan)
     orphan_fields=dict(CallSid=orphan.call_sid,From=orphan.caller_number,To=orphan.destination,Direction='outbound-api',CallStatus='in-progress')
+    # Ledger ASSIGN events use the actual database clock even when the fake
+    # answer timestamp is old. Exercise the real post-classification deadline.
+    time.sleep(2.05)
     xml=f['signed']('pool-wait',orphan.id,orphan_fields)
     assert xml.find('Hangup') is not None and xml.find('Say') is None and xml.find('Pause') is None
     with engine.connect() as db:
