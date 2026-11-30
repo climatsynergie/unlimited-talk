@@ -1,5 +1,5 @@
-# User-authorized team availability. No agent start or real acceptance calls.
-name: Request verified automatic default and team availability deployment
+# User-requested French opening in Automatic mode. No real acceptance calls.
+name: Request verified automatic French greeting deployment
 on:
   push:
     branches: [ops/server-dialer-deployment-20261129]
@@ -16,7 +16,7 @@ jobs:
       - name: Dispatch normal protected deployment after both exact-source checks
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REQUESTED_REVISION: ae0beb8d09fdae972d5b9edaf44ea1240dc3790b
+          REQUESTED_REVISION: 77508e35ebceb6cee8f023cc6c0d5b034e23441e
         run: |
           python3 - <<'PYCODE'
           import json,os,subprocess
