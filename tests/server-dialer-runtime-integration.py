@@ -102,6 +102,12 @@ if os.environ.get('POOL_BROWSER_FIXTURE')=='1':
     serve(globals())
     raise SystemExit(0)
 start_server()
+if os.environ.get('POOL_TEAM_FIXTURE')=='1':
+    from team_runtime_fixture import run
+    try:run(globals())
+    finally:
+        server.should_exit=True;thread.join(timeout=10);engine.dispose();policy_patch.stop()
+    raise SystemExit(0)
 if os.environ.get('POOL_TWO_LINE_FIXTURE')=='1':
     from two_line_runtime_fixture import run
     try:run(globals())

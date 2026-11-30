@@ -44,18 +44,26 @@ def module(path,name):
     spec=importlib.util.spec_from_loader(name,loader);value=importlib.util.module_from_spec(spec);loader.exec_module(value)
     return value
 
-def agents():
-    protected(PILOT)
-    value=json.loads(PILOT.read_text())
-    if set(value)!={'version','agent_ids'} or value['version']!=1 or not isinstance(value['agent_ids'],list) or not 1<=len(value['agent_ids'])<=20:
+def parse_access(value):
+    if (isinstance(value,dict) and set(value)=={'version','scope'}
+            and type(value['version']) is int and value['version']==2
+            and value['scope']=='all_campaign_agents'):
+        return 'all'
+    if (not isinstance(value,dict) or set(value)!={'version','agent_ids'}
+            or type(value['version']) is not int or value['version']!=1
+            or not isinstance(value['agent_ids'],list) or not 1<=len(value['agent_ids'])<=20):
         raise ValueError('Explicit agent pilot required')
     ids=[str(UUID(x)) for x in value['agent_ids']]
     if len(set(ids))!=len(ids):raise ValueError('Duplicate pilot agent')
     return ','.join(ids)
 
+def agents():
+    protected(PILOT)
+    return parse_access(json.loads(PILOT.read_text()))
+
 def patch_api(source,enabled,identifiers):
     if enabled not in {'0','1'}:raise ValueError('Explicit admission mode required')
-    if not identifiers or any(str(UUID(x))!=x for x in identifiers.split(',')):raise ValueError('Explicit UUID agents required')
+    if identifiers!='all' and (not identifiers or any(str(UUID(x))!=x for x in identifiers.split(','))):raise ValueError('Explicit agent scope required')
     values=dict(SERVER_DIALER_ENABLED=enabled,SERVER_DIALER_AGENT_IDS=identifiers)
     if source.lstrip().startswith('{'):
         data=json.loads(source);data['services']['api']['environment'].update(values)
@@ -214,7 +222,9 @@ def activate(revision,*,deployment_lock_held=False):
         with urllib.request.urlopen('http://127.0.0.1:8110/health/ready',timeout=5) as response:health=json.load(response)
         if health.get('revision')!=revision or health.get('calling_enabled') is not True or health.get('shared_dialer_ready') is not True:
             raise RuntimeError('Runtime installed; restored calling status requires operator review')
-        result=dict(revision=revision,status='ready_for_agent_test',pilot_agents=identifiers.split(','),
+        result=dict(revision=revision,status='ready_for_agent_start',
+            agent_scope='all_campaign_agents' if identifiers=='all' else 'pilot',
+            pilot_agents=[] if identifiers=='all' else identifiers.split(','),
             automatic_real_calls_created=0,**capacity)
         atomic(STATE/'last-release.json',(json.dumps(result,indent=2)+'\n').encode())
         print(json.dumps(result),flush=True)

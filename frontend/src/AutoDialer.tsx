@@ -77,8 +77,12 @@ export function AutoDialerPanel({
   const [drafts, setDrafts] = useState<Record<string, ContactSheet>>({});
   const [revision, setRevision] = useState(0);
   const [poolAvailable, setPoolAvailable] = useState(false);
-  const [shared, setShared] = useState(false);
-  const initializedPool = useRef(false);
+  const [preferredShared, setPreferredShared] = useState(false);
+  const [chosenMode, setChosenMode] = useState<"shared" | "individual" | null>(
+    null,
+  );
+  const shared =
+    chosenMode === null ? preferredShared : chosenMode === "shared";
   const lifetime = useRef(0);
   useEffect(() => {
     const controller = new AbortController();
@@ -97,6 +101,7 @@ export function AutoDialerPanel({
         items: Campaign[];
         pool_available?: boolean;
         pool_ready?: boolean;
+        pool_default?: boolean;
       }>("/telephony/dialer/campaigns", {
         signal: controller.signal,
       })
@@ -104,10 +109,7 @@ export function AutoDialerPanel({
           if (!controller.signal.aborted) {
             setCampaigns(result.items);
             setPoolAvailable(!!result.pool_available);
-            if (!initializedPool.current) {
-              initializedPool.current = true;
-              setShared(!!result.pool_ready);
-            }
+            setPreferredShared(result.pool_default ?? !!result.pool_available);
           }
         })
         .catch((e) => {
@@ -221,46 +223,38 @@ export function AutoDialerPanel({
       aria-label="Appels de campagne"
     >
       {poolAvailable ? (
-        <details className="dialer-options dialer-mode-options">
-          <summary>Options d’appel</summary>
-          <div className="actions" role="group" aria-label="Mode du composeur">
-            <button
-              className={`button ${shared ? "primary" : "secondary"}`}
-              disabled={busy || state.automaticRunning}
-              aria-pressed={shared}
-              onClick={(event) => {
-                setShared(true);
-                event.currentTarget.closest("details")?.removeAttribute("open");
-              }}
-            >
-              Automatique
-            </button>
-            <button
-              className={`button ${shared ? "secondary" : "primary"}`}
-              disabled={busy || state.automaticRunning}
-              aria-pressed={!shared}
-              onClick={(event) => {
-                const options = event.currentTarget.closest("details");
-                void (async () => {
-                  try {
-                    if (reception.pool?.mode === "ready")
-                      await api("/telephony/pool/control", {
-                        method: "POST",
-                        body: { action: "pause" },
-                      });
-                    await receiver.prepare();
-                    setShared(false);
-                    options?.removeAttribute("open");
-                  } catch (e) {
-                    setError(message(e));
-                  }
-                })();
-              }}
-            >
-              Classique
-            </button>
-          </div>
-        </details>
+        <div className="dialer-modes" role="group" aria-label="Mode d’appel">
+          <button
+            type="button"
+            disabled={busy || state.automaticRunning}
+            aria-pressed={shared}
+            onClick={() => setChosenMode("shared")}
+          >
+            Automatique
+          </button>
+          <button
+            type="button"
+            disabled={busy || state.automaticRunning}
+            aria-pressed={!shared}
+            onClick={() => {
+              void (async () => {
+                try {
+                  if (reception.pool?.mode === "ready")
+                    await api("/telephony/pool/control", {
+                      method: "POST",
+                      body: { action: "pause" },
+                    });
+                  await receiver.prepare();
+                  setChosenMode("individual");
+                } catch (e) {
+                  setError(message(e));
+                }
+              })();
+            }}
+          >
+            Classique
+          </button>
+        </div>
       ) : null}
       {poolAvailable && shared ? (
         <PoolDialer beforeStart={beforeStart} admin={admin} />
@@ -408,11 +402,11 @@ export function AutoDialerPanel({
             <p>Numéro émetteur : {active.caller_number}</p>
           ) : null}
         </div>
-      ) : (
+      ) : !shared || !poolAvailable ? (
         <p className="audio-hint">
           La fiche du client apparaîtra ici dès le début d’un appel.
         </p>
-      )}
+      ) : null}
       {settings && state.campaignId ? (
         <CallingSettingsDialog
           campaignId={state.campaignId}

@@ -3310,62 +3310,44 @@ dialog:has(.campaign-settings-shell) > .modal-heading {
 }
 .agent-dialer {
   display: grid;
-  gap: 22px;
-  padding: 6px 0;
+  gap: 18px;
 }
 .agent-dialer-heading {
   display: flex;
   align-items: center;
-  gap: 14px;
-}
-.agent-dialer-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 48px;
-  height: 48px;
-  border: 1px solid #d8e5f6;
-  border-radius: 14px;
-  background: #eef5ff;
-  color: #245aa8;
+  gap: 12px;
 }
 .agent-dialer-heading h2 {
-  margin: 4px 0 0;
-  font-size: 20px;
+  margin: 0;
+  font-size: 16px;
   line-height: 1.3;
-}
-.agent-dialer-heading .eyebrow {
-  font-size: 10px;
-  color: #65778c;
-  letter-spacing: 1.2px;
+  font-weight: 600;
 }
 .agent-dialer-heading .dialer-status {
   margin-left: auto;
   flex-shrink: 0;
+  background: none;
+  padding: 0;
+  font-size: 12px;
 }
 .agent-dialer .automatic-campaign select {
-  min-height: 48px;
+  min-height: 42px;
   border-color: #d4deeb;
-  background-color: #fbfdff;
-  border-radius: 10px;
+  background-color: #fff;
+  border-radius: 6px;
   font-size: 14px;
 }
 .agent-dialer-activity {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 54px;
-  padding: 14px 16px;
-  border: 1px solid #e2e8ef;
-  border-radius: 12px;
-  background: #f7f9fc;
+  min-height: 32px;
   color: #506176;
   font-size: 13px;
   line-height: 1.5;
 }
 .agent-dialer-activity.is-running {
-  background: #eef7ff;
-  border-color: #d6e9fa;
-  color: #245aa8;
+  color: #276047;
 }
 .agent-dialer-dot {
   flex: 0 0 8px;
@@ -3376,7 +3358,6 @@ dialog:has(.campaign-settings-shell) > .modal-heading {
 }
 .is-running .agent-dialer-dot {
   background: #168253;
-  box-shadow: 0 0 0 4px #16825312;
 }
 .agent-dialer-actions {
   display: flex;
@@ -3384,10 +3365,11 @@ dialog:has(.campaign-settings-shell) > .modal-heading {
   gap: 12px;
 }
 .agent-dialer-actions .button {
-  min-width: 140px;
-  min-height: 46px;
+  min-width: 128px;
+  min-height: 42px;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: 6px;
+  box-shadow: none;
 }
 .dialer-options {
   font-size: 12px;
@@ -3403,21 +3385,51 @@ dialog:has(.campaign-settings-shell) > .modal-heading {
   outline-offset: 4px;
   border-radius: 4px;
 }
-.dialer-mode-options {
-  margin-bottom: 16px;
+.dialer-modes {
+  display: flex;
+  gap: 24px;
+  margin: -8px 0 22px;
+  border-bottom: 1px solid #e1e5eb;
 }
-.dialer-mode-options > summary {
-  margin-left: auto;
+.dialer-modes button {
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: #617084;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
 }
-.dialer-mode-options .actions {
-  justify-content: flex-end;
-  margin: 8px 0 20px;
+.dialer-modes button[aria-pressed="true"] {
+  color: #234f87;
+  border-bottom-color: currentColor;
+  font-weight: 650;
+}
+.dialer-modes button:focus-visible {
+  outline: 2px solid #245aa8;
+  outline-offset: 3px;
+}
+.dialer-modes button:disabled {
+  color: #87909d;
+  cursor: default;
+}
+.workstation-heading h1 {
+  font-size: 26px;
+  font-weight: 600;
+}
+.calling-workspace-grid > .panel {
+  border: 1px solid #dfe3e9;
+  border-radius: 8px;
+  box-shadow: none;
 }
 .shared-call-bar {
-  border: 1px solid #cbdff2;
-  border-left: 4px solid #2e74b6;
-  background: #f8fbff;
-  box-shadow: 0 6px 24px #233b6410;
+  border: 1px solid #dfe3e9;
+  border-left: 2px solid #2e74b6;
+  background: #fff;
+  box-shadow: none;
+  border-radius: 6px;
 }
 .shared-call-bar .actions {
   flex: 0 1 auto;
@@ -3433,10 +3445,6 @@ dialog:has(.campaign-settings-shell) > .modal-heading {
   }
   .agent-dialer-heading h2 {
     font-size: 17px;
-  }
-  .agent-dialer-icon {
-    flex-basis: 40px;
-    height: 40px;
   }
   .agent-dialer-actions .button {
     flex: 1 1 110px;

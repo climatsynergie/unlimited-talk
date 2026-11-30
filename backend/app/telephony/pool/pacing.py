@@ -127,7 +127,9 @@ def participants(db,campaign):
 
 def budget(db,profile,campaign,free,attempts,*,stamp=None):
     from app.telephony.pool import runtime
-    ready=sum(a['campaign_id']==campaign for a in free)
+    # A team can outgrow the account's twenty simultaneous lines. Keep every
+    # actor eligible for assignment, but bound the pacing model's free slots.
+    ready=min(20,sum(a['campaign_id']==campaign for a in free))
     pending=[r for r in attempts if r.active and r.actor_id is None and r.campaign_id==campaign]
     certain=sum(r.answered_at is not None and r.decision!='machine' for r in pending)
     occupied=query(db,"""SELECT count(*) FROM staging.voice_intents WHERE account_sid=:account

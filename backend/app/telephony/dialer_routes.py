@@ -72,8 +72,12 @@ def campaign_list(request:Request):
         from app.telephony.pool import config as pool_config,presence as pool_presence
         pool_available=bool(pool_presence.memberships(db,actor,getattr(request.app.state,'voice_profile',None)))
         pool_state=pool_presence.row(db,actor) if pool_available else None
+        legacy_active=bool(pool_available and identity.query(db,"""SELECT 1 FROM staging.voice_dialer_sessions
+            WHERE actor_id=:actor AND mode IN ('running','booking') AND lease_until>clock_timestamp()""",
+            actor=actor['id']).first())
         return {'items':[dict(r) for r in rows],'pool_available':pool_available,
-                'pool_ready':bool(pool_state and pool_state['mode']=='ready')}
+                'pool_ready':bool(pool_state and pool_state['mode']=='ready'),
+                'pool_default':pool_available and not legacy_active}
 
 
 @router.post('/control')

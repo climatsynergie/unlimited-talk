@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { api, message } from "./api";
 import { useIncomingPhone, usePhone } from "./Phone";
-import { Icon, Notice } from "./ui";
+import { Notice } from "./ui";
 import { poolActivityText } from "./pool-activity";
 
 type Campaign = { id: string; name: string };
@@ -85,11 +85,7 @@ export function PoolDialer({
   return (
     <div className="agent-dialer" role="group" aria-labelledby={headingId}>
       <div className="agent-dialer-heading">
-        <span className="agent-dialer-icon">
-          <Icon name="headset" />
-        </span>
         <div>
-          <span className="eyebrow">VOTRE CAMPAGNE</span>
           <h2 id={headingId}>Appels automatiques</h2>
         </div>
         <span

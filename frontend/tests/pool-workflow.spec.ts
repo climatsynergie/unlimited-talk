@@ -94,13 +94,12 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
     return result.json();
   }
   await page.goto("/poste-appel");
-  await page.getByText("Options d’appel", { exact: true }).click();
-  await page
-    .getByRole("button", {
-      name: "Automatique",
-      exact: true,
-    })
-    .click();
+  await expect(
+    page.getByRole("button", { name: "Automatique", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", { name: "Classique", exact: true }),
+  ).toBeVisible();
   // PoolDialer uses a labelled group in the actual page, independently of the
   // existing individual campaign selector which remains mounted but hidden.
   const shared = page.getByRole("group", {
@@ -115,7 +114,7 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
     .selectOption(fixture.campaign);
   await expect(shared.getByRole("status")).toContainText("Prêt à démarrer");
   await page.screenshot({
-    path: "../qa-reports/evidence/pool-agent-stopped.png",
+    path: "../qa-reports/evidence/workstation-default-stopped.png",
     fullPage: true,
   });
   // A failed control-plane request must be visible and leave the start action
@@ -234,13 +233,9 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
     ).kind,
   ).toBe("appointment");
   await page.reload();
-  await page.getByText("Options d’appel", { exact: true }).click();
-  await page
-    .getByRole("button", {
-      name: "Automatique",
-      exact: true,
-    })
-    .click();
+  await expect(
+    page.getByRole("button", { name: "Automatique", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   const restored = page.getByRole("group", {
     name: "Appels automatiques",
     exact: true,
@@ -254,6 +249,16 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
       exact: true,
     }),
   ).toBeEnabled();
+  const previousCount = (await state()).calls.length;
+  await page.getByRole("button", { name: "Classique", exact: true }).focus();
+  await page.keyboard.press("Space");
+  await expect(
+    page.getByRole("heading", { name: "Composeur automatique", exact: true }),
+  ).toBeVisible();
+  expect((await state()).calls.length).toBe(previousCount);
+  await page.getByRole("button", { name: "Automatique", exact: true }).click();
+  await expect(restored).toBeVisible();
+  expect((await state()).mode).toBe("paused");
   await restored
     .getByRole("button", { name: "Reprendre", exact: true })
     .click();
@@ -276,14 +281,14 @@ test("API réelle : composeur partagé, réponse automatique, qualification et r
     ),
   ).toBe(true);
   await page.screenshot({
-    path: "../qa-reports/evidence/pool-agent-mobile.png",
+    path: "../qa-reports/evidence/workstation-default-mobile.png",
     fullPage: true,
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
   expect(exceptions).toEqual([]);
   expect(external).toEqual([]);
   await page.screenshot({
-    path: "../qa-reports/evidence/pool-agent-booking.png",
+    path: "../qa-reports/evidence/workstation-default-booking.png",
     fullPage: true,
   });
 });

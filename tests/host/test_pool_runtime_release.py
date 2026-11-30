@@ -16,7 +16,19 @@ class PoolReleaseTests(unittest.TestCase):
   self.assertEqual(result.split('  worker:')[1],source.split('  worker:')[1])
   self.assertEqual(m.patch_api(result,'1',self.agent),result)
   self.assertIn('SERVER_DIALER_ENABLED: "0"',m.patch_api(result,'0',self.agent))
-  with self.assertRaises(ValueError):m.patch_api(source,'1','all')
+  self.assertIn('SERVER_DIALER_AGENT_IDS: "all"',m.patch_api(source,'1','all'))
+  with self.assertRaises(ValueError):m.patch_api(source,'1','*')
+ def test_all_agents_requires_an_explicit_version_two_scope(self):
+  self.assertEqual(m.parse_access({'version':2,'scope':'all_campaign_agents'}),'all')
+  self.assertEqual(m.parse_access({'version':1,'agent_ids':[self.agent]}),self.agent)
+  for value in ({'version':1,'agent_ids':'all'}, {'version':2,'scope':'all'},
+                {'version':2,'scope':'all_campaign_agents','extra':True},
+                {'version':True,'agent_ids':[self.agent]}, {'version':1,'agent_ids':[]},
+                {'version':1,'agent_ids':[self.agent,self.agent]}):
+   with self.subTest(value=value),self.assertRaises(ValueError):m.parse_access(value)
+ def test_all_agents_scope_is_identical_in_worker_environment(self):
+  with patch.object(self,'agent','all'):
+   self.test_worker_has_one_private_address_minimal_secrets_no_public_ports()
  def test_json_patch_keeps_every_existing_service_setting(self):
   data={'services':{'api':{'environment':{'COMMUNICATIONS_MODE':'webhooks_only'},'secrets':['existing']},'worker':{'image':'unchanged'}}}
   result=json.loads(m.patch_api(json.dumps(data),'1',self.agent))
@@ -43,8 +55,8 @@ class PoolReleaseTests(unittest.TestCase):
   from contextlib import contextmanager,ExitStack
   import tempfile,io
   from types import SimpleNamespace
-  for fail in (False,True):
-   with self.subTest(rollback=fail),tempfile.TemporaryDirectory() as folder,ExitStack() as stack:
+  for fail,scope in ((False,self.agent),(True,self.agent),(False,'all'),(True,'all')):
+   with self.subTest(rollback=fail,scope=scope),tempfile.TemporaryDirectory() as folder,ExitStack() as stack:
     root=Path(folder);release=root/'release';release.mkdir();(release/'.env').write_text('synthetic')
     state=root/'state';state.mkdir();vmfolder=root/'vmhunter-runtime';vmfolder.mkdir()
     (vmfolder/'compose.json').write_text(json.dumps({'services':{'vmhunter':{'image':'vm-image','environment':{}}}}))
@@ -73,7 +85,7 @@ class PoolReleaseTests(unittest.TestCase):
      if 'exec' in args:return 'verified_twilio_tls'
      return ''
     def health(*args,**kwargs):return io.StringIO(json.dumps(dict(revision=revision,calling_enabled=enabled[0],shared_dialer_ready=True)))
-    for key,value in [('ROOT',root),('STATE',state),('current',lambda _: (release,{'image':'api-image'})),('agents',lambda:self.agent),('protected',lambda _:None),('module',lambda path,name:deployer if name=='pool_api_release' else vm),('budget',lambda _:{}),('refresh_egress',lambda:None),('run',command)]:stack.enter_context(patch.object(m,key,value))
+    for key,value in [('ROOT',root),('STATE',state),('current',lambda _: (release,{'image':'api-image'})),('agents',lambda:scope),('protected',lambda _:None),('module',lambda path,name:deployer if name=='pool_api_release' else vm),('budget',lambda _:{}),('refresh_egress',lambda:None),('run',command)]:stack.enter_context(patch.object(m,key,value))
     stack.enter_context(patch.object(m.urllib.request,'urlopen',side_effect=health))
     if fail:
      with self.assertRaises(RuntimeError):m.activate(revision,deployment_lock_held=True)

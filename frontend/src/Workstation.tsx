@@ -256,13 +256,9 @@ export function Workstation({
 
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading workstation-heading">
         <div>
-          <span className="eyebrow">VOTRE ESPACE D’APPELS</span>
           <h1>Poste d’appel</h1>
-          <p>
-            Vos campagnes, vos contacts et vos conversations au même endroit.
-          </p>
         </div>
         <button
           type="button"
