@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "d2bcc62565b42d6aa53c7bd489cb4683c1282398507d9f1d82c224061a53d127",
+  "check": "pool-screen-web-final",
+  "command": [
+    "npm",
+    "--prefix",
+    "frontend",
+    "run",
+    "build"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "84c7fea382ef111b700a5be62763c63748057021",
+  "started_at": "2026-11-29T23:59:32.573731+00:00",
+  "finished_at": "2026-11-29T23:59:34.910258+00:00",
+  "duration_seconds": 2.337,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/pool-screen-web-final.log",
+  "log_sha256": "02231eee2a4031f2a42a791fc7155319375261aaad7de1124a7ef110e6289d12"
+}

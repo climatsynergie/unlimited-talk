@@ -1,0 +1,18 @@
+{
+  "working_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "check": "pool-screen-live-queue",
+  "command": [
+    "python3",
+    "qa-reports/tools/verify_pool_queue_latency.py",
+    "ba2951b961ee5ec24383d69ff3cf11739c518c29"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "ba2951b961ee5ec24383d69ff3cf11739c518c29",
+  "started_at": "2026-11-30T00:36:00.442524+00:00",
+  "finished_at": "2026-11-30T00:36:06.889595+00:00",
+  "duration_seconds": 6.447,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/pool-screen-live-queue.log",
+  "log_sha256": "a1e536e65065ec1ab885b40601edda74c928b48316a21a3912160631eadac69b"
+}

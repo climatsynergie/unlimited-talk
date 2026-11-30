@@ -1,0 +1,13 @@
+ Network ut-pool-proof-94cd7025009d_isolated  Creating
+ Network ut-pool-proof-94cd7025009d_isolated  Created
+ Container ut-pool-proof-94cd7025009d-db-1  Creating
+ Container ut-pool-proof-94cd7025009d-db-1  Created
+ Container ut-pool-proof-94cd7025009d-db-1  Starting
+ Container ut-pool-proof-94cd7025009d-db-1  Started
+{"status": "PASS", "real_pstn_calls": 0, "ready_agents": 1, "cold_start_attempts": 2, "history_required": false, "concurrent_planners": 5, "third_attempt_denied": true, "unknown_answer_keeps_other_line": true, "machine_filtered_without_agent": true, "machine_refills_second_line": true, "delayed_machine_filtered": true, "delayed_human_connected": true, "screening_deadline_ms": 4000, "spare_cancel_requested": true, "main_conversation_preserved": true, "late_answer_retained": true, "no_duplicate_agent_assignment": true, "second_answer_retained": true, "aftercall_ten_seconds": true, "two_lines_resume_after_quality_warning": true, "explicit_pause_preserved": true, "real_creates": 0}
+ Container ut-pool-proof-94cd7025009d-db-1  Stopping
+ Container ut-pool-proof-94cd7025009d-db-1  Stopped
+ Container ut-pool-proof-94cd7025009d-db-1  Removing
+ Container ut-pool-proof-94cd7025009d-db-1  Removed
+ Network ut-pool-proof-94cd7025009d_isolated  Removing
+ Network ut-pool-proof-94cd7025009d_isolated  Removed

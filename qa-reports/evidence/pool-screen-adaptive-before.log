@@ -1,0 +1,32 @@
+ Network ut-pool-proof-dc2a930f76c7_isolated  Creating
+ Network ut-pool-proof-dc2a930f76c7_isolated  Created
+ Container ut-pool-proof-dc2a930f76c7-db-1  Creating
+ Container ut-pool-proof-dc2a930f76c7-db-1  Created
+ Container ut-pool-proof-dc2a930f76c7-db-1  Starting
+ Container ut-pool-proof-dc2a930f76c7-db-1  Started
+Traceback (most recent call last):
+  File "/tests/server-dialer-pacing-integration.py", line 5, in <module>
+    runpy.run_path('/tests/server-dialer-runtime-integration.py',run_name='__main__')
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tests/server-dialer-runtime-integration.py", line 119, in <module>
+    run(globals())
+  File "/tests/pacing_runtime_fixture.py", line 160, in run
+    assert xml.find('Hangup') is not None and xml.find('Say') is None and xml.find('Pause') is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+ Container ut-pool-proof-dc2a930f76c7-db-1  Stopping
+ Container ut-pool-proof-dc2a930f76c7-db-1  Stopped
+ Container ut-pool-proof-dc2a930f76c7-db-1  Removing
+ Container ut-pool-proof-dc2a930f76c7-db-1  Removed
+ Network ut-pool-proof-dc2a930f76c7_isolated  Removing
+ Network ut-pool-proof-dc2a930f76c7_isolated  Removed
+Traceback (most recent call last):
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/verify_server_dialer_pool.py", line 96, in <module>
+    else:subprocess.run([*command,'run','--rm','proof'],check=True,timeout=180)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['sudo', '-n', 'docker', 'compose', '--env-file', '/dev/null', '--project-directory', '/home/codexdev/unlimited-talk-server-dialer', '-f', '/tmp/ut-pool-proof-qhgs6w2k/compose.json', 'run', '--rm', 'proof']' returned non-zero exit status 1.

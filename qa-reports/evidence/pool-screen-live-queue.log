@@ -1,0 +1,1 @@
+{"status": "PASS", "revision": "ba2951b961ee5ec24383d69ff3cf11739c518c29", "read_only": true, "jit": "off", "agent_mode": "stopped", "eligible_agents": 0, "eligibility_ms": 514.7, "queue_lookup_ms": 28.4, "candidate_found": true, "real_calls_created": 0}

@@ -1,0 +1,11 @@
+test_ambiguous_results_and_unconfirmed_cleanup_still_pass (test_pool_screen_timing.ScreenTimingTests.test_ambiguous_results_and_unconfirmed_cleanup_still_pass) ... ok
+test_confirmed_human_is_assigned_without_waiting_for_timeout (test_pool_screen_timing.ScreenTimingTests.test_confirmed_human_is_assigned_without_waiting_for_timeout) ... ok
+test_measured_machine_at_3727ms_can_be_filtered (test_pool_screen_timing.ScreenTimingTests.test_measured_machine_at_3727ms_can_be_filtered) ... ok
+test_missing_or_late_result_fails_open_after_four_seconds (test_pool_screen_timing.ScreenTimingTests.test_missing_or_late_result_fails_open_after_four_seconds) ... ok
+test_no_agent_deadline_begins_at_the_durable_pass_decision (test_pool_screen_timing.ScreenTimingTests.test_no_agent_deadline_begins_at_the_durable_pass_decision) ... ok
+test_one_second_is_not_an_automatic_human_verdict (test_pool_screen_timing.ScreenTimingTests.test_one_second_is_not_an_automatic_human_verdict) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.009s
+
+OK
