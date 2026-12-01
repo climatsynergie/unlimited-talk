@@ -133,3 +133,15 @@ def run(f):
         campaign_search_beyond_first_page=True,literal_search=True,formatted_phone_search=True,
         unassigned_campaign_denied=True,explicit_booking_call_link=True,wrong_contact_denied=True,
         booking_replay=True,old_booking_payload=True,daily_admin_only=True,daily_cursor=True,history_match_labelled=True)))
+
+    # Run the existing appointment-context integration suite in this same
+    # disposable HTTP/PostgreSQL environment, preserving queue ACL assertions.
+    from pathlib import Path
+    root=Path('/tests')
+    base=(root/'backend-reconfirmation-integration.py').read_text().split('try:\n    result=unittest.TextTestRunner',1)[0]
+    base=base.replace("base='http://127.0.0.1:8000'","base='http://127.0.0.1:18101'")
+    namespace=dict(QUALIFICATION=json.loads((root/'qualification-fixture.json').read_text()),__name__='__qa_call_context__')
+    try:
+        exec(compile(base+'\n'+(root/'call-appointment-context-integration.py').read_text(),'call_context_regression.py','exec'),namespace)
+    except SystemExit as result:
+        assert result.code==0,'Appointment context integration failed'

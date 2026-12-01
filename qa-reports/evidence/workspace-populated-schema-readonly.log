@@ -1,0 +1,1 @@
+{"status": "PASS", "read_only": true, "candidate_revision": "ed9b5483ad8ff2aa7ac202f18cba4334689b4f4b", "rows_in_page": 20, "total_bookings": 21, "recording_metadata_rows": 20, "duration_ms": 371.02, "customer_data_returned": false, "real_calls_created": 0}

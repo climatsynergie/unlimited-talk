@@ -1,0 +1,59 @@
+ Network ut-pool-proof-bde4a5acb7fc_isolated  Creating
+ Network ut-pool-proof-bde4a5acb7fc_isolated  Created
+ Container ut-pool-proof-bde4a5acb7fc-db-1  Creating
+ Container ut-pool-proof-bde4a5acb7fc-db-1  Created
+ Container ut-pool-proof-bde4a5acb7fc-db-1  Starting
+ Container ut-pool-proof-bde4a5acb7fc-db-1  Started
+{"status": "PASS", "real_http": true, "postgres": true, "real_pstn_calls": 0, "shared_history": true, "shared_private_audio": true, "owner_only_call_controls": true, "campaign_search_beyond_first_page": true, "literal_search": true, "formatted_phone_search": true, "unassigned_campaign_denied": true, "explicit_booking_call_link": true, "wrong_contact_denied": true, "booking_replay": true, "old_booking_payload": true, "daily_admin_only": true, "daily_cursor": true, "history_match_labelled": true}
+test_existing_booking_matches_canonical_phone_in_all_history_views (__qa_call_context__.CallAppointmentContextTests.test_existing_booking_matches_canonical_phone_in_all_history_views) ... ok
+test_latest_booking_and_current_cancelled_phase_are_not_an_older_booked_visit (__qa_call_context__.CallAppointmentContextTests.test_latest_booking_and_current_cancelled_phase_are_not_an_older_booked_visit) ... ok
+test_no_booking_is_explicit_and_gets_do_not_create_or_change_business_rows (__qa_call_context__.CallAppointmentContextTests.test_no_booking_is_explicit_and_gets_do_not_create_or_change_business_rows) ... ok
+test_other_contacts_booking_does_not_leak_and_hidden_caller_has_no_match (__qa_call_context__.CallAppointmentContextTests.test_other_contacts_booking_does_not_leak_and_hidden_caller_has_no_match) ... ok
+test_queue_and_call_permissions_survive_context_enrichment (__qa_call_context__.CallAppointmentContextTests.test_queue_and_call_permissions_survive_context_enrichment) ... FAIL
+
+======================================================================
+FAIL: test_queue_and_call_permissions_survive_context_enrichment (__qa_call_context__.CallAppointmentContextTests.test_queue_and_call_permissions_survive_context_enrichment)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "call_context_regression.py", line 265, in test_queue_and_call_permissions_survive_context_enrichment
+AssertionError: '819ca5bb-c797-4ec3-af19-612235b51aab' unexpectedly found in ['819ca5bb-c797-4ec3-af19-612235b51aab', '33fdb0f2-950d-4717-b102-4cfb5954bb8b', '9471635f-82a3-42e6-ab21-3900490e199e', '7bb19e2c-9cad-4bee-8076-2f779f672138', 'a879065a-8d1f-4da7-9258-d37f8e7c83a4', 'b764a242-fe8c-4e6e-9457-15a7f7845ec3', '753d82f1-e7e5-4ab6-8356-f34e7fc13e4f']
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.202s
+
+FAILED (failures=1)
+Traceback (most recent call last):
+  File "/tests/workspace_fixture.py", line 145, in run
+    exec(compile(base+'\n'+(root/'call-appointment-context-integration.py').read_text(),'call_context_regression.py','exec'),namespace)
+  File "call_context_regression.py", line 276, in <module>
+SystemExit: 1
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tests/server-dialer-workspace-integration.py", line 5, in <module>
+    runpy.run_path('/tests/server-dialer-runtime-integration.py',run_name='__main__')
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tests/server-dialer-runtime-integration.py", line 107, in <module>
+    try:run(globals())
+        ^^^^^^^^^^^^^^
+  File "/tests/workspace_fixture.py", line 147, in run
+    assert result.code==0,'Appointment context integration failed'
+           ^^^^^^^^^^^^^^
+AssertionError: Appointment context integration failed
+
+ Container ut-pool-proof-bde4a5acb7fc-db-1  Stopping
+ Container ut-pool-proof-bde4a5acb7fc-db-1  Stopped
+ Container ut-pool-proof-bde4a5acb7fc-db-1  Removing
+ Container ut-pool-proof-bde4a5acb7fc-db-1  Removed
+ Network ut-pool-proof-bde4a5acb7fc_isolated  Removing
+ Network ut-pool-proof-bde4a5acb7fc_isolated  Removed
+Traceback (most recent call last):
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/verify_server_dialer_pool.py", line 96, in <module>
+    else:subprocess.run([*command,'run','--rm','proof'],check=True,timeout=180)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['sudo', '-n', 'docker', 'compose', '--env-file', '/dev/null', '--project-directory', '/home/codexdev/unlimited-talk-server-dialer', '-f', '/tmp/ut-pool-proof-a6bltrx9/compose.json', 'run', '--rm', 'proof']' returned non-zero exit status 1.

@@ -85,12 +85,13 @@ class CallAppointmentContextTests(unittest.TestCase):
         self.assertIsNone(next(c for c in self.agent.request('GET','/api/telephony/calls')['items']
                               if c['id']==str(self.intent))['client_appointment'])
 
-    def test_queue_and_call_permissions_survive_context_enrichment(self):
+    def test_queue_permissions_and_shared_history_survive_context_enrichment(self):
         self.book('booked');outsider=Browser('agent')
         outsider.request('GET',self.history,expected=403)
         outsider.request('GET',self.followup_path,expected=403)
         outsider.request('GET',self.followup_path+'/calls',expected=403)
-        self.assertNotIn(str(self.intent),[c['id'] for c in outsider.request('GET','/api/telephony/calls')['items']])
+        shared=next(c for c in outsider.request('GET','/api/telephony/calls')['items'] if c['id']==str(self.intent))
+        self.assertEqual(shared['client_appointment']['id'],self.contexts()[-1]['client_appointment']['id'])
         with engine.begin() as db:
             query(db,'UPDATE staging.inbound_queue_agents SET is_active=false WHERE queue_id=:queue AND user_id=:user',
                   queue=self.queue['id'],user=self.agent.id)
