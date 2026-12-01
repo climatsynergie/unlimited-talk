@@ -35,6 +35,7 @@ class ConversationAgendaTests(unittest.TestCase):
                     query(db,"INSERT INTO staging.voice_recordings(sid,intent_id,call_sid,duration,channels) VALUES (:sid,:id,:parent,:seconds,2)",sid='RE'+uuid4().hex,id=identifier,parent=parent,seconds=seconds)
         return ids
     def history(self,actor=None,**params):
+        params.setdefault('actor_id',str(self.agent.id))
         return (actor or self.agent).request('GET','/api/telephony/calls?'+urlencode(params))
     def test_recording_threshold_is_strict_and_does_not_use_total_call_duration(self):
         ids=self.calls([None,0,19,20,21,30,31,60])
@@ -57,7 +58,9 @@ class ConversationAgendaTests(unittest.TestCase):
         self.calls([21,31]);other=Browser('agent');self.calls([60],other)
         self.assertEqual(len(self.history(recording_min_seconds=30)['items']),1)
         self.assertEqual(len(self.history(self.admin,recording_min_seconds=30,actor_id=self.agent.id)['items']),1)
-        self.agent.request('GET','/api/telephony/calls?'+urlencode(dict(recording_min_seconds=30,actor_id=other.id)),expected=403)
+        shared=self.agent.request('GET','/api/telephony/calls?'+urlencode(dict(recording_min_seconds=30,actor_id=other.id)))
+        self.assertEqual(len(shared['items']),1)
+        self.assertEqual(shared['items'][0]['actor_id'],str(other.id))
         self.assertEqual(self.history(recording_min_seconds=30,recordings_only='true',outcome='no-answer')['items'],[])
         for value in ['-1','1.5','86401','hello']:
             self.agent.request('GET','/api/telephony/calls?recording_min_seconds='+value,expected=422)

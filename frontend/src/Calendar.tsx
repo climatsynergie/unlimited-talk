@@ -49,6 +49,7 @@ export type BookingContact = {
   timezone: string;
   source_followup_id?: string;
   source_followup_version?: number;
+  source_intent_id?: string;
 };
 export function AppointmentForm({
   contact,

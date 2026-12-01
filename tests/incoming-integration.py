@@ -216,7 +216,9 @@ try:
  assert incoming_archive.archive_once(engine,profile,RecordingReader(profile,recording_transport))=='archived'
  assert incoming_archive.archive_once(engine,profile,RecordingReader(profile,recording_transport))=='idle'
  audio_path='/api/telephony/recordings/'+recording_sid+'/audio'
- outsider.request('GET',audio_path,expected=404)
+ assert outsider.request('GET',audio_path,raw=True)==content
+ shared=outsider.request('GET','/api/inbound/history')
+ assert any(r['id']==str(second[0]) for r in shared['items'])
  header=agents[1].request('GET',audio_path,expected=206,raw=True,Range='bytes=0-43')
  assert header[:4]==b'RIFF' and header[8:12]==b'WAVE' and len(header)==44
  assert admin.request('GET',audio_path,raw=True)==content

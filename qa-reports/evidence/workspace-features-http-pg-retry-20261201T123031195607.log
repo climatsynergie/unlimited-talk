@@ -1,0 +1,13 @@
+ Network ut-pool-proof-f5c1f409b87b_isolated  Creating
+ Network ut-pool-proof-f5c1f409b87b_isolated  Created
+ Container ut-pool-proof-f5c1f409b87b-db-1  Creating
+ Container ut-pool-proof-f5c1f409b87b-db-1  Created
+ Container ut-pool-proof-f5c1f409b87b-db-1  Starting
+ Container ut-pool-proof-f5c1f409b87b-db-1  Started
+{"status": "PASS", "real_http": true, "postgres": true, "real_pstn_calls": 0, "shared_history": true, "shared_private_audio": true, "owner_only_call_controls": true, "campaign_search_beyond_first_page": true, "literal_search": true, "formatted_phone_search": true, "unassigned_campaign_denied": true, "explicit_booking_call_link": true, "wrong_contact_denied": true, "booking_replay": true, "old_booking_payload": true, "daily_admin_only": true, "daily_cursor": true, "history_match_labelled": true}
+ Container ut-pool-proof-f5c1f409b87b-db-1  Stopping
+ Container ut-pool-proof-f5c1f409b87b-db-1  Stopped
+ Container ut-pool-proof-f5c1f409b87b-db-1  Removing
+ Container ut-pool-proof-f5c1f409b87b-db-1  Removed
+ Network ut-pool-proof-f5c1f409b87b_isolated  Removing
+ Network ut-pool-proof-f5c1f409b87b_isolated  Removed

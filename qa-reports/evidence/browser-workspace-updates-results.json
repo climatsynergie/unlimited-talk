@@ -1,0 +1,199 @@
+{
+  "config": {
+    "argv": [
+      "/home/codexdev/.nvm/versions/node/v22.23.3/bin/node",
+      "/home/codexdev/unlimited-talk-server-dialer/frontend/node_modules/.bin/playwright",
+      "test",
+      "workspace-updates.spec.ts"
+    ],
+    "configFile": "/home/codexdev/unlimited-talk-server-dialer/frontend/playwright.config.ts",
+    "rootDir": "/home/codexdev/unlimited-talk-server-dialer/frontend/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/codexdev/unlimited-talk-server-dialer/qa-reports/evidence/browser-artifacts/workspace-updates",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/codexdev/unlimited-talk-server-dialer/frontend/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/codexdev/unlimited-talk-server-dialer/qa-reports/evidence/browser-artifacts/workspace-updates",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/codexdev/unlimited-talk-server-dialer/frontend/tests",
+        "snapshotDir": "/home/codexdev/unlimited-talk-server-dialer/frontend/tests",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "baseURL": "https://localhost:18443",
+          "ignoreHTTPSErrors": true,
+          "actionTimeout": 15000,
+          "navigationTimeout": 20000,
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "video": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../qa-reports/evidence/browser-workspace-updates-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "workspace-updates.spec.ts",
+      "file": "workspace-updates.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "équipe : conversations partagées, recherche complète et RDV du jour",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 120000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 19655,
+                  "error": {
+                    "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog').getByRole('button', { name: 'Fermer', exact: true })\u001b[22m\n",
+                    "stack": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog').getByRole('button', { name: 'Fermer', exact: true })\u001b[22m\n\n    at /home/codexdev/unlimited-talk-server-dialer/frontend/tests/workspace-updates.spec.ts:143:6",
+                    "location": {
+                      "file": "/home/codexdev/unlimited-talk-server-dialer/frontend/tests/workspace-updates.spec.ts",
+                      "column": 6,
+                      "line": 143
+                    },
+                    "snippet": "  141 |     .getByRole(\"dialog\")\n  142 |     .getByRole(\"button\", { name: \"Fermer\", exact: true })\n> 143 |     .click();\n      |      ^\n  144 |   await admin.setViewportSize({ width: 390, height: 844 });\n  145 |   await expect(bookings).toBeVisible();\n  146 |   expect("
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/codexdev/unlimited-talk-server-dialer/frontend/tests/workspace-updates.spec.ts",
+                        "column": 6,
+                        "line": 143
+                      },
+                      "message": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('dialog').getByRole('button', { name: 'Fermer', exact: true })\u001b[22m\n\n\n  141 |     .getByRole(\"dialog\")\n  142 |     .getByRole(\"button\", { name: \"Fermer\", exact: true })\n> 143 |     .click();\n      |      ^\n  144 |   await admin.setViewportSize({ width: 390, height: 844 });\n  145 |   await expect(bookings).toBeVisible();\n  146 |   expect(\n    at /home/codexdev/unlimited-talk-server-dialer/frontend/tests/workspace-updates.spec.ts:143:6"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T12:36:08.607Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/codexdev/unlimited-talk-server-dialer/qa-reports/evidence/browser-artifacts/workspace-updates/workspace-updates-équipe-c-b0a28-che-complète-et-RDV-du-jour/test-failed-2.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/codexdev/unlimited-talk-server-dialer/qa-reports/evidence/browser-artifacts/workspace-updates/workspace-updates-équipe-c-b0a28-che-complète-et-RDV-du-jour/test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/codexdev/unlimited-talk-server-dialer/qa-reports/evidence/browser-artifacts/workspace-updates/workspace-updates-équipe-c-b0a28-che-complète-et-RDV-du-jour/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/codexdev/unlimited-talk-server-dialer/qa-reports/evidence/browser-artifacts/workspace-updates/workspace-updates-équipe-c-b0a28-che-complète-et-RDV-du-jour/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/codexdev/unlimited-talk-server-dialer/frontend/tests/workspace-updates.spec.ts",
+                    "column": 6,
+                    "line": 143
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "ea4290e733934f32ab8b-2a4e628cb9b14f74bc7d",
+          "file": "workspace-updates.spec.ts",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T12:36:07.798Z",
+    "duration": 21104.224000000002,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

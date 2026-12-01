@@ -1,0 +1,8 @@
+test_both_operators_accept_only_the_full_successful_main_push (test_release_ci_filter.ReleaseCIStatusTests.test_both_operators_accept_only_the_full_successful_main_push) ... ok
+test_provider_status_filter_regression_uses_unfiltered_runs_and_stops_before_host_io (test_release_ci_filter.ReleaseCIStatusTests.test_provider_status_filter_regression_uses_unfiltered_runs_and_stops_before_host_io) ... ok
+test_workflow_uses_the_same_strict_predicate_without_status_filter (test_release_ci_filter.ReleaseCIStatusTests.test_workflow_uses_the_same_strict_predicate_without_status_filter) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.616s
+
+OK

@@ -36,10 +36,17 @@ def github(path):
  with urllib.request.urlopen(req,timeout=20) as response:return json.load(response)
 
 
+def successful_ci_run(runs,revision,workflow='vmhunter-worker.yml'):
+ return any(r.get('head_sha')==revision and r.get('head_branch')=='main'
+  and r.get('head_repository',{}).get('full_name')==REPOSITORY
+  and r.get('path')=='.github/workflows/'+workflow and r.get('event')=='push'
+  and r.get('status')=='completed' and r.get('conclusion')=='success' for r in runs)
+
+
 def verify(revision):
  assert re.fullmatch('[a-f0-9]{40}',revision)
- result=github('actions/workflows/vmhunter-worker.yml/runs?head_sha='+revision+'&branch=main&status=success')
- assert any(r['head_sha']==revision and r['head_branch']=='main' and r['conclusion']=='success' for r in result['workflow_runs'])
+ result=github('actions/workflows/vmhunter-worker.yml/runs?head_sha='+revision+'&branch=main')
+ assert successful_ci_run(result['workflow_runs'],revision)
  folder=Path('/root/vmhunter-worker-'+revision[:7]);folder.mkdir(mode=0o700,exist_ok=True)
  tag=PACKAGE+':vmhunter-git-'+revision
  run(['docker','pull',tag])

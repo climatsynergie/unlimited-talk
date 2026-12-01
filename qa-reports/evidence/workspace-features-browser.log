@@ -1,0 +1,89 @@
+ Network ut-pool-proof-f5d757ad71d2_isolated  Creating
+ Network ut-pool-proof-f5d757ad71d2_isolated  Created
+ Network ut-pool-proof-f5d757ad71d2_browser-ingress  Creating
+ Network ut-pool-proof-f5d757ad71d2_browser-ingress  Created
+ Container ut-pool-proof-f5d757ad71d2-db-1  Creating
+ Container ut-pool-proof-f5d757ad71d2-db-1  Created
+ Container ut-pool-proof-f5d757ad71d2-proof-1  Creating
+ Container ut-pool-proof-f5d757ad71d2-proof-1  Created
+ Container ut-pool-proof-f5d757ad71d2-gateway-1  Creating
+ Container ut-pool-proof-f5d757ad71d2-gateway-1  Created
+ Container ut-pool-proof-f5d757ad71d2-db-1  Starting
+ Container ut-pool-proof-f5d757ad71d2-db-1  Started
+ Container ut-pool-proof-f5d757ad71d2-db-1  Waiting
+ Container ut-pool-proof-f5d757ad71d2-db-1  Healthy
+ Container ut-pool-proof-f5d757ad71d2-proof-1  Starting
+ Container ut-pool-proof-f5d757ad71d2-proof-1  Started
+ Container ut-pool-proof-f5d757ad71d2-gateway-1  Starting
+ Container ut-pool-proof-f5d757ad71d2-gateway-1  Started
+
+Running 1 test using 1 worker
+
+(node:3124242) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/1] tests/workspace-updates.spec.ts:4:1 › équipe : conversations partagées, recherche complète et RDV du jour
+  1) tests/workspace-updates.spec.ts:4:1 › équipe : conversations partagées, recherche complète et RDV du jour 
+
+    TimeoutError: locator.click: Timeout 15000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog').getByRole('button', { name: 'Fermer', exact: true })
+
+
+      141 |     .getByRole("dialog")
+      142 |     .getByRole("button", { name: "Fermer", exact: true })
+    > 143 |     .click();
+          |      ^
+      144 |   await admin.setViewportSize({ width: 390, height: 844 });
+      145 |   await expect(bookings).toBeVisible();
+      146 |   expect(
+        at /home/codexdev/unlimited-talk-server-dialer/frontend/tests/workspace-updates.spec.ts:143:6
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/workspace-updates/workspace-updates-équipe-c-b0a28-che-complète-et-RDV-du-jour/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/workspace-updates/workspace-updates-équipe-c-b0a28-che-complète-et-RDV-du-jour/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../qa-reports/evidence/browser-artifacts/workspace-updates/workspace-updates-équipe-c-b0a28-che-complète-et-RDV-du-jour/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../qa-reports/evidence/browser-artifacts/workspace-updates/workspace-updates-équipe-c-b0a28-che-complète-et-RDV-du-jour/trace.zip
+    Usage:
+
+        npx playwright show-trace ../qa-reports/evidence/browser-artifacts/workspace-updates/workspace-updates-équipe-c-b0a28-che-complète-et-RDV-du-jour/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    tests/workspace-updates.spec.ts:4:1 › équipe : conversations partagées, recherche complète et RDV du jour 
+proof-1  | Isolated shared dialer browser fixture ready; external calls disabled.
+ Container ut-pool-proof-f5d757ad71d2-gateway-1  Stopping
+ Container ut-pool-proof-f5d757ad71d2-gateway-1  Stopped
+ Container ut-pool-proof-f5d757ad71d2-gateway-1  Removing
+ Container ut-pool-proof-f5d757ad71d2-gateway-1  Removed
+ Container ut-pool-proof-f5d757ad71d2-proof-1  Stopping
+ Container ut-pool-proof-f5d757ad71d2-proof-1  Stopped
+ Container ut-pool-proof-f5d757ad71d2-proof-1  Removing
+ Container ut-pool-proof-f5d757ad71d2-proof-1  Removed
+ Container ut-pool-proof-f5d757ad71d2-db-1  Stopping
+ Container ut-pool-proof-f5d757ad71d2-db-1  Stopped
+ Container ut-pool-proof-f5d757ad71d2-db-1  Removing
+ Container ut-pool-proof-f5d757ad71d2-db-1  Removed
+ Network ut-pool-proof-f5d757ad71d2_browser-ingress  Removing
+ Network ut-pool-proof-f5d757ad71d2_isolated  Removing
+ Network ut-pool-proof-f5d757ad71d2_browser-ingress  Removed
+ Network ut-pool-proof-f5d757ad71d2_isolated  Removed
+Traceback (most recent call last):
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/verify_server_dialer_pool.py", line 92, in <module>
+    try:run(ROOT,home,token)
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/pool_browser.py", line 41, in run
+    subprocess.run(['npx','playwright','test','workspace-updates.spec.ts' if os.environ.get('QA_WORKSPACE_BROWSER')=='1' else 'pool-workflow.spec.ts'],cwd=root/'frontend',env=env,check=True,timeout=200)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['npx', 'playwright', 'test', 'workspace-updates.spec.ts']' returned non-zero exit status 1.

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 IMAGE = os.environ.get('SERVER_POOL_TEST_IMAGE', 'unlimited-talk-staging-api:foundation')
 browser='--browser' in sys.argv
 proof='server-dialer-runtime-integration.py' if browser else sys.argv[1] if len(sys.argv)>1 else 'server-dialer-pool-integration.py'
-assert proof in {'server-dialer-pool-integration.py','server-dialer-runtime-integration.py','server-dialer-pacing-integration.py','server-dialer-two-line-integration.py','server-dialer-team-integration.py'}
+assert proof in {'server-dialer-pool-integration.py','server-dialer-runtime-integration.py','server-dialer-pacing-integration.py','server-dialer-two-line-integration.py','server-dialer-team-integration.py','server-dialer-workspace-integration.py'}
 with tempfile.TemporaryDirectory(prefix='ut-pool-proof-') as folder:
     home = Path(folder)
     secret_defs = {}

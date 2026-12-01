@@ -418,7 +418,7 @@ try:
     status,chunk,headers=http('GET',playback,headers={'Cookie':COOKIE+'='+admin_view.token,'Range':'bytes=10-29'})
     assert status==206 and chunk==content[10:30] and headers['Content-Range']==f'bytes 10-29/{len(content)}'
     other_agent=Browser(role='agent')
-    assert http('GET',playback,headers={'Cookie':COOKIE+'='+other_agent.token})[0]==404
+    assert http('GET',playback,headers={'Cookie':COOKIE+'='+other_agent.token})[0]==200
     assert http('GET',playback)[0]==401
     # Twenty agents and four supervisors can transfer private audio together.
     # Streams retain no SQL connection, stay bounded and release capacity once.
@@ -516,10 +516,10 @@ try:
                 account=profile.account_sid,application=profile.twiml_app_sid,caller=profile.caller_number,
                 destination=profile.approved_destination,call='CA'+uuid4().hex)
     assert http('GET',playback,headers={'Cookie':COOKIE+'='+browser.token})[0]==200
-    page1=other_agent.request('GET','/api/telephony/calls')
+    page1=other_agent.request('GET','/api/telephony/calls?actor_id='+str(other_agent.id))
     assert len(page1['items'])==20 and page1['next_cursor']
     cursor=page1['next_cursor']
-    page2=other_agent.request('GET','/api/telephony/calls?'+urlencode({'before_id':cursor['id'],'before_created_at':cursor['created_at']}))
+    page2=other_agent.request('GET','/api/telephony/calls?'+urlencode({'actor_id':str(other_agent.id),'before_id':cursor['id'],'before_created_at':cursor['created_at']}))
     assert len(page2['items'])==1 and page2['next_cursor'] is None
     assert not ({c['id'] for c in page1['items']} & {c['id'] for c in page2['items']})
     other_agent.request('GET','/api/telephony/calls?before_id='+cursor['id'],expected=400)

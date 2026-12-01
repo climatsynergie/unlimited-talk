@@ -1,0 +1,18 @@
+{
+  "working_diff_sha256": "9afb1d149468fc65d6d01a60c552d0a84bd76a77a631ac366c466e14019a53de",
+  "check": "workspace-release-gate-after",
+  "command": [
+    "python3",
+    "qa-reports/tools/verify_pool_release_ci.py",
+    "77508e35ebceb6cee8f023cc6c0d5b034e23441e"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "d2841b292b065a598ce6888f6f32a78d0e074426",
+  "started_at": "2026-12-01T12:43:37.839559+00:00",
+  "finished_at": "2026-12-01T12:43:40.131903+00:00",
+  "duration_seconds": 2.292,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/workspace-release-gate-after.log",
+  "log_sha256": "a19dbd79ee227510705853a845a5b661a2453b506d9c52e3cb42b1d8b174ce0b"
+}

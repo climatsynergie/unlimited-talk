@@ -1,3 +1,4 @@
+import re
 import uuid
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -8,6 +9,7 @@ from app.identity.routes import same_origin
 from app.identity.service import query, audit, authenticate
 from app.campaigns import service
 from app.qualification import Qualification, SCHEMA, contact_snapshot, save_contact_snapshot
+from app.contacts.search import projection,pattern
 
 router=APIRouter(prefix='/api/campaigns',tags=['Campaigns'],dependencies=[Depends(same_origin)])
 Color=Literal['violet','blue','amber','green','rose','slate']
@@ -195,19 +197,28 @@ def update(identifier:uuid.UUID,body:Update,request:Request):
         raise HTTPException(409,'Une campagne porte déjà ce nom.') from None
 
 
+def contact_search(value):
+    value=value.strip()
+    if value and all(c in '+0123456789 ().-' for c in value):value=re.sub(r'[ ().-]','',value)
+    return value
+
+
 @router.get('/{identifier}/board')
-def board(identifier:uuid.UUID,request:Request):
+def board(identifier:uuid.UUID,request:Request,q:str=Query('',max_length=100)):
+    search=contact_search(q)
+    predicate=' AND '+projection('c')+' LIKE lower(:pattern)' if search else ''
     with request.app.state.engine.begin() as db:
         user=authenticate(db,request)
         campaign=service.access(db,user,identifier,allow_archived=True)
         columns=[dict(s) for s in service.stages(db,identifier)]
-        counts={r[0]:r[1] for r in query(db,'''SELECT stage_id,count(*) FROM staging.campaign_contacts
-            WHERE campaign_id=:id AND is_active GROUP BY stage_id''',id=identifier)}
+        counts={r[0]:r[1] for r in query(db,'''SELECT m.stage_id,count(*) FROM staging.campaign_contacts m
+            '''+('JOIN staging.contacts c ON c.id=m.contact_id' if search else '')+'''
+            WHERE m.campaign_id=:id AND m.is_active'''+predicate+' GROUP BY m.stage_id',id=identifier,pattern=pattern(search))}
         cards=query(db,'''SELECT cards.* FROM staging.campaign_stages s CROSS JOIN LATERAL (
             SELECT m.contact_id,m.stage_id,m.version,m.queue_position,c.phone,c.profile,c.do_not_contact,c.non_interested,c.updated_at AS contact_updated_at
             FROM staging.campaign_contacts m JOIN staging.contacts c ON c.id=m.contact_id
-            WHERE m.campaign_id=s.campaign_id AND m.stage_id=s.id AND m.is_active
-            ORDER BY m.queue_position LIMIT 20) cards WHERE s.campaign_id=:id AND s.is_active''',id=identifier).mappings().all()
+            WHERE m.campaign_id=s.campaign_id AND m.stage_id=s.id AND m.is_active'''+predicate+'''
+            ORDER BY m.queue_position LIMIT 20) cards WHERE s.campaign_id=:id AND s.is_active''',id=identifier,pattern=pattern(search)).mappings().all()
         for column in columns:
             column['total']=counts.get(column['id'],0)
             column['items']=[card_payload(r) for r in cards if r['stage_id']==column['id']]
@@ -215,13 +226,15 @@ def board(identifier:uuid.UUID,request:Request):
 
 
 @router.get('/{identifier}/cards')
-def cards(identifier:uuid.UUID,stage_id:uuid.UUID,request:Request,after:int=Query(0,ge=0,le=9223372036854775807)):
+def cards(identifier:uuid.UUID,stage_id:uuid.UUID,request:Request,after:int=Query(0,ge=0,le=9223372036854775807),q:str=Query('',max_length=100)):
+    search=contact_search(q)
+    predicate=' AND '+projection('c')+' LIKE lower(:pattern)' if search else ''
     with request.app.state.engine.begin() as db:
         user=authenticate(db,request);service.access(db,user,identifier,allow_archived=True)
         rows=query(db,'''SELECT m.contact_id,m.stage_id,m.version,m.queue_position,c.phone,c.profile,c.do_not_contact,c.non_interested,c.updated_at AS contact_updated_at
             FROM staging.campaign_contacts m JOIN staging.contacts c ON c.id=m.contact_id
-            WHERE m.campaign_id=:id AND m.stage_id=:stage AND m.is_active AND m.queue_position>:after
-            ORDER BY m.queue_position LIMIT 21''',id=identifier,stage=stage_id,after=after).mappings().all()
+            WHERE m.campaign_id=:id AND m.stage_id=:stage AND m.is_active AND m.queue_position>:after'''+predicate+'''
+            ORDER BY m.queue_position LIMIT 21''',id=identifier,stage=stage_id,after=after,pattern=pattern(search)).mappings().all()
         return {'items':[card_payload(r) for r in rows[:20]],'has_more':len(rows)>20}
 
 

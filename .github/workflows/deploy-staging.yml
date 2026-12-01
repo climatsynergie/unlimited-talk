@@ -34,7 +34,7 @@ jobs:
           set -euo pipefail
           [[ "$REQUESTED_REVISION" =~ ^[a-f0-9]{40}$ ]] || exit 1
           test "$(gh api repos/climatsynergie/unlimited-talk/commits/main --jq .sha)" = "$REQUESTED_REVISION"
-          test "$(gh api "repos/climatsynergie/unlimited-talk/actions/workflows/ci.yml/runs?head_sha=$REQUESTED_REVISION&branch=main&status=success" --jq '.total_count')" -gt 0
+          gh api "repos/climatsynergie/unlimited-talk/actions/workflows/ci.yml/runs?head_sha=$REQUESTED_REVISION&branch=main" | python3 -c 'import json,os,sys; revision=os.environ["REQUESTED_REVISION"]; assert any(r.get("head_sha")==revision and r.get("head_branch")=="main" and r.get("event")=="push" and r.get("path")==".github/workflows/ci.yml" and r.get("status")=="completed" and r.get("conclusion")=="success" and r.get("head_repository",{}).get("full_name")=="climatsynergie/unlimited-talk" for r in json.load(sys.stdin).get("workflow_runs",[])), "Successful exact-main CI/publication required"'
           printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$REGISTRY_USER" --password-stdin
           tag="ghcr.io/climatsynergie/unlimited-talk-api:git-$REQUESTED_REVISION"
           docker pull "$tag"

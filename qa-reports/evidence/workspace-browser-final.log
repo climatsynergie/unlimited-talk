@@ -1,0 +1,43 @@
+ Network ut-pool-proof-dbd117452eb2_isolated  Creating
+ Network ut-pool-proof-dbd117452eb2_isolated  Created
+ Network ut-pool-proof-dbd117452eb2_browser-ingress  Creating
+ Network ut-pool-proof-dbd117452eb2_browser-ingress  Created
+ Container ut-pool-proof-dbd117452eb2-db-1  Creating
+ Container ut-pool-proof-dbd117452eb2-db-1  Created
+ Container ut-pool-proof-dbd117452eb2-proof-1  Creating
+ Container ut-pool-proof-dbd117452eb2-proof-1  Created
+ Container ut-pool-proof-dbd117452eb2-gateway-1  Creating
+ Container ut-pool-proof-dbd117452eb2-gateway-1  Created
+ Container ut-pool-proof-dbd117452eb2-db-1  Starting
+ Container ut-pool-proof-dbd117452eb2-db-1  Started
+ Container ut-pool-proof-dbd117452eb2-db-1  Waiting
+ Container ut-pool-proof-dbd117452eb2-db-1  Healthy
+ Container ut-pool-proof-dbd117452eb2-proof-1  Starting
+ Container ut-pool-proof-dbd117452eb2-proof-1  Started
+ Container ut-pool-proof-dbd117452eb2-gateway-1  Starting
+ Container ut-pool-proof-dbd117452eb2-gateway-1  Started
+
+Running 1 test using 1 worker
+
+(node:3177712) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/1] tests/workspace-updates.spec.ts:5:1 › équipe : conversations partagées, recherche complète et RDV du jour
+  1 passed (7.5s)
+ Container ut-pool-proof-dbd117452eb2-gateway-1  Stopping
+ Container ut-pool-proof-dbd117452eb2-gateway-1  Stopped
+ Container ut-pool-proof-dbd117452eb2-gateway-1  Removing
+ Container ut-pool-proof-dbd117452eb2-gateway-1  Removed
+ Container ut-pool-proof-dbd117452eb2-proof-1  Stopping
+ Container ut-pool-proof-dbd117452eb2-proof-1  Stopped
+ Container ut-pool-proof-dbd117452eb2-proof-1  Removing
+ Container ut-pool-proof-dbd117452eb2-proof-1  Removed
+ Container ut-pool-proof-dbd117452eb2-db-1  Stopping
+ Container ut-pool-proof-dbd117452eb2-db-1  Stopped
+ Container ut-pool-proof-dbd117452eb2-db-1  Removing
+ Container ut-pool-proof-dbd117452eb2-db-1  Removed
+ Network ut-pool-proof-dbd117452eb2_browser-ingress  Removing
+ Network ut-pool-proof-dbd117452eb2_isolated  Removing
+ Network ut-pool-proof-dbd117452eb2_browser-ingress  Removed
+ Network ut-pool-proof-dbd117452eb2_isolated  Removed

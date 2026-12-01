@@ -10,6 +10,8 @@ from app.identity.routes import same_origin
 from app.reporting import service
 from app.reporting.excel import workbook
 from app.telephony import number_health
+from pydantic import AwareDatetime
+from app.reporting import bookings
 
 router=APIRouter(prefix='/api/reporting',tags=['Tableau de bord'])
 export_slots=BoundedSemaphore(1)
@@ -60,6 +62,20 @@ def report(request:Request,start:date,end:date,timezone:str=Query(default='Ameri
     data=aggregate(request,service.Period(start,end,timezone),agent_id)
     administrator(request)  # Revocation during a long calculation wins.
     return data
+
+
+@router.get('/bookings')
+def daily_bookings(request:Request,day:date,timezone:str=Query(default='America/Toronto',max_length=80),
+                   agent_id:UUID|None=None,before_created_at:AwareDatetime|None=None,before_id:UUID|None=None):
+    administrator(request)
+    if (before_created_at is None)!=(before_id is None):raise HTTPException(400,'Curseur de rendez-vous incomplet.')
+    period=service.Period(day,day,timezone)
+    period.bounds()
+    with request.app.state.engine.begin() as db:
+        identity.query(db,'SET TRANSACTION READ ONLY')
+        result=bookings.daily(db,period,agent_id,before_created_at,before_id)
+    administrator(request)
+    return result
 
 @router.get('/export.xlsx')
 def export(request:Request,start:date,end:date,timezone:str=Query(default='America/Toronto',max_length=80),agent_id:UUID|None=None):

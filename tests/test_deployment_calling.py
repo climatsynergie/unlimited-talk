@@ -55,7 +55,8 @@ class DeploymentCallingTests(unittest.TestCase):
     def github(self, path, token):
         if path == 'commits/main':
             return {'sha': self.revision}
-        return {'workflow_runs': [{'head_sha': self.revision,
+        return {'workflow_runs': [{'head_sha': self.revision, 'head_branch':'main',
+            'path':'.github/workflows/ci.yml', 'status':'completed',
             'head_repository': {'full_name': module.REPOSITORY},
             'conclusion': 'success', 'event': 'push'}]}
 

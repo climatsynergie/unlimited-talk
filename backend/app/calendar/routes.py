@@ -47,11 +47,14 @@ class Booking(Schedule):
     qualification_revision:str|None=Field(default=None,pattern=r'^[1-9][0-9]{0,18}$')
     source_followup_id:uuid.UUID|None=None
     source_followup_version:int|None=Field(default=None,ge=0)
+    source_intent_id:uuid.UUID|None=None
 
     @model_validator(mode='after')
     def inbound_source(self):
         if (self.source_followup_id is None)!=(self.source_followup_version is None):
             raise ValueError('Le suivi entrant et sa version sont nécessaires ensemble.')
+        if self.source_followup_id is not None and self.source_intent_id is not None:
+            raise ValueError('Choisissez une seule source pour le rendez-vous.')
         return self
 
     @field_validator('qualification',mode='before')
@@ -177,7 +180,9 @@ def detail(identifier:uuid.UUID,request:Request,before:int|None=Query(None,ge=1,
 @router.post('',status_code=201)
 def create(body:Booking,request:Request):
     # Keep the preceding client's idempotency hash unchanged for normal books.
-    digest=service.fingerprint(body.model_dump(mode='json',exclude={'source_followup_id','source_followup_version'} if body.source_followup_id is None else set()))
+    excluded={'source_followup_id','source_followup_version'} if body.source_followup_id is None else set()
+    if body.source_intent_id is None:excluded.add('source_intent_id')
+    digest=service.fingerprint(body.model_dump(mode='json',exclude=excluded))
     with request.app.state.engine.begin() as db:
         user=authenticate(db,request)
         followup=None
@@ -204,6 +209,10 @@ def create(body:Booking,request:Request):
         if contact['do_not_contact'] or contact['non_interested']:
             raise HTTPException(409,'Un administrateur doit réactiver ce contact avant de prendre rendez-vous.')
         card=service.contact_access(db,body.campaign_id,body.contact_id)
+        if body.source_intent_id is not None:
+            source=query(db,'SELECT campaign_id,contact_id,consumed_at FROM staging.voice_intents WHERE id=:id',id=body.source_intent_id).mappings().first()
+            if not source or source['campaign_id']!=body.campaign_id or source['contact_id']!=body.contact_id or source['consumed_at'] is None:
+                raise HTTPException(422,'L’appel associé ne correspond pas au contact et à la campagne du rendez-vous.')
         if card['version']!=body.membership_version:
             raise HTTPException(409,'La fiche a changé. Actualisez-la avant de prendre rendez-vous.')
         current=contact_snapshot(db,body.campaign_id,body.contact_id)
@@ -221,7 +230,8 @@ def create(body:Booking,request:Request):
         if followup is not None:
             inbound_booking.finish(db,user,followup,body.id)
         result=payload(db,body.id)
-        record(db,user,body.id,'appointment.created',{'after':dict(starts_at=result['starts_at'],ends_at=result['ends_at'],timezone=result['timezone'],notes=result['notes'],status=result['status'],qualification=qualification)})
+        record(db,user,body.id,'appointment.created',{'after':dict(starts_at=result['starts_at'],ends_at=result['ends_at'],timezone=result['timezone'],notes=result['notes'],status=result['status'],qualification=qualification),
+            **({'source_intent_id':str(body.source_intent_id)} if body.source_intent_id else {})})
         result['qualification']=qualification
         return result
 

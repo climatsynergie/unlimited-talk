@@ -5076,3 +5076,92 @@ dialog:has(.campaign-settings-shell) > .modal-heading {
   max-width: 32rem;
   color: #991b1b;
 }
+
+.campaign-contact-search {
+  margin: 1rem 0;
+  align-items: end;
+}
+.campaign-contact-search > .field {
+  flex: 1 1 20rem;
+  max-width: 42rem;
+}
+.conversation-directions {
+  margin-bottom: 1.25rem;
+}
+.shared-incoming-list,
+.daily-booking-list {
+  display: grid;
+  gap: 1rem;
+}
+.daily-bookings {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+}
+.daily-bookings h2 {
+  font-size: 1.2rem;
+}
+.daily-booking-filters {
+  align-items: end;
+  margin: 1rem 0;
+}
+.daily-booking-filters label {
+  display: grid;
+  gap: 7px;
+  color: #40566f;
+  font-size: 12px;
+  font-weight: 600;
+}
+.daily-booking-filters input {
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #d4deea;
+  border-radius: 8px;
+  color: #263e57;
+  background: #fff;
+}
+.campaign-contact-search > .primary,
+.daily-booking-filters > .primary {
+  width: auto;
+  margin: 0;
+  justify-content: center;
+  padding: 10px 14px;
+}
+.daily-booking-card > p {
+  margin: 0.7rem 0;
+  line-height: 1.5;
+}
+.daily-booking-card {
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 12px;
+  padding: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.daily-booking-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.daily-booking-heading h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.daily-booking-card dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+}
+.daily-booking-card dt {
+  color: #64748b;
+  font-size: 0.8rem;
+}
+.daily-booking-card dd {
+  margin: 0.2rem 0 0;
+  font-weight: 600;
+}
+.daily-booking-notes {
+  white-space: pre-wrap;
+}

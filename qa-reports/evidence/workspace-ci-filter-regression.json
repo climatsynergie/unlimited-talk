@@ -1,0 +1,24 @@
+{
+  "working_diff_sha256": "9afb1d149468fc65d6d01a60c552d0a84bd76a77a631ac366c466e14019a53de",
+  "check": "workspace-ci-filter-regression",
+  "command": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests/host",
+    "-p",
+    "test_release_ci_filter.py",
+    "-v"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "d2841b292b065a598ce6888f6f32a78d0e074426",
+  "started_at": "2026-12-01T12:43:36.976200+00:00",
+  "finished_at": "2026-12-01T12:43:37.770792+00:00",
+  "duration_seconds": 0.795,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/workspace-ci-filter-regression.log",
+  "log_sha256": "194b5b10ffa233ca5acbc1020aa5850df0b1bbc042d72fc4902ee9c67e115d54"
+}

@@ -51,6 +51,8 @@ jobs:
         run: python3 tests/verify_server_dialer_pool.py server-dialer-two-line-integration.py
       - name: Verify team availability, automatic default and classic fallback without real calls
         run: python3 tests/verify_server_dialer_pool.py server-dialer-team-integration.py
+      - name: Verify shared history, private audio, campaign search and daily bookings
+        run: python3 tests/verify_server_dialer_pool.py server-dialer-workspace-integration.py
       - name: Set up the browser verification runtime
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
@@ -161,6 +163,12 @@ jobs:
         run: |
           npm run --prefix frontend build
           python3 tests/verify_server_dialer_pool.py --browser
+      - name: Verify team workspace updates through real browser, API and PostgreSQL
+        env:
+          QA_WORKSPACE_BROWSER: "1"
+          QA_EVIDENCE_MODE: workspace-ci
+          QA_SCREENSHOT_PREFIX: workspace-ci
+        run: python3 tests/verify_server_dialer_pool.py --browser
       - name: Verify additive schema readiness guards
         run: python3 tests/verify_schema_revision.py
       - name: Verify rollback preserves the identity schema and data

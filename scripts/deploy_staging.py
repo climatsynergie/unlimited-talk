@@ -321,15 +321,20 @@ def require_identity_rollback_target(labels):
     raise ValueError('Deploy the identity compatibility release first')
 
 
+def successful_ci_run(runs,revision,workflow='ci.yml'):
+    return any(r.get('head_sha')==revision and r.get('head_branch')=='main'
+        and r.get('head_repository',{}).get('full_name')==REPOSITORY
+        and r.get('path')=='.github/workflows/'+workflow and r.get('event')=='push'
+        and r.get('status')=='completed' and r.get('conclusion')=='success' for r in runs)
+
+
 def deploy(request):
     revision, image, token = request['revision'], request['image'], request['token']
     main = github('commits/main', token)
     if main.get('sha') != revision:
         raise ValueError('Only current main can be deployed')
-    runs = github('actions/workflows/ci.yml/runs?head_sha=' + revision + '&branch=main&status=success', token)
-    if not any(r.get('head_sha') == revision and r.get('head_repository', {}).get('full_name') == REPOSITORY
-               and r.get('conclusion') == 'success' and r.get('event') != 'pull_request'
-               for r in runs.get('workflow_runs', [])):
+    runs = github('actions/workflows/ci.yml/runs?head_sha=' + revision + '&branch=main', token)
+    if not successful_ci_run(runs.get('workflow_runs', []),revision):
         raise ValueError('Successful main-branch CI/publication is required')
     profile = json.loads((ROOT / 'postgres-runtime.json').read_text())
     network = json.loads((ROOT / 'deployment-network.json').read_text())

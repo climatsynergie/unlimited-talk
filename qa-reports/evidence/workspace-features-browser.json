@@ -1,0 +1,22 @@
+{
+  "working_diff_sha256": "7639f463017a6bc4eb6bafaf7d134c2695381062c50f66cffa924186b920f14b",
+  "check": "workspace-features-browser",
+  "command": [
+    "env",
+    "QA_WORKSPACE_BROWSER=1",
+    "QA_EVIDENCE_MODE=workspace-updates",
+    "SERVER_POOL_TEST_IMAGE=unlimited-talk-pool:qa",
+    "python3",
+    "tests/verify_server_dialer_pool.py",
+    "--browser"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "d2841b292b065a598ce6888f6f32a78d0e074426",
+  "started_at": "2026-12-01T12:35:51.804783+00:00",
+  "finished_at": "2026-12-01T12:36:40.833277+00:00",
+  "duration_seconds": 49.028,
+  "exit_code": 1,
+  "status": "FAIL",
+  "log": "qa-reports/evidence/workspace-features-browser.log",
+  "log_sha256": "03af0b097feaa95d9ac457ffddc749c30528e3362ae09b7e7ea55d1a7733b5a0"
+}

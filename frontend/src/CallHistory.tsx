@@ -141,6 +141,7 @@ export function CallHistory({
   const [agents, setAgents] = useState<{ id: string; display_name: string }[]>(
     [],
   );
+  const [agentFilterOpened, setAgentFilterOpened] = useState(admin);
   const [contactOpen, setContactOpen] = useState(false);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
@@ -148,7 +149,7 @@ export function CallHistory({
   const sequence = useRef(0);
 
   useEffect(() => {
-    if (!admin) return;
+    if (!agentFilterOpened) return;
     const controller = new AbortController();
     api<{ items: { id: string; display_name: string }[] }>(
       "/telephony/call-agents",
@@ -157,9 +158,11 @@ export function CallHistory({
       .then((result) => {
         if (!controller.signal.aborted) setAgents(result.items);
       })
-      .catch(() => {});
+      .catch((error) => {
+        if (!controller.signal.aborted) setError(message(error));
+      });
     return () => controller.abort();
-  }, [admin]);
+  }, [agentFilterOpened]);
 
   const load = useCallback(
     async (nextPages: (Cursor | null)[] = [null]) => {
@@ -284,11 +287,12 @@ export function CallHistory({
           value={draft.day}
           onChange={(event) => setDraft({ ...draft, day: event.target.value })}
         />
-        {admin ? (
+        {
           <label>
             Agent
             <select
               value={draft.actor}
+              onFocus={() => setAgentFilterOpened(true)}
               onChange={(event) =>
                 setDraft({ ...draft, actor: event.target.value })
               }
@@ -301,7 +305,7 @@ export function CallHistory({
               ))}
             </select>
           </label>
-        ) : null}
+        }
         <label>
           Durée de l’enregistrement
           <select

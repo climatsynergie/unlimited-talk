@@ -35,9 +35,7 @@ def calls(request:Request,before_created_at:AwareDatetime|None=None,before_id:UU
     pattern='%'+search.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%'
     with request.app.state.engine.begin() as db:
         user=identity.authenticate(db,request)
-        if actor_id and user['role']!='admin' and actor_id!=user['id']:raise HTTPException(403,'Vous pouvez consulter uniquement vos appels.')
         filters=[]
-        if user['role']!='admin':filters.append('i.actor_id=:actor')
         if actor_id:filters.append('i.actor_id=:agent')
         if destination:filters.append('i.destination=:destination')
         if outcome:filters.append('i.outcome=:outcome')
@@ -89,7 +87,7 @@ def calls(request:Request,before_created_at:AwareDatetime|None=None,before_id:UU
 @router.get('/call-agents')
 def call_agents(request:Request):
     with request.app.state.engine.begin() as db:
-        user=identity.admin(db,request)
+        identity.authenticate(db,request)
         rows=query(db,'''SELECT u.id,u.display_name FROM staging.identity_users u
             WHERE (u.role='agent' AND u.is_active) OR EXISTS(SELECT 1 FROM staging.voice_intents i WHERE i.actor_id=u.id)
             ORDER BY lower(u.display_name),u.id LIMIT 1000''').mappings().all()
@@ -105,17 +103,13 @@ def authorize(request,recording_sid):
             FROM staging.voice_recordings r JOIN staging.voice_intents i ON i.id=r.intent_id
             LEFT JOIN staging.voice_archive_jobs j ON j.recording_sid=r.sid
             WHERE r.sid=:sid''',sid=recording_sid).mappings().first()
-        if row is not None and user['role']!='admin' and row['actor_id']!=user['id']:
-            raise HTTPException(404,'Enregistrement introuvable.')
         if row is None:
             from app.telephony.incoming_schema import installed
             if installed(db):
                 row=query(db,'''SELECT r.*,r.call_id AS intent_id,j.content_bytes,j.sample_rate,c.agent_id AS actor_id
                     FROM staging.inbound_recordings r JOIN staging.inbound_calls c ON c.id=r.call_id
                     LEFT JOIN staging.inbound_archive_jobs j ON j.recording_sid=r.sid
-                    WHERE r.sid=:sid AND (:admin OR c.agent_id=:actor OR EXISTS(SELECT 1 FROM staging.inbound_queue_agents a
-                        WHERE a.queue_id=c.queue_id AND a.user_id=:actor AND a.is_active))''',
-                    sid=recording_sid,admin=user['role']=='admin',actor=user['id']).mappings().first()
+                    WHERE r.sid=:sid''',sid=recording_sid).mappings().first()
             if row is None:raise HTTPException(404,'Enregistrement introuvable.')
         if row['state']!='archived' or row['content_bytes'] is None:
             raise HTTPException(409,'La sauvegarde de cet enregistrement est en cours. Réessayez dans un instant.')

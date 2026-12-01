@@ -9,8 +9,8 @@ def get(path):
 assert get('commits/main')['sha']==revision,'Main changed; do not deploy a stale request'
 checks=[]
 for workflow in ('ci.yml','vmhunter-worker.yml'):
-    runs=get('actions/workflows/'+workflow+'/runs?head_sha='+revision+'&branch=main&status=success')['workflow_runs']
-    selected=next((r for r in runs if r['head_sha']==revision and r['head_branch']=='main' and r['event']=='push' and r['head_repository']['full_name']==repository and r['conclusion']=='success'),None)
+    runs=get('actions/workflows/'+workflow+'/runs?head_sha='+revision+'&branch=main')['workflow_runs']
+    selected=next((r for r in runs if r['head_sha']==revision and r['head_branch']=='main' and r['event']=='push' and r['head_repository']['full_name']==repository and r['status']=='completed' and r['conclusion']=='success' and r['path']=='.github/workflows/'+workflow),None)
     assert selected,workflow+' has not passed'
     jobs=get('actions/runs/'+str(selected['id'])+'/jobs?per_page=100')['jobs']
     assert jobs and all(j['conclusion']=='success' for j in jobs)

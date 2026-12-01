@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { api, message } from "./api";
 import { Notice } from "./ui";
+import { DailyBookings } from "./DailyBookings";
 
 type Metrics = {
   calls: number;
@@ -776,6 +777,11 @@ export function Dashboard() {
             </button>
           ))}
         </div>
+        <DailyBookings
+          key={`${selected}-${filters.timezone}`}
+          timezone={filters.timezone}
+          agentId={selected}
+        />
         <div
           role="tabpanel"
           id="report-panel"

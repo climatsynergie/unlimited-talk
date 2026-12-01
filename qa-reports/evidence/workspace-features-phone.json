@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "7639f463017a6bc4eb6bafaf7d134c2695381062c50f66cffa924186b920f14b",
+  "check": "workspace-features-phone",
+  "command": [
+    "npm",
+    "--prefix",
+    "frontend",
+    "run",
+    "test:phone"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "d2841b292b065a598ce6888f6f32a78d0e074426",
+  "started_at": "2026-12-01T12:35:51.830267+00:00",
+  "finished_at": "2026-12-01T12:35:53.719049+00:00",
+  "duration_seconds": 1.889,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/workspace-features-phone.log",
+  "log_sha256": "eb9c5e1be0ebdc360d082698716e7b8a2c104047740a9c6364d0c6290a81b1f6"
+}

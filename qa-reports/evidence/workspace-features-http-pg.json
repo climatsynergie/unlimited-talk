@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "01a97e636e90214087235c0cee2672aaad8c195e0d3f5c90c19f575663e5ccbe",
+  "check": "workspace-features-http-pg",
+  "command": [
+    "env",
+    "SERVER_POOL_TEST_IMAGE=unlimited-talk-pool:qa",
+    "python3",
+    "tests/verify_server_dialer_pool.py",
+    "server-dialer-workspace-integration.py"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "d2841b292b065a598ce6888f6f32a78d0e074426",
+  "started_at": "2026-12-01T12:28:47.342029+00:00",
+  "finished_at": "2026-12-01T12:29:05.818786+00:00",
+  "duration_seconds": 18.477,
+  "exit_code": 1,
+  "status": "FAIL",
+  "log": "qa-reports/evidence/workspace-features-http-pg.log",
+  "log_sha256": "c1fe3d6c0c6eacc2c89b0cba6bfc2096acaee60f477ac240f85095c9f82f6195"
+}

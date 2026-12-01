@@ -1,0 +1,76 @@
+ Network ut-pool-proof-197ad49a46c0_isolated  Creating
+ Network ut-pool-proof-197ad49a46c0_isolated  Created
+ Container ut-pool-proof-197ad49a46c0-db-1  Creating
+ Container ut-pool-proof-197ad49a46c0-db-1  Created
+ Container ut-pool-proof-197ad49a46c0-db-1  Starting
+ Container ut-pool-proof-197ad49a46c0-db-1  Started
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1958, in _exec_single_context
+    self.dialect.do_execute(
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+  File "/usr/local/lib/python3.12/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.NotNullViolation: null value in column "assigned_by" of relation "campaign_agents" violates not-null constraint
+DETAIL:  Failing row contains (31196db4-9204-4752-84b9-73e347e777bf, 33cb8348-f5a6-4459-8232-9ab979f4643d, null, t, 2026-12-01 12:29:04.305576+00).
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tests/server-dialer-workspace-integration.py", line 5, in <module>
+    runpy.run_path('/tests/server-dialer-runtime-integration.py',run_name='__main__')
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/tests/server-dialer-runtime-integration.py", line 107, in <module>
+    try:run(globals())
+        ^^^^^^^^^^^^^^
+  File "/tests/workspace_fixture.py", line 56, in run
+    values=seed(f);owner=values['owner'];peer=values['peer'];admin=values['admin'];outsider=values['outsider'];campaign=values['campaign']
+           ^^^^^^^
+  File "/tests/workspace_fixture.py", line 24, in seed
+    query(db,'INSERT INTO staging.campaign_agents(campaign_id,user_id,is_active) VALUES (:campaign,:actor,true) ON CONFLICT(campaign_id,user_id) DO UPDATE SET is_active=true',campaign=campaign,actor=agent.id)
+  File "/app/app/identity/service.py", line 20, in query
+    return db.execute(text(statement), values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1463, in execute
+    return meth(
+           ^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/sql/elements.py", line 533, in _execute_on_connection
+    return connection._execute_clauseelement(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1683, in _execute_clauseelement
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1837, in _execute_context
+    return self._exec_single_context(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1977, in _exec_single_context
+    self._handle_dbapi_exception(
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 2347, in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1958, in _exec_single_context
+    self.dialect.do_execute(
+  File "/usr/local/lib/python3.12/site-packages/sqlalchemy/engine/default.py", line 1192, in do_execute
+    cursor.execute(statement, parameters)
+  File "/usr/local/lib/python3.12/site-packages/psycopg/cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+sqlalchemy.exc.IntegrityError: (psycopg.errors.NotNullViolation) null value in column "assigned_by" of relation "campaign_agents" violates not-null constraint
+DETAIL:  Failing row contains (31196db4-9204-4752-84b9-73e347e777bf, 33cb8348-f5a6-4459-8232-9ab979f4643d, null, t, 2026-12-01 12:29:04.305576+00).
+[SQL: INSERT INTO staging.campaign_agents(campaign_id,user_id,is_active) VALUES (%(campaign)s,%(actor)s,true) ON CONFLICT(campaign_id,user_id) DO UPDATE SET is_active=true]
+[SQL parameters hidden due to hide_parameters=True]
+(Background on this error at: https://sqlalche.me/e/21/gkpj)
+
+ Container ut-pool-proof-197ad49a46c0-db-1  Stopping
+ Container ut-pool-proof-197ad49a46c0-db-1  Stopped
+ Container ut-pool-proof-197ad49a46c0-db-1  Removing
+ Container ut-pool-proof-197ad49a46c0-db-1  Removed
+ Network ut-pool-proof-197ad49a46c0_isolated  Removing
+ Network ut-pool-proof-197ad49a46c0_isolated  Removed
+Traceback (most recent call last):
+  File "/home/codexdev/unlimited-talk-server-dialer/tests/verify_server_dialer_pool.py", line 96, in <module>
+    else:subprocess.run([*command,'run','--rm','proof'],check=True,timeout=180)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['sudo', '-n', 'docker', 'compose', '--env-file', '/dev/null', '--project-directory', '/home/codexdev/unlimited-talk-server-dialer', '-f', '/tmp/ut-pool-proof-hn00h25e/compose.json', 'run', '--rm', 'proof']' returned non-zero exit status 1.

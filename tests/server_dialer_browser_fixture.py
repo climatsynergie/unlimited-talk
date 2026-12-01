@@ -24,6 +24,19 @@ def serve(f):
     def bootstrap(request:Request):
         guard(request)
         return dict(token=agent.token,csrf=agent.csrf,actor=str(agent.id),campaign=str(campaign))
+    @app.post('/api/__qa/workspace/bootstrap')
+    def workspace(request:Request):
+        guard(request)
+        from workspace_fixture import seed
+        data=seed(f)
+        from unittest.mock import patch
+        data['audio_patch']=patch('app.telephony.archive_storage.open_range',side_effect=lambda key,checksum,size,start,end:(iter([data['audio'][start:end+1]]),lambda:None))
+        data['audio_patch'].start()
+        appointment=uuid4()
+        data['peer'].request('POST','/api/calendar',data['booking'](appointment),expected=201)
+        return dict(agent=dict(token=data['peer'].token,csrf=data['peer'].csrf),
+            admin=dict(token=data['admin'].token,csrf=data['admin'].csrf),campaign=str(campaign),
+            appointment=str(appointment),recording=data['recording'])
     @app.post('/api/__qa/pool/next')
     def advance(request:Request):
         guard(request)

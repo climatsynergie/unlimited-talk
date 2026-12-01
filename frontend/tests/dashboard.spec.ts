@@ -97,6 +97,8 @@ async function fixture(page: Page, role = "admin", incoming = false) {
         enabled: false,
         dialer: { mode: "stopped", generation: 0, campaign_id: null },
       };
+    else if (url.pathname === "/api/reporting/bookings")
+      body = { items: [], total: 0, next_cursor: null };
     else if (url.pathname === "/api/reporting/live")
       body = {
         generated_at: "2026-11-05T12:00:00Z",

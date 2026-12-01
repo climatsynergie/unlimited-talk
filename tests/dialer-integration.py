@@ -557,8 +557,9 @@ try:
     assert history['items'][0]['campaign_name']==simple['name'] and history['items'][0]['caller_number']=='+14165550200'
     assert agents[2].request('GET','/api/telephony/calls?'+urlencode(dict(destination=destination(99),recordings_only='true')))['items']==[]
     assert agents[2].request('GET','/api/telephony/calls?'+urlencode(dict(q="%' OR true --")))['items']==[]
-    agents[1].request('GET','/api/telephony/calls?actor_id='+str(agents[2].id),expected=403)
-    agents[2].request('GET','/api/telephony/call-agents',expected=403)
+    shared=agents[1].request('GET','/api/telephony/calls?actor_id='+str(agents[2].id))
+    assert any(row['id']==simple_call['intent']['id'] for row in shared['items'])
+    assert any(row['id']==str(agents[2].id) for row in agents[2].request('GET','/api/telephony/call-agents')['items'])
     agents[2].request('GET','/api/telephony/calls?from_at=2026-11-02T00:00:00Z&until_at=2026-11-01T00:00:00Z',expected=400)
     agents[2].request('POST','/api/telephony/dialer/control',dict(action='stop',browser_id=str(simple_browser),generation=simple_state['generation']))
     # Per-campaign policy is immutable, replayable and projected by both the

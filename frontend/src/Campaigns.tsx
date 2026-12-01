@@ -136,15 +136,27 @@ export function Campaigns({ admin }: { admin: boolean }) {
     request: string;
   } | null>(null);
   const drag = useRef<Card | null>(null);
+  const [contactSearch, setContactSearch] = useState({
+    campaign: "",
+    draft: "",
+    term: "",
+  });
+  const contactTerm =
+    contactSearch.campaign === selected ? contactSearch.term : "";
+  const contactDraft =
+    contactSearch.campaign === selected ? contactSearch.draft : "";
   useEffect(() => {
     const abort = new AbortController();
     setLoading(true);
     if (!selected) setBoard(null);
     drag.current = null;
     const task = selected
-      ? api<Board>(`/campaigns/${selected}/board`, {
-          signal: abort.signal,
-        }).then(setBoard)
+      ? api<Board>(
+          `/campaigns/${selected}/board${contactTerm ? `?q=${encodeURIComponent(contactTerm)}` : ""}`,
+          {
+            signal: abort.signal,
+          },
+        ).then(setBoard)
       : api<{ items: Campaign[]; has_more: boolean }>(
           `/campaigns?offset=${offset}&archived=${archived}`,
           { signal: abort.signal },
@@ -164,7 +176,7 @@ export function Campaigns({ admin }: { admin: boolean }) {
         if (!abort.signal.aborted) setLoading(false);
       });
     return () => abort.abort();
-  }, [selected, offset, archived, revision]);
+  }, [selected, offset, archived, revision, contactTerm]);
   async function applyMove(value: {
     card: Card;
     stage: Stage;
@@ -207,12 +219,12 @@ export function Campaigns({ admin }: { admin: boolean }) {
     else void applyMove(value);
   }
   async function moreCards(stage: Stage) {
-    if (!selected || busy) return;
+    if (!selected || busy || loading) return;
     setBusy(true);
     setError("");
     try {
       const response = await api<{ items: Card[] }>(
-        `/campaigns/${selected}/cards?stage_id=${stage.id}&after=${stage.items.at(-1)?.queue_position || "0"}`,
+        `/campaigns/${selected}/cards?stage_id=${stage.id}&after=${stage.items.at(-1)?.queue_position || "0"}${contactTerm ? `&q=${encodeURIComponent(contactTerm)}` : ""}`,
       );
       setBoard((old) =>
         old
@@ -372,6 +384,61 @@ export function Campaigns({ admin }: { admin: boolean }) {
             <Notice>
               Cette campagne est archivée. Son historique reste consultable.
             </Notice>
+          ) : null}
+          <form
+            className="campaign-contact-search actions"
+            role="search"
+            aria-label="Recherche dans la campagne"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!busy && !loading)
+                setContactSearch({
+                  campaign: selected || "",
+                  draft: contactDraft,
+                  term: contactDraft.trim(),
+                });
+            }}
+          >
+            <Field
+              label="Rechercher un contact dans cette campagne"
+              type="search"
+              maxLength={100}
+              placeholder="Nom, téléphone, ville ou code postal"
+              value={contactDraft}
+              disabled={busy || loading}
+              onChange={(event) =>
+                setContactSearch({
+                  campaign: selected || "",
+                  draft: event.target.value,
+                  term: contactTerm,
+                })
+              }
+            />
+            <button className="button primary" disabled={busy || loading}>
+              Rechercher
+            </button>
+            {contactTerm ? (
+              <button
+                type="button"
+                className="button secondary"
+                disabled={busy || loading}
+                onClick={() =>
+                  setContactSearch({
+                    campaign: selected || "",
+                    draft: "",
+                    term: "",
+                  })
+                }
+              >
+                Effacer la recherche
+              </button>
+            ) : null}
+          </form>
+          {contactTerm ? (
+            <p role="status" className="muted">
+              {board.stages.reduce((total, stage) => total + stage.total, 0)}{" "}
+              contact(s) trouvé(s) pour « {contactTerm} ».
+            </p>
           ) : null}
           <div className="pipeline-board" aria-label="Pipeline de la campagne">
             {board.stages.map((stage) => (
@@ -1715,6 +1782,7 @@ function CardDetail({
                     contact_id: identifier,
                     membership_version: data.contact.version,
                     timezone: campaign.timezone,
+                    ...(callId ? { source_intent_id: callId } : {}),
                   }}
                   onCancel={() => {
                     setBooking(false);

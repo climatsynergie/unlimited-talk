@@ -101,7 +101,7 @@ class DeploymentRequestTests(unittest.TestCase):
             def api(path, token):
                 if path == 'commits/main':
                     return {'sha': self.request['revision']}
-                return {'workflow_runs': [{'head_sha': self.request['revision'], 'head_repository': {'full_name': deployer.REPOSITORY}, 'conclusion': 'success', 'event': 'push'}]}
+                return {'workflow_runs': [{'head_sha': self.request['revision'], 'head_branch':'main', 'path':'.github/workflows/ci.yml', 'status':'completed', 'head_repository': {'full_name': deployer.REPOSITORY}, 'conclusion': 'success', 'event': 'push'}]}
             def command(args, **kwargs):
                 if args[:3] == ['docker', 'image', 'inspect']:
                     return json.dumps({'io.unlimitedtalk.schema':'0003_contacts','org.opencontainers.image.revision': self.request['revision'], 'org.opencontainers.image.source': 'https://github.com/' + deployer.REPOSITORY})
