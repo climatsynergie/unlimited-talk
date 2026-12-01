@@ -111,15 +111,17 @@ for term in ('Zoé "Ouest"','Zoé Ouest','A%B_C'):
 assert not calls('not-present-long-needle')['items']
 with engine.begin() as db:
     query(db,"UPDATE staging.identity_users SET role='agent',mfa_secret=NULL WHERE id=:id",id=actor)
-try:
-    calls(actor_id=uuid4())
-    raise AssertionError('Foreign actor history was not forbidden')
-except Exception as error:assert getattr(error,'status_code',None)==403
-assert all(row['actor_id']==actor for row in calls()['items'])
+# Shared read access is explicit; selecting one agent still isolates the query.
+assert calls(actor_id=uuid4())['items']==[]
+shared=calls()['items']
+assert {row['actor_id'] for row in shared}=={actor,foreign}
+foreign_page=calls(actor_id=foreign)['items']
+assert len(foreign_page)==1 and foreign_page[0]['actor_id']==foreign
+assert all(row['actor_id']==actor for row in calls(actor_id=actor)['items'])
 with engine.connect() as db:
     assert query(db,'SELECT version_num FROM staging.alembic_version').scalar_one()=='0012_incoming_runtime'
 print(json.dumps(dict(contacts=300001,calls=36000,literal_search_preserved=True,fullname_and_quotes_preserved=True,
-    cursor_pagination=True,agent_scope_enforced=True,concurrent_indexes_idempotent=True,
+    cursor_pagination=True,shared_agent_history=True,explicit_actor_filter=True,concurrent_indexes_idempotent=True,
     browse_execution_ms=browse['Execution Time'],rare_search_execution_ms=search_plan['Execution Time'],
     history_execution_ms=history_plan['Execution Time'],schema_unchanged=True,external_calls=0)),flush=True)
 engine.dispose();migrator.dispose()

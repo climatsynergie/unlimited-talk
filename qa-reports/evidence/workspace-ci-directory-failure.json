@@ -1,0 +1,11 @@
+{
+  "run": 46651778233,
+  "head_sha": "0a29cbc80061e8639a03fc54bfaa691b2c9ec33b",
+  "url": "https://github.com/climatsynergie/unlimited-talk/actions/runs/46651778233",
+  "evidence_source": "public GitHub jobs API observed during this task",
+  "test_conclusion": "failure",
+  "failed_step": "Verify directory indexes, permissions and query contracts at 300k contacts",
+  "publish": "skipped",
+  "numeric_process_exit": "not exposed by jobs API",
+  "full_run_metadata_retry": "HTTP 504; local exact failure reproduced in workspace-directory-before"
+}

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 IMAGE = os.environ.get('SERVER_POOL_TEST_IMAGE', 'unlimited-talk-staging-api:foundation')
 browser='--browser' in sys.argv
 proof='server-dialer-runtime-integration.py' if browser else sys.argv[1] if len(sys.argv)>1 else 'server-dialer-pool-integration.py'
-assert proof in {'server-dialer-pool-integration.py','server-dialer-runtime-integration.py','server-dialer-pacing-integration.py','server-dialer-two-line-integration.py','server-dialer-team-integration.py','server-dialer-workspace-integration.py'}
+assert proof in {'server-dialer-pool-integration.py','server-dialer-runtime-integration.py','server-dialer-pacing-integration.py','server-dialer-two-line-integration.py','server-dialer-team-integration.py','server-dialer-workspace-integration.py','shift-search-integration.py'}
 with tempfile.TemporaryDirectory(prefix='ut-pool-proof-') as folder:
     home = Path(folder)
     secret_defs = {}
@@ -65,6 +65,13 @@ with tempfile.TemporaryDirectory(prefix='ut-pool-proof-') as folder:
                                 'interval':'2s','timeout':'2s','retries':30}),
         'proof': dict(base, command=['python','/tests/'+proof]),
     }, networks={'isolated': {'internal': True}}, secrets=secret_defs)
+    if proof=='shift-search-integration.py':
+        definition['services']['db']['tmpfs']=['/var/lib/postgresql:rw,size=2g']
+        definition['services']['db']['mem_limit']='3072m'
+        definition['services']['migrate']={**base,'command':['alembic','upgrade','head']}
+        definition['services']['proof']['environment']=env|dict(DB_USER='ut_staging_runtime',DB_PASSWORD_FILE='/run/secrets/runtime_password')
+        definition['services']['proof']['volumes']=[*volumes,str(ROOT/'scripts')+':/scripts:ro']
+        definition['services']['proof']['depends_on']={'migrate':{'condition':'service_completed_successfully'}}
     if browser:
         assert (ROOT/'frontend/dist/index.html').is_file(),'Build the actual UI before browser QA'
         token=secrets.token_hex(32)

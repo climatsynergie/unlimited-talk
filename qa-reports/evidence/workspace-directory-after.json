@@ -1,0 +1,20 @@
+{
+  "working_diff_sha256": "aa05630e8698ff736d4821bd5e5e3c701cfe6ad9071c2f9fb40204e05ad25612",
+  "check": "workspace-directory-after",
+  "command": [
+    "env",
+    "SERVER_POOL_TEST_IMAGE=unlimited-talk-pool:qa",
+    "python3",
+    "tests/verify_server_dialer_pool.py",
+    "shift-search-integration.py"
+  ],
+  "cwd": "/home/codexdev/unlimited-talk-server-dialer",
+  "revision": "0a29cbc80061e8639a03fc54bfaa691b2c9ec33b",
+  "started_at": "2026-12-01T13:12:58.303310+00:00",
+  "finished_at": "2026-12-01T13:13:58.958296+00:00",
+  "duration_seconds": 60.655,
+  "exit_code": 0,
+  "status": "PASS",
+  "log": "qa-reports/evidence/workspace-directory-after.log",
+  "log_sha256": "5c4e84d82e4fc999ba804770dd34e94531d71593e9c26a4c9abd5d66b73768dd"
+}
