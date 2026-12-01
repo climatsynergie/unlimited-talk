@@ -1,5 +1,5 @@
-# User-requested French opening in Automatic mode. No real acceptance calls.
-name: Request verified automatic French greeting deployment
+# User-requested team history, campaign search and daily bookings. No real calls.
+name: Request verified team workspace deployment
 on:
   push:
     branches: [ops/server-dialer-deployment-20261129]
@@ -16,7 +16,7 @@ jobs:
       - name: Dispatch normal protected deployment after both exact-source checks
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REQUESTED_REVISION: 77508e35ebceb6cee8f023cc6c0d5b034e23441e
+          REQUESTED_REVISION: 0a29cbc80061e8639a03fc54bfaa691b2c9ec33b
         run: |
           python3 - <<'PYCODE'
           import json,os,subprocess
@@ -28,9 +28,10 @@ jobs:
               return json.loads(subprocess.check_output(['gh','api','repos/'+repository+'/'+path],text=True))
           assert api('commits/main')['sha']==revision,'Main moved; this one-time request is stale'
           for workflow in ('ci.yml','vmhunter-worker.yml'):
-              runs=api('actions/workflows/'+workflow+'/runs?head_sha='+revision+'&branch=main&status=success')['workflow_runs']
+              runs=api('actions/workflows/'+workflow+'/runs?head_sha='+revision+'&branch=main')['workflow_runs']
               assert any(r['head_sha']==revision and r['head_branch']=='main' and r['event']=='push'
-                  and r['head_repository']['full_name']==repository and r['conclusion']=='success' for r in runs),workflow+' must pass'
+                  and r['head_repository']['full_name']==repository and r['status']=='completed'
+                  and r['path']=='.github/workflows/'+workflow and r['conclusion']=='success' for r in runs),workflow+' must pass'
           subprocess.run(['gh','workflow','run','deploy-staging.yml','--repo',repository,'--ref','main','-f','revision='+revision],check=True)
           print('Requested normal protected deployment; active-call and provenance guards remain enforced.')
           PYCODE
